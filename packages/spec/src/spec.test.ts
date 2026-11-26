@@ -1,0 +1,218 @@
+import { describe, expect, it } from "vitest";
+import {
+  composition,
+  encodedStrokes,
+  fieldData,
+  inkFile,
+  listComponents,
+  pageSpec,
+  resolveBox,
+  specLayer,
+  themeInput,
+} from "./index";
+
+const A = {
+  theme: { preset: "paper" },
+  background: { generator: "inkflow@1", params: { tint: "#3a4a5c", density: 0.6, flow: 30, inkFrom: "困" } },
+  layers: [
+    { id: "mark", type: "mark", box: [36, 36, 828, 44], props: { style: "rule" } },
+    { id: "date", type: "date", box: { grid: [1, 4, 15, 10] }, props: { style: "giant" } },
+    { id: "alm", type: "almanac", box: [800, 110, 64, 620], props: { direction: "v" } },
+    {
+      id: "head",
+      type: "headline",
+      box: [490, 450, 300, 640],
+      props: { direction: "v", font: "kai", size: "fit" },
+    },
+    {
+      id: "field",
+      type: "field",
+      box: [36, 450, 440, 760],
+      props: { variant: "mixed", mask: "blob", irregularity: 0.45, edge: "soft" },
+    },
+    {
+      id: "yi",
+      type: "text",
+      box: [520, 1110, 344, 46],
+      props: { role: "yi", text: "早一站下车走回家", size: "s" },
+    },
+    { id: "moon", type: "custom", box: [640, 1030, 160, 160], svg: "<svg/>" },
+    {
+      id: "q",
+      type: "question",
+      box: [36, 1300, 828, 170],
+      props: { text: "明天想听你说：今年最想撤回的一句话？" },
+    },
+  ],
+};
+
+const withLayer = (layer: unknown) => ({ ...A, layers: [...A.layers, layer] });
+
+describe("composition", () => {
+  it("accepts a valid composition with grid boxes, fit sizes and custom svg", () => {
+    const c = composition.parse(A);
+    expect(c.layers).toHaveLength(8);
+    expect(resolveBox(c.layers[1]!.box)).toEqual([30, 120, 450, 300]);
+  });
+
+  it.each([
+    ["unknown type", { id: "x", type: "video", box: [0, 0, 1, 1], props: {} }],
+    [
+      "question over 24 chars",
+      { id: "x", type: "question", box: [0, 0, 9, 9], props: { text: "一".repeat(25) } },
+    ],
+    [
+      "note over 16 chars",
+      { id: "x", type: "text", box: [0, 0, 9, 9], props: { role: "note", text: "一".repeat(17) } },
+    ],
+    [
+      "font size below 20",
+      { id: "x", type: "text", box: [0, 0, 9, 9], props: { role: "yi", text: "好", size: 14 } },
+    ],
+    ["multi-char glyph mask", { id: "x", type: "field", box: [0, 0, 9, 9], props: { mask: "glyph:月亮" } }],
+    ["path mask without path", { id: "x", type: "field", box: [0, 0, 9, 9], props: { mask: "path" } }],
+    [
+      "irregularity on circle",
+      { id: "x", type: "field", box: [0, 0, 9, 9], props: { mask: "circle", irregularity: 1 } },
+    ],
+    [
+      "path with markup",
+      { id: "x", type: "field", box: [0, 0, 9, 9], props: { mask: "path", path: "<script>" } },
+    ],
+    [
+      "duplicate content",
+      { id: "x", type: "field", box: [0, 0, 9, 9], props: { content: ["words", "words"] } },
+    ],
+    ["inverted sizeRange", { id: "x", type: "field", box: [0, 0, 9, 9], props: { sizeRange: [60, 20] } }],
+    [
+      "non-theme color",
+      { id: "x", type: "shape", box: [0, 0, 9, 9], props: { kind: "line", stroke: "#ff0000" } },
+    ],
+    ["oversized custom svg", { id: "x", type: "custom", box: [0, 0, 9, 9], svg: "x".repeat(16 * 1024 + 1) }],
+    ["uppercase id", { id: "Head", type: "mark", box: [0, 0, 9, 9] }],
+    ["zero-width box", { id: "x", type: "mark", box: [0, 0, 0, 9] }],
+  ])("rejects %s", (_, layer) => {
+    expect(composition.safeParse(withLayer(layer)).success).toBe(false);
+  });
+
+  it("rejects unknown background params and mixed theme inputs", () => {
+    expect(
+      composition.safeParse({ ...A, background: { generator: "ripple@1", params: { hue: 3 } } }).success,
+    ).toBe(false);
+    expect(themeInput.safeParse({ preset: "paper", base: "#112233" }).success).toBe(false);
+    expect(themeInput.safeParse({ base: "#112233" }).success).toBe(true);
+    expect(themeInput.safeParse({ preset: "sepia" }).success).toBe(false);
+  });
+
+  it("does not accept fit sizes, grid boxes or svg in published specs", () => {
+    const ok = { id: "h", type: "headline", box: [0, 0, 9, 9], props: { size: 64 } };
+    expect(specLayer.safeParse(ok).success).toBe(true);
+    expect(specLayer.safeParse({ ...ok, props: { size: "fit" } }).success).toBe(false);
+    expect(specLayer.safeParse({ ...ok, box: { grid: [0, 0, 1, 1] } }).success).toBe(false);
+    expect(specLayer.safeParse({ id: "c", type: "custom", box: [0, 0, 9, 9], svg: "<svg/>" }).success).toBe(
+      false,
+    );
+    expect(specLayer.safeParse({ id: "f", type: "field", box: [0, 0, 9, 9], props: {} }).success).toBe(false);
+  });
+});
+
+describe("page spec", () => {
+  const spec = {
+    specVersion: "2.0",
+    edition: { space: "public", date: "2026-11-27", no: 331, revision: 1, state: "published" },
+    almanac: {
+      weekday: 5,
+      lunar: { yearGanzhi: "丙午", zodiac: "马", month: "十月", day: "十九" },
+      jieqi: { current: "小雪", dayIndex: 6 },
+      sun: { rise: "2026-11-27T07:13:00+08:00", set: "2026-11-27T16:53:00+08:00", place: "北京" },
+    },
+    canvas: { w: 900, h: 1500 },
+    theme: { preset: "paper", paper: "#f3efe6", ink: "#1b1b1b", accent: "#c8402a", muted: "#6b655c" },
+    background: { generator: "grain@1", params: { grid: 75 } },
+    collected: {
+      headline: {
+        pieces: [
+          { text: "下班路上看见月亮", src: "frg_A1" },
+          { text: "风很冷", src: "frg_B7" },
+        ],
+      },
+      inks: [{ char: "困", count: 37, strokes: "inks/56F0.json" }],
+    },
+    layers: [
+      { id: "mark", type: "mark", box: [36, 36, 828, 36] },
+      {
+        id: "field",
+        type: "field",
+        box: [36, 430, 500, 760],
+        props: { variant: "cloud" },
+        data: "field/field.json",
+      },
+      { id: "moon", type: "custom", box: [640, 1030, 160, 160], src: "custom/moon.webp" },
+    ],
+    excerpt: { char: "困", headline: "下班路上看见月亮" },
+    stats: { fragments: 1284, contributors: 611, sites: 17 },
+    links: {
+      self: "https://cdn.example.cn/editions/2026-11-27/r1/spec.json",
+      png: { story: "story.png", og: "og.png", readme: "readme.png" },
+      prev: "2026-11-26",
+      next: null,
+    },
+  };
+
+  it("parses the documented example", () => {
+    expect(pageSpec.parse(spec).layers[0]!.props).toEqual({});
+  });
+
+  it("rejects headlines longer than 40 characters and future major versions", () => {
+    const long = { pieces: [{ text: "一".repeat(41), src: "a" }] };
+    expect(pageSpec.safeParse({ ...spec, collected: { ...spec.collected, headline: long } }).success).toBe(
+      false,
+    );
+    expect(pageSpec.safeParse({ ...spec, specVersion: "3.0" }).success).toBe(false);
+  });
+});
+
+describe("field data and strokes", () => {
+  it("parses field.json items", () => {
+    const d = fieldData.parse({
+      box: [500, 760],
+      seed: "a3f9",
+      items: [
+        { k: "word", t: "困", x: 210, y: 300, size: 120, ink: "inks/56F0.json", n: 38 },
+        { k: "glyph", x: 330, y: 140, size: 34, strokes: "strokes/frg_Hd3/0.json", src: ["frg_Hd3"] },
+        { k: "micro", d: "M12 40 C 80 10, 160 70, 240 30", t: "下班路上看见月亮", src: ["frg_A1"] },
+      ],
+    });
+    expect(d.items[0]).toMatchObject({ rot: 0, op: 1 });
+  });
+
+  it("validates strokes@1 shape", () => {
+    expect(encodedStrokes.safeParse([[10, 20, 0, 128, 1, 1, 16, 0]]).success).toBe(true);
+    expect(encodedStrokes.safeParse([[10, 20, 0]]).success).toBe(false);
+    expect(encodedStrokes.safeParse([[1.5, 2, 0, 128]]).success).toBe(false);
+    expect(inkFile.safeParse({ char: "困困", count: 1, items: [[[0, 0, 0, 0]]] }).success).toBe(false);
+  });
+});
+
+describe("listComponents", () => {
+  it("exposes every component with a JSON schema", () => {
+    const cat = listComponents();
+    expect(cat.components.map((c) => c.type)).toEqual([
+      "mark",
+      "date",
+      "almanac",
+      "headline",
+      "field",
+      "ink",
+      "text",
+      "stat",
+      "hours",
+      "shape",
+      "custom",
+      "question",
+    ]);
+    const field = cat.components.find((c) => c.type === "field")!;
+    expect(JSON.stringify(field.props)).toContain("ragged");
+    expect(() => JSON.stringify(cat)).not.toThrow();
+  });
+});

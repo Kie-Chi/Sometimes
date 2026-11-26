@@ -1,0 +1,40 @@
+import { z } from "zod";
+import { GENERATORS, generatorParams } from "./background";
+import { commonStyle, compSize } from "./common";
+import { COMPONENT_PURPOSE, COMPONENT_TYPES, componentProps } from "./components";
+import { FIELD_VARIANTS } from "./field";
+import { themeInput } from "./theme";
+import {
+  CANVAS,
+  COLOR_ROLES,
+  FONT_FAMILIES,
+  GRID,
+  LIMITS,
+  REQUIRED_TYPES,
+  SAFE_MARGIN,
+  SIZE_TOKENS,
+  THEME_PRESETS,
+} from "./tokens";
+
+const toJson = (s: z.ZodType) => z.toJSONSchema(s, { io: "input", unrepresentable: "any" });
+
+/** Payload of the composer tool `list_components()`, derived from the schemas so it never drifts. */
+export function listComponents() {
+  return {
+    canvas: CANVAS,
+    grid: GRID,
+    safeMargin: SAFE_MARGIN,
+    limits: LIMITS,
+    tokens: { size: SIZE_TOKENS, color: COLOR_ROLES, font: FONT_FAMILIES },
+    commonStyle: toJson(z.object({ ...commonStyle, size: compSize.optional() })),
+    themes: { presets: THEME_PRESETS, input: toJson(themeInput) },
+    backgrounds: Object.fromEntries(GENERATORS.map((g) => [g, toJson(generatorParams[g])])),
+    fieldVariants: FIELD_VARIANTS,
+    required: REQUIRED_TYPES,
+    components: COMPONENT_TYPES.map((type) => ({
+      type,
+      purpose: COMPONENT_PURPOSE[type],
+      props: toJson(componentProps[type]),
+    })),
+  };
+}

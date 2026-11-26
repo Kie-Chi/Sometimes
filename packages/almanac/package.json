@@ -1,0 +1,17 @@
+{
+  "name": "@sometimes/almanac",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "suncalc": "^2.1.4",
+    "tyme4ts": "^1.5.6"
+  }
+}

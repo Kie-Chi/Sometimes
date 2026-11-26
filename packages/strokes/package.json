@@ -1,0 +1,17 @@
+{
+  "name": "@sometimes/strokes",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@sometimes/spec": "workspace:*",
+    "perfect-freehand": "^1.2.3"
+  }
+}
