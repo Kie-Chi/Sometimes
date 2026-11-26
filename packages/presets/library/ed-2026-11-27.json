@@ -1,0 +1,289 @@
+{
+  "id": "ed-2026-11-27",
+  "name": "2026-11-27 期",
+  "note": "青瓷主题，配方背景，日期 ring 在上左，集句横排 在上右，碎片场 mixed/diamond 在中左，叠写「困」overlay 在中右",
+  "from": "2026-11-27",
+  "doc": {
+    "theme": {
+      "preset": "celadon",
+      "accent": "#b33a2f"
+    },
+    "background": {
+      "generator": "recipe@1",
+      "params": {
+        "layers": [
+          {
+            "el": "wash",
+            "from": "paper",
+            "to": "#e2e9e3",
+            "angle": 90,
+            "opacity": 0.38
+          },
+          {
+            "el": "lines",
+            "color": "ink",
+            "angle": 0,
+            "gap": 150,
+            "width": 0.5,
+            "opacity": 0.06
+          },
+          {
+            "el": "noise",
+            "amount": 0.12
+          }
+        ]
+      }
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [
+          36,
+          36,
+          210,
+          90
+        ],
+        "props": {
+          "style": "corner",
+          "color": "ink"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [
+          36,
+          150,
+          220,
+          220
+        ],
+        "props": {
+          "style": "ring",
+          "numerals": "arabic",
+          "font": "serif",
+          "size": "fit",
+          "color": "ink"
+        }
+      },
+      {
+        "id": "almanac",
+        "type": "almanac",
+        "box": [
+          300,
+          48,
+          564,
+          70
+        ],
+        "props": {
+          "direction": "h",
+          "style": "plain",
+          "fields": [
+            "lunar",
+            "ganzhi",
+            "jieqi",
+            "sun"
+          ],
+          "font": "sans",
+          "size": "s",
+          "color": "ink"
+        }
+      },
+      {
+        "id": "headline",
+        "type": "headline",
+        "box": [
+          300,
+          156,
+          564,
+          210
+        ],
+        "props": {
+          "layout": "stack",
+          "direction": "h",
+          "credit": "dots",
+          "emphasis": "last",
+          "font": "kai",
+          "size": "m",
+          "color": "ink"
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          48,
+          430,
+          420,
+          640
+        ],
+        "props": {
+          "variant": "mixed",
+          "content": [
+            "words",
+            "glyphs",
+            "micro"
+          ],
+          "mask": "diamond",
+          "edge": "ragged",
+          "packing": "tight",
+          "angles": [
+            -6,
+            0,
+            6
+          ],
+          "scale": "sqrt",
+          "sizeRange": [
+            10,
+            54
+          ],
+          "font": "mixed",
+          "weight": "contrast",
+          "palette": "accent-top",
+          "inkMode": "off",
+          "density": 0.82,
+          "flow": -18
+        }
+      },
+      {
+        "id": "ink",
+        "type": "ink",
+        "box": [
+          510,
+          408,
+          330,
+          330
+        ],
+        "props": {
+          "char": "困",
+          "layout": "overlay",
+          "caption": true,
+          "color": "accent",
+          "opacity": 0.88
+        }
+      },
+      {
+        "id": "rare",
+        "type": "text",
+        "box": [
+          510,
+          758,
+          354,
+          90
+        ],
+        "props": {
+          "role": "note",
+          "text": "{{rareNote}}",
+          "badge": "none",
+          "direction": "h",
+          "font": "kai",
+          "size": "s",
+          "color": "ink"
+        }
+      },
+      {
+        "id": "yi",
+        "type": "text",
+        "box": [
+          510,
+          868,
+          354,
+          52
+        ],
+        "props": {
+          "role": "yi",
+          "text": "{{yi}}",
+          "badge": "circle",
+          "direction": "h",
+          "font": "sans",
+          "size": "s",
+          "color": "ink"
+        }
+      },
+      {
+        "id": "ji",
+        "type": "text",
+        "box": [
+          510,
+          938,
+          354,
+          52
+        ],
+        "props": {
+          "role": "ji",
+          "text": "{{ji}}",
+          "badge": "square",
+          "direction": "h",
+          "font": "sans",
+          "size": "s",
+          "color": "ink"
+        }
+      },
+      {
+        "id": "hours",
+        "type": "hours",
+        "box": [
+          510,
+          1010,
+          354,
+          122
+        ],
+        "props": {
+          "style": "line",
+          "color": "muted"
+        }
+      },
+      {
+        "id": "stat",
+        "type": "stat",
+        "box": [
+          48,
+          1112,
+          420,
+          92
+        ],
+        "props": {
+          "which": "contributors",
+          "style": "number",
+          "font": "sans",
+          "size": "m",
+          "color": "ink"
+        }
+      },
+      {
+        "id": "rule",
+        "type": "shape",
+        "box": [
+          36,
+          1218,
+          828,
+          12
+        ],
+        "props": {
+          "kind": "line",
+          "stroke": "accent",
+          "width": 2,
+          "opacity": 0.8
+        }
+      },
+      {
+        "id": "question",
+        "type": "question",
+        "box": [
+          36,
+          1260,
+          828,
+          204
+        ],
+        "props": {
+          "text": "{{question}}",
+          "style": "bar",
+          "stats": true,
+          "font": "kai",
+          "size": "m",
+          "color": "ink"
+        }
+      }
+    ]
+  }
+}
