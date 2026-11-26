@@ -1,0 +1,22 @@
+{
+  "name": "@sometimes/sanitize",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@resvg/resvg-js": "^2.6.2",
+    "@sometimes/spec": "workspace:*",
+    "dompurify": "^3.5.0",
+    "jsdom": "^31.0.1"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^30.0.0"
+  }
+}
