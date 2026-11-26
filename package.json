@@ -1,0 +1,25 @@
+{
+  "name": "sometimes",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@11.10.0",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r --parallel typecheck",
+    "test": "pnpm -r test",
+    "check": "biome check .",
+    "format": "biome format --write .",
+    "test:e2e": "pnpm --filter @sometimes/playground test:e2e",
+    "bind": "pnpm --filter @sometimes/binder bind",
+    "simulate": "pnpm --filter @sometimes/binder simulate",
+    "preset:promote": "pnpm --filter @sometimes/binder promote"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.9",
+    "@types/node": "^22.15.0",
+    "typescript": "~7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
