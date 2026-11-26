@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有时 · Sometimes —— 编排、集与一天的状态（示意）</title>
+<style>
+  :root{--paper:#f3efe6;--ink:#1b1b1b;--muted:#6b655c;--accent:#c8402a;--line:#cfc6b6;--fixed:#2b5d8a;
+        --serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;
+        --kai:"LXGW WenKai","Kaiti SC","STKaiti","KaiTi",serif;
+        --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:#e7e2d8;color:var(--ink);font:14px/1.6 var(--sans)}
+  header.top{padding:28px 40px 4px} header.top h1{font:700 26px var(--serif);margin:0} header.top p{margin:4px 0 0;color:var(--muted)}
+  header.top a{color:var(--accent);margin-right:14px}
+  section{padding:14px 40px 30px} h2{font:700 20px var(--serif);margin:8px 0 6px} h2+p{margin:0 0 14px;color:var(--muted)}
+  code{font-family:ui-monospace,Menlo,monospace;font-size:12px;background:#0000000d;padding:1px 4px;border-radius:3px}
+  .note{color:var(--muted);font-size:12px}
+  button{font:13px var(--sans);background:none;color:var(--ink);border:1px solid var(--ink);border-radius:4px;padding:5px 11px;cursor:pointer}
+  button.on,button.primary{background:var(--ink);color:var(--paper)}
+
+  .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+  .tabs button.bad{border-color:var(--accent);color:var(--accent)} .tabs button.bad.on{background:var(--accent);color:#fff}
+  .compose{display:flex;gap:32px;align-items:flex-start;flex-wrap:wrap}
+  #stage{flex:none;box-shadow:0 18px 40px -18px #0006,0 2px 6px #0002;border-radius:2px;overflow:hidden}
+  .panel{flex:1;min-width:340px;max-width:620px;display:flex;flex-direction:column;gap:12px}
+  .card{background:#fff9;border-radius:6px;padding:12px 14px}
+  .card h3{margin:0 0 6px;font:700 15px var(--serif)}
+  .card .why{font:15px/1.7 var(--kai)}
+  .checks{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:2px 16px;font-size:13px}
+  .checks .p::before{content:"✓ ";color:#3c7a4a;font-weight:700} .checks .f{color:var(--accent)} .checks .f::before{content:"✗ ";font-weight:700}
+  .issues{margin:8px 0 0;padding:0;list-style:none;font:12px ui-monospace,Menlo,monospace;color:var(--accent)}
+  .verdict{font-weight:700} .verdict.ok{color:#3c7a4a} .verdict.ng{color:var(--accent)}
+  table.layers{border-collapse:collapse;font:12px ui-monospace,Menlo,monospace;width:100%}
+  table.layers td{padding:2px 8px 2px 0;border-bottom:1px solid #0000000d}
+  .mine{display:flex;flex-wrap:wrap;gap:6px}
+  details pre{background:#1b1b1b;color:#e9e4d8;border-radius:4px;padding:10px;max-height:300px;overflow:auto;font-size:11.5px;margin:8px 0 0}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+
+  .gal-row{display:grid;grid-template-columns:120px 1fr;gap:12px;align-items:start;padding:12px 0;border-top:1px solid #0000001a}
+  .gal-row>h3{margin:0;font:700 15px var(--serif)} .gal-row>h3 small{display:block;font:12px var(--sans);color:var(--muted);font-weight:400;margin-top:4px}
+  .gal-items{display:flex;flex-wrap:wrap;gap:14px}
+  .gal-items figure{margin:0;display:flex;flex-direction:column;gap:4px}
+  .gal-items figure>div{box-shadow:0 4px 12px -8px #0006}
+  .gal-items figcaption{font:11px/1.4 ui-monospace,Menlo,monospace;color:var(--muted);max-width:180px}
+  .loop{display:flex;align-items:stretch;gap:10px;flex-wrap:wrap;font-size:13px}
+  .loop .box{background:#fff9;border-radius:6px;padding:10px 12px;min-width:150px;flex:1}
+  .loop .box b{font-family:var(--serif)}
+  .loop .arr{align-self:center;color:var(--muted);font-size:18px}
+
+  .three{display:grid;grid-template-columns:repeat(3,minmax(260px,1fr));gap:18px}
+  .three .card{background:var(--paper);box-shadow:0 8px 20px -14px #0005}
+  .inks{display:flex;gap:10px;align-items:flex-end}
+  .inks figure{margin:0;text-align:center;font-size:12px;color:var(--muted)}
+  .inks svg{width:86px;height:86px;background:#fffc;border:1px solid var(--line)}
+  .src{font:15px/1.9 var(--kai)} .src mark{background:#c8402a26;color:var(--ink);border-bottom:2px solid var(--accent);padding:0 1px}
+  .src .who{font:11px var(--sans);color:var(--muted);margin-left:6px}
+  .result{font:20px/1.6 var(--kai);border-top:1px solid var(--ink);margin-top:8px;padding-top:8px}
+  .legend-field{display:grid;grid-template-columns:70px 1fr;gap:8px 10px;align-items:center;font-size:13px}
+  .legend-field svg{width:70px;height:46px;background:#fffc;border:1px solid var(--line)}
+
+  .states{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:18px}
+  .st{background:var(--paper);border-radius:4px;padding:14px;box-shadow:0 8px 20px -12px #0005;display:flex;flex-direction:column;gap:8px;min-height:340px}
+  .st h3{margin:0;font:700 15px var(--serif);display:flex;justify-content:space-between} .st h3 small{font:12px var(--sans);color:var(--muted)}
+  .st .mini{flex:1;border:1px solid var(--line);border-radius:2px;padding:10px;background:#fbf8f2;position:relative;overflow:hidden}
+  .st .d{font:900 46px/.9 var(--serif)} .st .t{font:14px var(--kai);margin-top:8px}
+  .st .cta{font-size:12px;text-align:center;border:1px solid var(--ink);border-radius:3px;padding:5px} .st .cta.on{background:var(--ink);color:var(--paper)}
+  .st .desc{font-size:12px;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px} .chips span{font:12px var(--serif);border:1px solid var(--line);border-radius:10px;padding:0 7px;background:#fff8}
+  .glyphs{display:flex;gap:4px;margin-top:8px;flex-wrap:wrap} .glyphs svg{width:34px;height:34px;border:1px solid var(--line);background:#fff8}
+  .live .mini{border-style:dashed;background:repeating-linear-gradient(135deg,#fbf8f2 0 10px,#f6f1e6 10px 20px)}
+  .pulse{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent);margin-right:6px;animation:p 1.6s infinite}
+  @keyframes p{0%{box-shadow:0 0 0 0 #c8402a88}70%{box-shadow:0 0 0 8px #c8402a00}100%{box-shadow:0 0 0 0 #c8402a00}}
+  .pending .mini{filter:grayscale(1);opacity:.75}
+  .steps{list-style:none;padding:0;margin:8px 0 0;font-size:12.5px} .steps .ok{color:#3c7a4a} .steps .run{color:var(--accent)} .steps .wait{color:#aaa}
+  @media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+
+  .tl{position:relative;height:74px;margin:8px 0 30px;background:#fff6;border-radius:4px}
+  .seg{position:absolute;top:18px;height:30px;display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff;overflow:hidden;white-space:nowrap}
+  .seg.pending{background:#55606e} .seg.live{background:var(--accent)} .seg.binding{background:#b58a2a} .seg.published{background:#1b1b1b}
+  .tick{position:absolute;top:50px;font-size:11px;color:var(--muted);transform:translateX(-50%)} .mark{position:absolute;top:2px;font-size:11px;transform:translateX(-50%);white-space:nowrap;font-weight:600}
+  .now{position:absolute;top:12px;bottom:22px;width:2px;background:#f2b705}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>有时 · Sometimes —— 编排、集与一天的状态</h1>
+  <p>示意稿：内容均为示意数据（农历未经真实计算，手写字为程序模拟）；日出日落为真实计算（北京基准）。</p>
+  <p><a href="./submit-widget.html">投稿组件 →</a><a href="./embed-demo.html">嵌入效果 →</a><a href="../spec/00-overview.md">规范总览 →</a></p>
+</header>
+
+<section>
+  <h2>① 今天这一页：编辑部每日编排</h2>
+  <p>同一天、同一批碎片，编辑部可以给出完全不同的版面。下面四种都是合法编排；红色标签是一次未通过 Lint 的首轮尝试。组件和样式的全部选项见 ②。</p>
+  <div class="tabs" id="tabs">
+    <button data-k="A" class="on">A · 月亮 · 竖排</button>
+    <button data-k="B">B · 困 · 叠写</button>
+    <button data-k="C">C · 涟漪 · 横排</button>
+    <button data-k="D">D · 夜 · 词云月亮</button>
+    <button data-k="A0" class="bad">A 的第 1 轮（未通过）</button>
+  </div>
+  <div class="compose">
+    <div id="stage"></div>
+    <div class="panel">
+      <div class="card"><h3 id="cname"></h3><div class="why" id="cnote"></div><div class="note" id="clooks" style="margin-top:6px"></div></div>
+      <div class="card">
+        <h3>try_layout 返回 · <span class="verdict" id="verdict"></span></h3>
+        <ul class="checks" id="checks"></ul>
+        <ul class="issues" id="issues"></ul>
+        <div class="note" id="sim"></div>
+      </div>
+      <div class="card">
+        <h3>找到你（回执 → 定位）</h3>
+        <div class="mine" id="mine"></div>
+        <div class="note" id="mine-msg" style="margin-top:6px">点一条「我的回执」，页面会放大并圈出它。</div>
+      </div>
+      <div class="card">
+        <div class="row"><button id="annot">显示图层框</button><button id="reseed">换个种子（排布 / 背景）</button></div>
+        <table class="layers" id="layers" style="margin-top:8px"></table>
+        <details><summary class="note">composition 文档（编辑部提交给 try_layout 的 JSON）</summary><pre id="json"></pre></details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>② 组件与样式目录（编辑部可选）</h2>
+  <p>每个组件都有多种 style；字号可以用 token、数字或 <code>fit</code>（自动撑满 box）；所有图层都支持 rotate / opacity / color / blend。下面每个小样都是真实渲染（碎片场小样里的浅红点阵只是为了看清遮罩形状，正式页面不画）。</p>
+  <div id="gallery"></div>
+</section>
+
+<section>
+  <h2>③ 编排回路</h2>
+  <p>我们提供组件、布局工具和校验；模型负责设计。最多 4 轮 <code>try_layout</code>，其中最多 3 次附带预览图（看图）；仍不通过则从预设版式库兜底。</p>
+  <div class="loop">
+    <div class="box"><b>get_brief</b><br><span class="note">素材摘要、集句、黄历、近 7 期版面指纹、版式守则</span></div><div class="arr">→</div>
+    <div class="box"><b>编辑部 Agent</b><br><span class="note">选组件、摆位置、定背景参数，可画 custom 图形</span></div><div class="arr">→</div>
+    <div class="box"><b>try_layout</b><br><span class="note">schema → 净化 → 排布碎片场 → 真实渲染 → 测量 → Lint L1–L7</span></div><div class="arr">→</div>
+    <div class="box"><b>issues ＋ 预览图（≤ 3 次）</b><br><span class="note">「head 与 date 重叠 86×110」；需要时带 <code>preview:true</code> 看一眼整页</span></div><div class="arr">→</div>
+    <div class="box"><b>submit</b><br><span class="note">仅最近一次 ok 才能提交 → 组装 Spec → 出版</span></div>
+  </div>
+</section>
+
+<section>
+  <h2>④ 集：不选人，把大家集起来</h2>
+  <p>不需要回答“选谁的手迹、谁的句子”——每条通过审核的碎片都有位置。</p>
+  <div class="three">
+    <div class="card">
+      <h3>叠写 · 很多人写同一个字</h3>
+      <div class="inks" id="inks"></div>
+      <p class="note">同一个字（按 OCR 字标签）的所有手写，各自归一到同一格子大小，低透明度叠在一起。人越多，字越“实”。</p>
+    </div>
+    <div class="card">
+      <h3>集句 · 三个人合写一句</h3>
+      <div class="src" id="srcs"></div>
+      <div class="result" id="collage"></div>
+      <p class="note">每段必须是原句的连续片段、来自不同作者；程序逐段校验后，整句再过一次文本审核。</p>
+    </div>
+    <div class="card">
+      <h3>碎片场 · 每片都有位置</h3>
+      <div class="legend-field" id="legend"></div>
+      <p class="note">词按频次定字号；有人手写过的词用叠写；句子沿流线以微缩字铺开（装饰层，可放大阅读）。超出容量时保证每位作者至少一片在场。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>⑤ 一天的四种状态</h2>
+  <div class="states">
+    <div class="st pending"><h3>待开张 <small>00:00 – 日出</small></h3>
+      <div class="mini"><div class="d">26</div><div class="t">（昨天的封存页）</div></div>
+      <div class="desc">展示上一期，角标「距开张 <b id="cd1">--:--</b>」。</div><div class="cta">投一片 · 寄往今天</div></div>
+    <div class="st live"><h3><span><span class="pulse"></span>活页</span><small>日出 – 日落</small></h3>
+      <div class="mini"><div class="d">27</div><div class="t">今日一问：今天你听到的最温柔的一句话是什么？</div>
+        <div class="note" style="margin-top:6px">已收到 <b>642</b> 片 · <b>13</b> 个站点</div>
+        <div class="chips"><span>困 38</span><span>降温 31</span><span>月亮 22</span><span>冷 19</span><span>…</span></div>
+        <div class="glyphs" id="recent"></div></div>
+      <div class="desc">半成品质感；热词与新写的字（已审核）；距日落 <b id="cd2">--:--</b>。</div><div class="cta on">投一个词 / 一句话 / 写一个字</div></div>
+    <div class="st"><h3>装订中 <small>日落 – 封存</small></h3>
+      <div class="mini"><div class="d">27</div><div class="t">编辑部正在装订今天的一页……</div>
+        <ul class="steps"><li class="ok">✓ 收口 · 1,284 片</li><li class="ok">✓ 叠写「困」×37</li><li class="ok">✓ 集句 · 3 位读者</li><li class="run">◐ 编排 · 第 2 轮</li><li class="wait">○ 封存</li></ul></div>
+      <div class="desc">投稿自动寄往明天。</div><div class="cta">投一片 · 寄往明天</div></div>
+    <div class="st"><h3>已出版 <small>封存 – 24:00</small></h3>
+      <div class="mini"><div class="d">27</div><div class="t">下班路上看见月亮，风很冷，但有人等我回家。</div></div>
+      <div class="desc">回执：「你的『冷』在这一页上 · 找到它」。零点后被“撕下”进入往期。</div><div class="cta">投一片 · 寄往明天</div></div>
+  </div>
+</section>
+
+<section>
+  <h2>⑥ 日出日落时间轴（北京基准，真实计算）</h2>
+  <div class="row" style="margin-bottom:10px">
+    <input type="date" id="tld" value="2026-11-27">
+    <button data-d="2026-06-21">夏至</button><button data-d="2026-12-22">冬至</button><button data-d="2026-11-27">示例日</button><button id="tltoday">今天</button>
+    <span class="note" id="facts"></span>
+  </div>
+  <div class="tl" id="tl"></div>
+</section>
+
+<script src="./stage.js"></script>
+<script>
+const S=window.Sometimes,$=s=>document.querySelector(s);
+let key="A",seed=S.hashStr("public|2026-11-27"),annot=false,view=null;
+const MINE=[["词「蘸水笔」","frg_1xZ9"],["手写「冷」","frg_g_冷_2"],["手写「困」","ink:困"],["句子「风很冷，围巾借给了同事。」","frg_B7"]];
+
+function show(){const comp=S.COMPOSITIONS[key];
+  view=S.render($("#stage"),comp,{width:450,seed});view.annotate(annot);
+  $("#cname").textContent=comp.name;$("#cnote").textContent=comp.note;
+  $("#clooks").textContent="看图 "+comp.looks+"/3 · 主题 "+S.THEMES[comp.theme].label+" · 背景 "+comp.background.generator;
+  const others=Object.entries(S.COMPOSITIONS).filter(([k])=>k!==key&&k!=="A0"&&!(key==="A0"&&k==="A"));
+  const r=S.lint(comp,others.map(([k,c])=>[S.COMPOSITIONS[k].name,c]),view.measure());
+  $("#verdict").textContent=r.ok?"ok：可以 submit":"未通过："+r.issues.length+" 个问题";$("#verdict").className="verdict "+(r.ok?"ok":"ng");
+  $("#checks").innerHTML=r.checks.map(c=>'<li class="'+(c.pass?"p":"f")+'">'+c.rule+" "+c.label+"</li>").join("");
+  $("#issues").innerHTML=r.issues.map(i=>"<li>"+i.rule+" · "+i.layer+" · "+i.detail+"</li>").join("");
+  $("#sim").textContent="与其他编排的最高版面相似度："+(r.maxSim*100).toFixed(0)+"%（"+r.simWith+"），阈值 72%";
+  S.render($("#stage"),comp,{width:450,seed});/* 量完后重绘一次，恢复主题色给其他小样 */
+  $("#layers").innerHTML=comp.layers.map(l=>"<tr><td>"+l.id+"</td><td>"+l.type+"</td><td>["+l.box.join(", ")+"]</td></tr>").join("");
+  $("#json").textContent=JSON.stringify({background:comp.background,layers:comp.layers},null,1);
+  $("#mine").innerHTML=MINE.map(([t,s])=>'<button data-src="'+s+'">'+t+"</button>").join("")+'<button id="reset">复位</button>';
+  document.querySelectorAll("#mine [data-src]").forEach(b=>b.onclick=()=>{const ok=view.locate(b.dataset.src);
+    $("#mine-msg").textContent=ok?"找到了：「"+b.textContent+"」在这一页上。":"这一版里它没进碎片场（容量抽样），回执状态为「已收录」。"});
+  $("#reset").onclick=()=>view.clear()}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{key=b.dataset.k;document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));show()});
+$("#annot").onclick=e=>{annot=!annot;e.target.classList.toggle("on",annot);view.annotate(annot)};
+$("#reseed").onclick=()=>{seed=(Math.random()*2**32)>>>0;show()};
+
+/* ③ 集 */
+const svgBox=(inner,vb)=>'<svg viewBox="'+(vb||"0 0 256 256")+'">'+inner+"</svg>";
+$("#inks").innerHTML=[[1,"1 人"],[5,"5 人"],[37,"37 人"]].map(([n,l])=>"<figure>"+svgBox(S.inkSVG("困",n,10,10,236,{op:n===1?.9:undefined}))+"<figcaption>"+l+"</figcaption></figure>").join("");
+$("#srcs").innerHTML=S.DATA.headline.map(p=>{const s=S.DATA.sentences.find(x=>x.id===p.src);return"<div>"+s.text.replace(p.text,"<mark>"+p.text+"</mark>")+'<span class="who">'+p.src+"</span></div>"}).join("");
+$("#collage").textContent=S.DATA.headline.map(p=>p.text).join("，")+"。";
+$("#legend").innerHTML=
+  "<div>"+svgBox('<text x="8" y="34" font-size="26" font-family="serif" opacity=".7">月亮</text>',"0 0 70 46")+"</div><div><b>印刷词</b> · 键盘投的词，字号随频次</div>"+
+  "<div>"+svgBox(S.glyphSVG(S.glyph("冷",3),18,2,42,{w:16}),"0 0 70 46")+"</div><div><b>手写字</b> · 每一格手写都单独在场</div>"+
+  "<div>"+svgBox(S.inkSVG("困",12,18,2,42),"0 0 70 46")+"</div><div><b>叠写</b> · 多人写过的字</div>"+
+  '<div><svg viewBox="0 0 70 46"><path id="lp" d="M4 34 C 20 6, 44 44, 68 14" fill="none"/><text font-size="7" fill="#6b655c"><textPath href="#lp">下班路上看见月亮，忽然原谅了今天。</textPath></text></svg></div><div><b>微缩句</b> · 每条句子沿流线</div>';
+
+/* ④ 状态 */
+$("#recent").innerHTML=[["冷",1],["月",2],["好",3],["困",4],["冷",5],["月",6]].map(([c,i])=>svgBox(S.glyphSVG(S.glyph(c,i*31),0,0,256,{w:16}))).join("");
+
+/* ⑤ 日出日落（suncalc 同款算法） */
+const rad=Math.PI/180,dayMs=864e5,J1970=2440588,J2000=2451545,OB=rad*23.4397,J0=0.0009;
+function sunTimes(date,lat,lng){const toDays=d=>d.valueOf()/dayMs-.5+J1970-J2000,fromJ=j=>new Date((j+.5-J1970)*dayMs);
+  const lw=rad*-lng,phi=rad*lat,d=toDays(date),n=Math.round(d-J0-lw/(2*Math.PI)),approx=Ht=>J0+(Ht+lw)/(2*Math.PI)+n,ds=approx(0);
+  const M=rad*(357.5291+.98560028*ds),Cc=rad*(1.9148*Math.sin(M)+.02*Math.sin(2*M)+.0003*Math.sin(3*M)),L=M+Cc+rad*102.9372+Math.PI;
+  const dec=Math.asin(Math.sin(OB)*Math.sin(L)),transit=a=>J2000+a+.0053*Math.sin(M)-.0069*Math.sin(2*L);
+  const Jnoon=transit(ds),w=Math.acos((Math.sin(-.833*rad)-Math.sin(phi)*Math.sin(dec))/(Math.cos(phi)*Math.cos(dec)));
+  const Jset=transit(approx(w));return{rise:fromJ(Jnoon-(Jset-Jnoon)),set:fromJ(Jset)}}
+const fmt=new Intl.DateTimeFormat("zh-CN",{timeZone:"Asia/Shanghai",hour:"2-digit",minute:"2-digit",hour12:false});
+const hm=d=>fmt.format(d),mins=d=>{const[h,m]=hm(d).split(":").map(Number);return h*60+m};
+const todayStr=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Shanghai"}).format(new Date());
+const forDate=s=>sunTimes(new Date(s+"T12:00:00+08:00"),39.9042,116.4074);
+function drawTimeline(s){const{rise,set}=forDate(s),R=mins(rise),Sn=mins(set),B=Math.min(1440,Sn+30),tl=$("#tl"),pct=m=>m/1440*100+"%";tl.innerHTML="";
+  const seg=(c,a,b,t)=>{const e=document.createElement("div");e.className="seg "+c;e.style.left=pct(a);e.style.width=pct(b-a);e.textContent=t;tl.appendChild(e)};
+  seg("pending",0,R,"待开张");seg("live",R,Sn,"活页 · "+Math.floor((Sn-R)/60)+"h"+(Sn-R)%60+"m");seg("binding",Sn,B,"装订");seg("published",B,1440,"已出版");
+  const mk=(m,t,c)=>{const e=document.createElement("div");e.className=c;e.style.left=pct(m);e.textContent=t;tl.appendChild(e)};
+  [0,360,720,1080,1440].forEach(m=>mk(m,String(m/60).padStart(2,"0")+":00","tick"));mk(R,"☀ 日出 "+hm(rise),"mark");mk(Sn,"☾ 日落 "+hm(set),"mark");
+  if(todayStr()===s){const e=document.createElement("div");e.className="now";e.style.left=pct(mins(new Date()));tl.appendChild(e)}
+  $("#facts").textContent=s+" · 日出 "+hm(rise)+" · 日落 "+hm(set)+" · 活页 "+Math.floor((Sn-R)/60)+" 小时 "+(Sn-R)%60+" 分"}
+$("#tld").onchange=e=>drawTimeline(e.target.value);
+document.querySelectorAll("[data-d]").forEach(b=>b.onclick=()=>{$("#tld").value=b.dataset.d;drawTimeline(b.dataset.d)});
+$("#tltoday").onclick=()=>{$("#tld").value=todayStr();drawTimeline(todayStr())};
+function countdowns(){const{rise,set}=forDate(todayStr()),now=Date.now(),f=ms=>ms<=0?"已过":String(Math.floor(ms/36e5)).padStart(2,"0")+":"+String(Math.floor(ms%36e5/6e4)).padStart(2,"0");
+  $("#cd1").textContent=f(rise-now);$("#cd2").textContent=f(set-now)}
+
+/* ② 组件与样式目录 */
+const DATA=S.DATA;
+const GAL=[
+ ["field","碎片场 / 词云","variant · mask · edge · angles · font · weight · palette",[
+   [{props:{variant:"cloud",mask:"circle"}},"variant:cloud · circle"],
+   [{props:{variant:"mixed",mask:"rect"}},"variant:mixed · rect"],
+   [{props:{variant:"scatter"}},"variant:scatter · tilt 12"],
+   [{props:{variant:"cloud",mask:"blob",irregularity:.6,edge:"soft"}},"mask:blob · irregularity .6 · edge:soft"],
+   [{props:{variant:"cloud",mask:"blob",irregularity:.3,edge:"ragged",angles:[0,90]}},"mask:blob · edge:ragged"],
+   [{props:{variant:"cloud",mask:"glyph:冷",sizeRange:[10,70]}},"mask:glyph:冷"],
+   [{props:{variant:"mixed",mask:"path",path:S.CAT,edge:"ragged"}},"mask:path（编辑部画的轮廓）"],
+   [{props:{variant:"cloud",mask:"diamond",angles:[-30,0,30]}},"mask:diamond · angles ±30"],
+   [{props:{variant:"cloud",mask:"arch",font:"mixed"}},"mask:arch · font:mixed"],
+   [{props:{variant:"cloud",mask:"ellipse",weight:"contrast",palette:"accent-top"}},"weight:contrast · palette:accent-top"],
+   [{props:{variant:"cloud",mask:"rect",font:"kai",palette:"muted",angles:[0]}},"font:kai · palette:muted"],
+   [{props:{variant:"cloud",mask:"circle",packing:"loose",sizeRange:[12,48],font:"sans"}},"sizeRange:[12,48] · loose · sans"]],{w:360,h:300}],
+ ["date","日期","style · numerals",[
+   [{props:{style:"giant"}},"giant"],[{props:{style:"giant",numerals:"cn"}},"giant · numerals:cn"],[{props:{style:"stack"}},"stack"],
+   [{props:{style:"ring"}},"ring"],[{props:{style:"ring",numerals:"cn"}},"ring · cn"],[{props:{style:"vertical",size:"m"},box:[150,20,70,320]},"vertical"]],{w:360,h:360}],
+ ["headline","集句","layout · direction · credit · emphasis · size",[
+   [{props:{layout:"stack",direction:"v",size:"fit"}},"stack · v · fit"],[{props:{layout:"stack",direction:"h",size:"fit"}},"stack · h · fit"],
+   [{props:{layout:"flow",direction:"h",size:"fit",credit:"dots",font:"serif"}},"flow · dots · serif"],
+   [{props:{layout:"scatter",direction:"h",size:"fit",credit:"none"}},"scatter"],
+   [{props:{layout:"stack",direction:"h",size:"fit",emphasis:"last",credit:"none"}},"emphasis:last"],
+   [{props:{layout:"scatter",direction:"v",size:"fit",credit:"none"}},"scatter · v"]],{w:360,h:360}],
+ ["ink","叠写","layout · caption",[
+   [{props:{char:"困",layout:"overlay"}},"overlay"],[{props:{char:"困",layout:"fan"}},"fan"],[{props:{char:"困",layout:"grid"}},"grid（37 份原迹）"],
+   [{props:{char:"困",layout:"overlay",caption:false,color:"accent"}},"caption:false · color:accent"]],{w:360,h:400}],
+ ["question","明日一问","style · size · stats",[
+   [{props:{style:"bar",size:"fit",stats:false}},"bar"],[{props:{style:"card",size:"fit",stats:false}},"card"],
+   [{props:{style:"stamp",size:"fit",rotate:-4}},"stamp · rotate:-4"],[{props:{style:"vertical",size:"fit"},box:[130,20,120,320]},"vertical"]],{w:360,h:360}],
+ ["stat / hours","数字与时段","stat.style · hours.style",[
+   [{type:"stat",props:{which:"fragments",style:"number"}},"stat · number"],[{type:"stat",props:{which:"sites",style:"tally"}},"stat · tally（正字）"],
+   [{type:"hours",props:{style:"bars"}},"hours · bars"],[{type:"hours",props:{style:"ring"}},"hours · ring"],[{type:"hours",props:{style:"line"}},"hours · line"]],{w:360,h:260}],
+ ["text","编辑部短句","role · badge · direction · font",[
+   [{props:{role:"yi",text:DATA.yi,size:"m"}},"yi · badge:circle"],[{props:{role:"ji",text:DATA.ji,size:"m",badge:"square"}},"ji · badge:square"],
+   [{props:{role:"note",text:"冷词「蘸水笔」，今天只有一个人写下",size:"s"}},"note"],[{props:{role:"yi",text:"早一站下车",size:"l",direction:"v"},box:[130,20,100,320]},"yi · vertical · l"]],{w:360,h:360}],
+ ["mark / shape","刊名与图形","mark.style · shape.kind",[
+   [{type:"mark",props:{style:"rule"},box:[20,20,320,44]},"mark · rule"],[{type:"mark",props:{style:"seal"},box:[130,90,100,100]},"mark · seal"],
+   [{type:"mark",props:{style:"spine"},box:[150,20,60,240]},"mark · spine"],[{type:"shape",props:{kind:"arc",stroke:"accent",width:4}},"shape · arc"],
+   [{type:"shape",props:{kind:"dots",stroke:"muted",width:3,gap:28}},"shape · dots"],[{type:"shape",props:{kind:"circle",stroke:"ink",fill:"accent",width:2,opacity:.3,blend:"multiply"}},"shape · circle · opacity · blend"]],{w:360,h:280}],
+ ["theme","主题与背景","theme · background.generator",[
+   ["paper","inkflow@1"],["kraft","grain@1"],["celadon","ripple@1"],["night","stars@1"]],{w:360,h:360}]];
+GAL.forEach(([type,title,hint,items,o])=>{const row=document.createElement("div");row.className="gal-row";
+  row.innerHTML="<h3>"+title+"<small>"+hint+"</small></h3>";const box=document.createElement("div");box.className="gal-items";row.appendChild(box);
+  $("#gallery").appendChild(row); /* 先挂到文档里，fit 才能测量 */
+  items.forEach(([layer,cap])=>{const f=document.createElement("figure"),d=document.createElement("div"),c=document.createElement("figcaption");f.append(d,c);box.appendChild(f);
+    if(type==="theme"){S.render(d,{canvas:[o.w,o.h],theme:layer,background:{generator:cap,params:{density:.5,grid:60,center:[.7,.7]}},layers:[
+        {id:"d",type:"date",box:[20,20,200,140],props:{style:"giant"}},{id:"f",type:"field",box:[20,170,320,170],props:{variant:"cloud",mask:"ellipse",palette:"accent-top"}}]},{width:180});
+      c.textContent=S.THEMES[layer].label+" · "+cap;return}
+    const t=type.includes("/")?layer.type:type;
+    if(t==="field"&&layer.props.mask&&layer.props.mask!=="rect")layer={...layer,props:{showMask:true,density:1,sizeRange:layer.props.sizeRange||[9,56],...layer.props}};S.renderLayer(d,{type:t,...layer,type:layer.type||t},{w:o.w,h:o.h,width:180,seed:7});c.textContent=cap})});
+
+show();drawTimeline($("#tld").value);countdowns();setInterval(countdowns,30000);
+</script>
+</body>
+</html>

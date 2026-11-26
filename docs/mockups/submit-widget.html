@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有时 · Sometimes —— 投稿组件示意 &lt;sometimes-submit&gt;</title>
+<style>
+  :root{--paper:#f3efe6;--ink:#1b1b1b;--muted:#6b655c;--accent:#c8402a;--line:#cfc6b6;
+        --serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;
+        --kai:"LXGW WenKai","Kaiti SC","STKaiti","KaiTi",serif;
+        --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:#e7e2d8;color:var(--ink);font:14px/1.6 var(--sans)}
+  header{padding:28px 40px 8px} h1{font:700 26px var(--serif);margin:0} header p{margin:4px 0 0;color:var(--muted)}
+  header a{color:var(--accent);margin-right:14px}
+  main{display:flex;gap:32px;padding:16px 40px 40px;flex-wrap:wrap;align-items:flex-start}
+  .note{color:var(--muted);font-size:12px}
+  code,pre{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+
+  .widget{width:380px;background:var(--paper);border-radius:6px;box-shadow:0 18px 40px -18px #0006,0 2px 6px #0002;overflow:hidden;flex:none}
+  .w-head{padding:14px 16px 10px;border-bottom:1px solid var(--ink)}
+  .w-head .t{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--serif)}
+  .w-head .t b{letter-spacing:.15em}
+  .w-head .dest{font-size:12px;color:var(--muted)} .w-head .dest em{font-style:normal;color:var(--accent);font-weight:600}
+  .w-q{font-family:var(--kai);font-size:16px;margin-top:6px}
+  .tabs{display:flex;border-bottom:1px solid var(--line)}
+  .tabs button{flex:1;background:none;border:0;padding:10px 0;font:14px var(--serif);color:var(--muted);cursor:pointer;border-bottom:2px solid transparent}
+  .tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--accent);font-weight:700}
+  .tabs .q{font:11px var(--sans);color:var(--muted);margin-left:4px}
+  .panel{padding:14px 16px;display:none} .panel.on{display:block}
+  input.word,textarea{width:100%;border:0;border-bottom:1px solid var(--ink);background:transparent;font:22px var(--serif);padding:6px 0;outline:none}
+  textarea{font:18px/1.6 var(--kai);resize:none;height:96px;border:1px solid var(--line);border-radius:3px;padding:8px;background:#fffa}
+  .count{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);margin-top:6px}
+
+  /* 稿纸格 */
+  .cells{display:flex;gap:6px;align-items:flex-start}
+  .cell{position:relative;flex:1;max-width:84px;aspect-ratio:1;border:1px solid #c8402a88;background:
+      linear-gradient(#0000 49.4%,#c8402a33 50%,#0000 50.6%),linear-gradient(90deg,#0000 49.4%,#c8402a33 50%,#0000 50.6%),
+      linear-gradient(45deg,#0000 49.6%,#c8402a1a 50%,#0000 50.4%),linear-gradient(-45deg,#0000 49.6%,#c8402a1a 50%,#0000 50.4%),#fffc;cursor:pointer}
+  .cell.on{outline:2px solid var(--accent);outline-offset:1px}
+  .cell canvas{position:absolute;inset:0;width:100%;height:100%}
+  .cell.add{display:flex;align-items:center;justify-content:center;border-style:dashed;background:none;color:var(--muted);font-size:22px}
+  .bigpad{margin-top:10px;position:relative;aspect-ratio:1;border:1px solid #c8402a88;background:
+      linear-gradient(#0000 49.6%,#c8402a33 50%,#0000 50.4%),linear-gradient(90deg,#0000 49.6%,#c8402a33 50%,#0000 50.4%),
+      linear-gradient(45deg,#0000 49.8%,#c8402a1a 50%,#0000 50.2%),linear-gradient(-45deg,#0000 49.8%,#c8402a1a 50%,#0000 50.2%),#fffd}
+  canvas#pad{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+  .pad-tools{display:flex;gap:8px;margin-top:8px;align-items:center;font-size:12px;color:var(--muted)}
+  .pad-tools button{font:12px var(--sans);background:none;border:1px solid var(--ink);border-radius:3px;padding:2px 8px;cursor:pointer}
+  .pad-tools .sp{flex:1}
+
+  .send{width:100%;background:var(--ink);color:var(--paper);border:0;border-radius:3px;padding:10px;font:15px var(--serif);letter-spacing:.2em;cursor:pointer}
+  .send:disabled{opacity:.35;cursor:not-allowed}
+  .terms{font-size:11px;color:var(--muted);margin-top:6px;text-align:center} .terms a{color:var(--muted)}
+  .w-foot{padding:10px 16px 14px;border-top:1px dashed var(--line)}
+  .w-foot h4{margin:0 0 6px;font:12px var(--serif);color:var(--muted);letter-spacing:.15em}
+  .rc{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;padding:3px 0;border-bottom:1px dotted #0001;gap:8px}
+  .rc .s{font-size:11.5px;white-space:nowrap} .s.pending_review{color:#b58a2a} .s.accepted{color:#3c7a4a} .s.on_page{color:var(--accent);font-weight:700} .s.rejected{color:#999}
+  .rc button{font:11px var(--sans);border:1px solid var(--accent);color:var(--accent);background:none;border-radius:10px;padding:0 8px;cursor:pointer}
+  #found{display:none;margin-top:10px} #found.on{display:block}
+  #found .stage{border:1px solid var(--line)}
+
+  .side{flex:1;min-width:360px;max-width:720px}
+  .side h2{font:700 18px var(--serif);margin:0 0 8px}
+  .card{background:#fff8;border-radius:6px;padding:12px 14px;margin-bottom:14px}
+  pre{background:#1b1b1b;color:#e9e4d8;border-radius:4px;padding:10px;max-height:280px;overflow:auto;margin:6px 0 0;white-space:pre-wrap;word-break:break-all}
+  .kv{display:grid;grid-template-columns:140px 1fr;gap:2px 10px;font-size:13px} .kv span:nth-child(odd){color:var(--muted)}
+  .sim{display:flex;gap:6px;flex-wrap:wrap}
+  .sim button{font:12px var(--sans);border:1px solid var(--ink);background:none;border-radius:3px;padding:3px 8px;cursor:pointer}
+  .sim button.on{background:var(--ink);color:var(--paper)}
+  ul.rules{margin:4px 0 0;padding-left:18px;font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <h1>投稿组件示意 <code>&lt;sometimes-submit&gt;</code></h1>
+  <p>可真实输入与手写；右侧实时预览 <code>POST /v1/fragments</code> 请求体。不连接服务端，回执状态为本地模拟。</p>
+  <p><a href="./page-anatomy.html">← 编排与集</a><a href="./embed-demo.html">嵌入效果 →</a></p>
+</header>
+<main>
+  <div class="widget" id="widget">
+    <div class="w-head">
+      <div class="t"><b>有时 · 投一片</b><span class="dest" id="dest"></span></div>
+      <div class="w-q">今日一问：今天你听到的最温柔的一句话是什么？</div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button role="tab" aria-selected="true" data-tab="word">一个词<span class="q" id="q-word"></span></button>
+      <button role="tab" aria-selected="false" data-tab="sentence">一句话<span class="q" id="q-sentence"></span></button>
+      <button role="tab" aria-selected="false" data-tab="handwriting">写个字<span class="q" id="q-handwriting"></span></button>
+    </div>
+    <div class="panel on" data-panel="word">
+      <input class="word" id="word" maxlength="20" placeholder="今天的一个词" autocomplete="off">
+      <div class="count"><span>1–8 个字</span><span id="wc">0/8</span></div>
+    </div>
+    <div class="panel" data-panel="sentence">
+      <textarea id="sent" maxlength="80" placeholder="写下今天的一句话……"></textarea>
+      <div class="count"><span>2–60 字</span><span id="sc">0/60</span></div>
+    </div>
+    <div class="panel" data-panel="handwriting">
+      <div class="cells" id="cells"></div>
+      <div class="bigpad"><canvas id="pad"></canvas></div>
+      <div class="pad-tools"><button id="undo">撤销一笔</button><button id="clear">清空本格</button><button id="play">回放</button><span class="sp"></span><span id="pc"></span></div>
+      <div class="note" style="margin-top:4px">一格一个字，最多 4 格。很多人写同一个字时，会被叠在一起。</div>
+    </div>
+    <div style="padding:0 16px 14px">
+      <button class="send" id="send" disabled>投 递</button>
+      <div class="terms">投递即同意<a href="#">《投稿说明》</a>：投稿会被匿名展示和归档</div>
+    </div>
+    <div class="w-foot"><h4>我的回执</h4><div id="receipts"><div class="note">还没有投稿</div></div>
+      <div id="found"><div class="note" id="found-msg" style="margin-bottom:6px"></div><div class="stage" id="mini"></div></div></div>
+  </div>
+
+  <div class="side">
+    <h2>模拟控制</h2>
+    <div class="card">
+      <div class="note" style="margin-bottom:6px">当前时段（决定寄往今天还是明天，见 BR-3）</div>
+      <div class="sim" id="sim"><button data-s="pending">待开张</button><button data-s="live" class="on">活页</button><button data-s="binding">装订中</button><button data-s="published">已出版</button></div>
+      <div class="sim" style="margin-top:8px"><button id="advance">推进回执状态 ▸</button></div>
+    </div>
+    <h2>请求体预览</h2>
+    <div class="card">
+      <div class="kv">
+        <span>请求</span><span><code>POST /v1/fragments</code></span>
+        <span>请求头</span><span><code>X-Site-Key: pk_demo</code> · <code>X-Device-Id: dev_…</code></span>
+        <span>序列化大小</span><span id="size">—</span>
+        <span>本地校验</span><span id="valid">—</span>
+      </div>
+      <pre id="payload">{}</pre>
+    </div>
+    <h2>手写约束（01 · 3.2）</h2>
+    <div class="card"><ul class="rules">
+      <li>稿纸格 1–4 格，每格逻辑尺寸 256×256，只存矢量笔画</li>
+      <li>每格 ≤ 24 笔、≤ 800 点、≤ 30s；整条 ≤ 24KB</li>
+      <li>每点 <code>x, y, t(ms), p(0–255)</code>；首点绝对值，之后为差值（<code>strokes@1</code>）</li>
+      <li>服务端逐格单字 OCR → 字标签（计入词频、参与叠写）+ 图像审核</li>
+      <li>正式实现的轮廓用 perfect-freehand；此处用变宽线段示意</li>
+    </ul></div>
+  </div>
+</main>
+
+<script src="./stage.js"></script>
+<script>
+const $=s=>document.querySelector(s),S=window.Sometimes;
+const QUOTA={word:5,sentence:3,handwriting:3},used={word:0,sentence:0,handwriting:0};
+const LIM={strokes:24,points:800,ms:30000,bytes:24576,cells:4};
+let tab="word",state="live";const receipts=[];
+
+function updateDest(){const tomorrow=state==="binding"||state==="published";
+  $("#dest").innerHTML=tomorrow?"寄往 <em>明天</em> · 11月28日":"寄往 <em>今天</em> · 11月27日";
+  $("#send").textContent=tomorrow?"投 递 · 寄往明天":"投 递";
+  for(const k in QUOTA)$("#q-"+k).textContent=(QUOTA[k]-used[k])+"/"+QUOTA[k]}
+document.querySelectorAll("#sim [data-s]").forEach(b=>b.onclick=()=>{state=b.dataset.s;
+  document.querySelectorAll("#sim [data-s]").forEach(x=>x.classList.toggle("on",x===b));updateDest()});
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{tab=b.dataset.tab;
+  document.querySelectorAll("[data-tab]").forEach(x=>x.setAttribute("aria-selected",x===b));
+  document.querySelectorAll("[data-panel]").forEach(p=>p.classList.toggle("on",p.dataset.panel===tab));
+  if(tab==="handwriting")resizePad();refresh()});
+
+const nfkc=s=>s.normalize("NFKC"),contact=/(https?:\/\/|www\.|\.com|\.cn|微信|vx|qq|\d{5,})/i;
+function checkWord(v){v=nfkc(v).trim().replace(/^[\p{P}\s]+|[\p{P}\s]+$/gu,"");const len=[...v].length;
+  if(!v)return[null,"请输入一个词"];if(/\s/.test(v))return[null,"不能包含空格"];if(contact.test(v))return[null,"不能包含链接或数字串"];if(len>8)return[null,"最多 8 个字"];return[v,null]}
+function checkSent(v){v=nfkc(v).trim();const len=[...v].length;
+  if(len<2)return[null,"至少 2 个字"];if(len>60)return[null,"最多 60 字"];if(contact.test(v))return[null,"不要留联系方式"];return[v,null]}
+
+/* ---------- 稿纸格：每格独立的笔画与时钟 ---------- */
+let cells=[{strokes:[],t0:null}],active=0,cur=null,scale=1;
+const pad=$("#pad"),pctx=pad.getContext("2d");
+function resizePad(){const r=pad.getBoundingClientRect();if(!r.width)return;const dpr=devicePixelRatio||1;pad.width=pad.height=r.width*dpr;scale=pad.width/256;redraw();renderCells()}
+function seg(ctx,a,b,s,base){ctx.lineWidth=Math.max(1,base*s*(.35+b[3]/255));ctx.beginPath();ctx.moveTo(a[0]*s,a[1]*s);ctx.lineTo(b[0]*s,b[1]*s);ctx.stroke()}
+function drawCell(ctx,c,s,until){ctx.lineCap=ctx.lineJoin="round";ctx.strokeStyle="#1b1b1b";for(const st of c.strokes)for(let i=1;i<st.length;i++){if(until!=null&&st[i][2]>until)return;seg(ctx,st[i-1],st[i],s,9)}}
+function redraw(until){pctx.clearRect(0,0,pad.width,pad.height);drawCell(pctx,cells[active],scale,until)}
+function renderCells(){const box=$("#cells");box.innerHTML="";
+  cells.forEach((c,i)=>{const d=document.createElement("div");d.className="cell"+(i===active?" on":"");const cv=document.createElement("canvas");cv.width=cv.height=120;d.appendChild(cv);
+    drawCell(cv.getContext("2d"),c,120/256);d.onclick=()=>{active=i;redraw();renderCells();refresh()};box.appendChild(d)});
+  if(cells.length<LIM.cells){const a=document.createElement("div");a.className="cell add";a.textContent="+";a.title="再加一格";
+    a.onclick=()=>{cells.push({strokes:[],t0:null});active=cells.length-1;redraw();renderCells();refresh()};box.appendChild(a)}}
+const toL=e=>{const r=pad.getBoundingClientRect();return[Math.round((e.clientX-r.left)/r.width*256),Math.round((e.clientY-r.top)/r.height*256)]};
+const pr=e=>e.pressure&&e.pointerType==="pen"?Math.round(e.pressure*255):128;
+pad.addEventListener("pointerdown",e=>{pad.setPointerCapture(e.pointerId);const c=cells[active];if(c.t0==null)c.t0=performance.now();
+  const[x,y]=toL(e);cur=[[x,y,Math.round(performance.now()-c.t0),pr(e)]];c.strokes.push(cur);refresh()});
+pad.addEventListener("pointermove",e=>{if(!cur)return;const c=cells[active];for(const ev of(e.getCoalescedEvents?e.getCoalescedEvents():[e])){const[x,y]=toL(ev),last=cur.at(-1);
+  if(Math.hypot(x-last[0],y-last[1])<1.5)continue;const p=[x,y,Math.round(performance.now()-c.t0),pr(ev)];cur.push(p);seg(pctx,last,p,scale,9)}refresh()});
+const end=()=>{if(cur){cur=null;renderCells();refresh()}};pad.addEventListener("pointerup",end);pad.addEventListener("pointercancel",end);
+$("#undo").onclick=()=>{const c=cells[active];c.strokes.pop();if(!c.strokes.length)c.t0=null;redraw();renderCells();refresh()};
+$("#clear").onclick=()=>{if(cells[active].strokes.length===0&&cells.length>1){cells.splice(active,1);active=Math.max(0,active-1)}else cells[active]={strokes:[],t0:null};redraw();renderCells();refresh()};
+$("#play").onclick=()=>{const c=cells[active];if(!c.strokes.length)return;const s=performance.now(),last=c.strokes.at(-1).at(-1)[2];
+  const f=()=>{const el=performance.now()-s;redraw(el);if(el<last)requestAnimationFrame(f);else redraw()};f()};
+addEventListener("resize",resizePad);
+
+/* strokes@1：首点绝对值，之后差值 */
+const encCell=c=>({v:1,w:256,h:256,durationMs:c.strokes.length?c.strokes.at(-1).at(-1)[2]:0,
+  strokes:c.strokes.map(s=>{const o=[...s[0]];for(let i=1;i<s.length;i++)for(let k=0;k<4;k++)o.push(s[i][k]-s[i-1][k]);return o})});
+function checkHand(){const filled=cells.filter(c=>c.strokes.length),c=cells[active],pts=c.strokes.reduce((a,s)=>a+s.length,0);
+  $("#pc").textContent="第 "+(active+1)+" 格 · "+c.strokes.length+" 笔 · "+pts+" 点";
+  if(!filled.length)return[null,"请先写一个字"];
+  for(const[i,x]of cells.entries()){const p=x.strokes.reduce((a,s)=>a+s.length,0),d=encCell(x).durationMs;
+    if(!x.strokes.length)return[null,"第 "+(i+1)+" 格还是空的"];
+    if(x.strokes.length>LIM.strokes)return[null,"第 "+(i+1)+" 格超过 24 笔"];if(p>LIM.points)return[null,"第 "+(i+1)+" 格超过 800 点"];if(d>LIM.ms)return[null,"第 "+(i+1)+" 格书写超过 30 秒"]}
+  const enc=cells.map(encCell);if(new Blob([JSON.stringify(enc)]).size>LIM.bytes)return[null,"超过 24KB"];return[enc,null]}
+
+function build(){let v,err;
+  if(tab==="word"){[v,err]=checkWord($("#word").value);$("#wc").textContent=[...$("#word").value.trim()].length+"/8"}
+  else if(tab==="sentence"){[v,err]=checkSent($("#sent").value);$("#sc").textContent=[...$("#sent").value.trim()].length+"/60"}
+  else[v,err]=checkHand();
+  if(!err&&used[tab]>=QUOTA[tab])err="本期该类投稿已达上限（409 QUOTA_EXCEEDED）";
+  return{body:tab==="handwriting"?{type:tab,cells:v}:{type:tab,text:v},err}}
+function refresh(){const{body,err}=build();
+  $("#payload").textContent=JSON.stringify(body,(k,val)=>k==="strokes"&&Array.isArray(val)?val.map(s=>"["+s.join(",")+"]"):val,2);
+  $("#size").textContent=new Blob([JSON.stringify(body)]).size+" B";
+  $("#valid").innerHTML=err?'<span style="color:var(--accent)">✗ '+err+"</span>":'<span style="color:#3c7a4a">✓ 可以投递</span>';
+  $("#send").disabled=!!err}
+["#word","#sent"].forEach(s=>$(s).addEventListener("input",refresh));
+
+/* ---------- 投递与回执 ---------- */
+// 示意：投递的内容在示例页上的“落点”（真实实现由回执接口返回 placement）
+const SPOT={word:["frg_1xZ9","你的词"],sentence:["frg_B7","你的句子（被集进了今天的集句）"],handwriting:["frg_g_冷_2","你写的字"]};
+$("#send").onclick=()=>{const{body,err}=build();if(err)return;used[tab]++;const tomorrow=state==="binding"||state==="published";
+  const label=tab==="handwriting"?"手写 · "+cells.length+" 格":(tab==="word"?"词 · ":"句 · ")+body.text;
+  receipts.unshift({id:"rcpt_"+Math.random().toString(36).slice(2,8),kind:tab,label,edition:tomorrow?"11-28":"11-27",status:"pending_review"});
+  if(tab==="word")$("#word").value="";else if(tab==="sentence")$("#sent").value="";else{cells=[{strokes:[],t0:null}];active=0;redraw();renderCells()}
+  renderReceipts();updateDest();refresh()};
+const NEXT={pending_review:"accepted",accepted:"on_page"},TXT={pending_review:"审核中",accepted:"已收录",on_page:"在页上",rejected:"未通过"};
+$("#advance").onclick=()=>{const r=[...receipts].reverse().find(r=>NEXT[r.status]);if(r){r.status=NEXT[r.status];renderReceipts()}};
+function renderReceipts(){$("#receipts").innerHTML=receipts.length?receipts.map((r,i)=>
+  '<div class="rc"><span>'+r.edition+" · "+r.label.replace(/</g,"&lt;").slice(0,20)+'</span><span class="s '+r.status+'">'+TXT[r.status]+
+  (r.status==="on_page"?' <button data-i="'+i+'">找到它</button>':"")+"</span></div>").join(""):'<div class="note">还没有投稿</div>';
+  document.querySelectorAll("#receipts [data-i]").forEach(b=>b.onclick=()=>findIt(receipts[b.dataset.i]))}
+function findIt(r){const[src,what]=SPOT[r.kind];$("#found").classList.add("on");$("#found-msg").textContent=what+"在 11 月 27 日这一页上：";
+  const v=S.render($("#mini"),S.COMPOSITIONS.A,{width:346});requestAnimationFrame(()=>v.locate(src,2.4))}
+
+renderCells();updateDest();refresh();
+</script>
+</body>
+</html>

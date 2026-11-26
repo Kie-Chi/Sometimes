@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有时 · Sometimes —— 嵌入效果示意</title>
+<style>
+  :root{--paper:#f3efe6;--ink:#1b1b1b;--muted:#6b655c;--accent:#c8402a;--line:#cfc6b6;
+        --serif:"Source Han Serif SC","Noto Serif CJK SC","Songti SC","STSong",serif;
+        --kai:"LXGW WenKai","Kaiti SC","STKaiti","KaiTi",serif;
+        --sans:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}
+  *{box-sizing:border-box}
+  body{margin:0;background:#e7e2d8;color:var(--ink);font:14px/1.6 var(--sans)}
+  header.top{padding:28px 40px 8px} header.top h1{font:700 26px var(--serif);margin:0} header.top p{margin:4px 0 0;color:var(--muted)}
+  header.top a{color:var(--accent);margin-right:14px}
+  section{padding:12px 40px 28px} h2{font:700 19px var(--serif);margin:6px 0 12px}
+  code,pre{font-family:ui-monospace,Menlo,monospace;font-size:12px}
+  pre{background:#1b1b1b;color:#e9e4d8;border-radius:6px;padding:12px 14px;overflow:auto;margin:0}
+  .note{color:var(--muted);font-size:12px}
+  .theme-sw{display:flex;gap:8px;margin-bottom:10px}
+  .theme-sw button{font:12px var(--sans);border:1px solid var(--ink);background:none;border-radius:3px;padding:3px 10px;cursor:pointer}
+  .theme-sw button.on{background:var(--ink);color:var(--paper)}
+
+  /* ---------- 宿主站点（一个与我们风格无关的技术博客） ---------- */
+  .host{background:#fff;color:#222;border-radius:8px;overflow:hidden;box-shadow:0 10px 30px -14px #0005;font-family:-apple-system,"Helvetica Neue",Arial,sans-serif}
+  .host.dark{background:#16181d;color:#d8dbe2}
+  .host nav{display:flex;gap:18px;align-items:center;padding:12px 24px;border-bottom:1px solid #0001;font-size:14px}
+  .host.dark nav{border-color:#fff1}
+  .host nav b{font-size:16px;margin-right:auto;color:#2563eb}
+  .host .body{display:grid;grid-template-columns:1fr 280px;gap:28px;padding:24px}
+  .host article h3{font-size:22px;margin:0 0 4px}
+  .host article .meta{font-size:12px;color:#888;margin-bottom:12px}
+  .host article p{line-height:1.8;color:inherit;opacity:.85}
+  .host aside h4{font-size:13px;color:#888;margin:0 0 8px;text-transform:uppercase;letter-spacing:.08em}
+  .host aside .box{margin-bottom:22px}
+  .host aside ul{padding-left:18px;margin:0;font-size:13px;line-height:1.9}
+  .embed-tag{display:inline-block;font:11px ui-monospace,Menlo,monospace;color:#2563eb;background:#2563eb14;border:1px dashed #2563eb88;border-radius:3px;padding:1px 6px;margin-bottom:6px}
+
+  /* ---------- 组件（模拟 Shadow DOM 内部） ---------- */
+  .sm-std{display:inline-block;box-shadow:0 8px 20px -12px #0006;cursor:zoom-in}
+  .card-x{--p:#f3efe6;--i:#1b1b1b;--m:#6b655c;--l:#cfc6b6;width:260px;background:var(--p);color:var(--i);font-family:var(--serif);border-radius:3px;padding:12px;box-shadow:0 8px 20px -12px #0006;position:relative;overflow:hidden}
+  .card-x.dark{--p:#22201c;--i:#ece6d8;--m:#a59d8e;--l:#4a453d}
+  .card-x .mast{display:flex;justify-content:space-between;font-size:10px;letter-spacing:.15em;border-bottom:1px solid var(--i);padding-bottom:3px}
+  .card-x .row{display:grid;grid-template-columns:1fr 96px;gap:8px;margin-top:8px;align-items:center}
+  .card-x .big{font:900 58px/1 var(--serif);letter-spacing:-.04em}
+  .card-x .sub{font-size:11px;line-height:1.5} .card-x .sub em{font-style:normal;color:#c8402a;font-weight:700}
+  .card-x svg{width:96px;height:96px}
+  .card-x .cap{font-size:10px;color:var(--m);text-align:center;margin-top:-4px}
+  .card-x .h{font:15px/1.6 var(--kai);margin-top:8px}
+  .card-x .cta{display:block;text-align:center;border:1px solid var(--i);border-radius:2px;font:12px var(--sans);padding:4px;margin-top:8px;color:var(--i);text-decoration:none}
+  .card-x .disc{font:10px var(--sans);color:var(--m);margin-top:6px}
+  .card-x.dark svg path{stroke:#ece6d8}
+  .zoom{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:9;cursor:zoom-out}
+  .zoom.on{display:flex}
+
+  /* README 图片 */
+  .gh{background:#0d1117;color:#e6edf3;border-radius:6px;border:1px solid #30363d;font:14px -apple-system,"Segoe UI",Helvetica,Arial,sans-serif;max-width:720px}
+  .gh .bar{padding:8px 14px;border-bottom:1px solid #30363d;font-size:13px;color:#8b949e}
+  .gh .md{padding:16px 24px}
+  .gh h1{font-size:24px;border-bottom:1px solid #30363d;padding-bottom:6px;margin:0 0 12px}
+  .gh p{color:#c9d1d9}
+  .imgph{display:block;width:480px;max-width:100%;border-radius:2px}
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+  table.t{border-collapse:collapse;font-size:13px;background:#fff8;border-radius:6px;overflow:hidden}
+  table.t th,table.t td{padding:6px 12px;border-bottom:1px solid #0001;text-align:left;vertical-align:top}
+  @media (max-width:900px){.host .body{grid-template-columns:1fr}.grid2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>嵌入效果示意</h1>
+  <p>演示 <code>&lt;sometimes-page&gt;</code> 在第三方博客里的用法：正文 <code>standard</code>（当天编排等比缩放）、侧栏 <code>compact</code>（摘录卡）、README 静态图。内容为示意数据。</p>
+  <p><a href="./page-anatomy.html">← 编排与集</a><a href="./submit-widget.html">投稿组件 →</a></p>
+</header>
+
+<section>
+  <h2>① 嵌入到一个第三方博客</h2>
+  <div class="theme-sw"><span class="note" style="align-self:center">宿主主题：</span><button data-t="light" class="on">浅色</button><button data-t="dark">深色</button><span class="note" style="align-self:center">（theme 只影响外框与摘录卡；编排页始终用当天的配色）</span></div>
+  <div class="host" id="host">
+    <nav><b>某某的博客</b><span>文章</span><span>项目</span><span>关于</span></nav>
+    <div class="body">
+      <article>
+        <h3>用 Rust 重写了我的静态站点生成器</h3>
+        <div class="meta">2026-11-27 · 8 分钟阅读</div>
+        <p>这次重写的主要动机是构建时间。旧版本在三千篇文章时需要四十秒，新版本……（宿主站点自己的正文，组件不会读取或修改这里的任何内容）</p>
+        <p>写完这篇的时候刚好日落。顺手在文末放了今天的「有时」：</p>
+        <div class="embed-tag">&lt;sometimes-page size="standard"&gt;</div><br>
+        <div class="sm-std" id="std" title="点击放大"></div>
+        <p class="note" style="margin-top:6px">每天的版面都不同（编排由当天决定）；组件只是把 900×1500 的舞台等比缩放到容器宽度。点击放大。</p>
+      </article>
+      <aside>
+        <div class="box"><h4>About</h4><div style="font-size:13px;opacity:.8">写代码，也写点别的。</div></div>
+        <div class="box">
+          <div class="embed-tag">&lt;sometimes-page size="compact" submit="on"&gt;</div>
+          <div class="card-x" id="cmp">
+            <div class="mast"><span>有时</span><span>No.331</span></div>
+            <div class="row">
+              <div><div class="big">27</div><div class="sub">十一月 · <em>星期五</em><br>小雪第六日 · 日落 16:53</div></div>
+              <div><svg viewBox="0 0 256 256" id="cmp-ink"></svg><div class="cap">37 人写了「困」</div></div>
+            </div>
+            <div class="h">下班路上看见月亮，风很冷，但有人等我回家。</div>
+            <a class="cta" href="./submit-widget.html">投一片 · 寄往明天</a>
+            <div class="disc">1,284 片碎片 · 611 位作者 · 17 个站点</div>
+          </div>
+        </div>
+        <div class="box"><h4>Recent</h4><ul><li>Rust 重写记</li><li>我的 2026 书单</li><li>家里的 NAS</li></ul></div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>② README / 邮件 / Notion：静态图片</h2>
+  <div class="gh">
+    <div class="bar">someone / dotfiles · README.md</div>
+    <div class="md">
+      <h1>dotfiles</h1>
+      <p>Today on Sometimes:</p>
+      <canvas class="imgph" id="readme" width="960" height="400" aria-label="有时 · 今天这一页（readme 尺寸）"></canvas>
+      <p style="font-size:12px;color:#8b949e">横版 PNG（readme / og）用摘录卡模板；竖版 story PNG 就是当天编排本身。</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>③ 嵌入代码</h2>
+  <div class="grid2">
+    <pre>&lt;!-- Web Component：一行脚本 + 标签 --&gt;
+&lt;script type="module"
+  src="https://cdn.example.cn/elements/v1/sometimes.js"&gt;&lt;/script&gt;
+
+&lt;sometimes-page
+  site-key="pk_xxx"
+  size="standard"      &lt;!-- compact | standard | full --&gt;
+  theme="auto"         &lt;!-- auto | light | dark --&gt;
+  submit="off"&gt;        &lt;!-- on：显示「投一片」入口 --&gt;
+&lt;/sometimes-page&gt;
+
+&lt;sometimes-submit site-key="pk_xxx"&gt;&lt;/sometimes-submit&gt;</pre>
+    <pre>&lt;!-- 静态图片：无 JS 环境 --&gt;
+&lt;img
+  src="https://api.example.cn/v1/spaces/public/today.png?size=readme"
+  alt="有时 · 今天这一页" width="480"&gt;
+
+&lt;!-- 固定显示某一期 --&gt;
+&lt;sometimes-page date="2026-11-27"&gt;&lt;/sometimes-page&gt;
+
+# 宿主 CSP 需放行
+script-src  https://cdn.example.cn
+connect-src https://api.example.cn
+img-src     https://cdn.example.cn https://api.example.cn data:
+font-src    https://cdn.example.cn</pre>
+  </div>
+</section>
+
+<section>
+  <h2>④ 尺寸与能力对照</h2>
+  <table class="t">
+    <tr><th>形态</th><th>宽度</th><th>内容</th><th>交互</th><th>适用</th></tr>
+    <tr><td><code>compact</code></td><td>~260px</td><td>摘录卡：日期、当天的字（叠写）、集句</td><td>投稿入口</td><td>侧栏、页脚</td></tr>
+    <tr><td><code>standard</code></td><td>360–480px</td><td>当天编排，等比缩放</td><td>点击放大、找到你、溯源</td><td>正文、首页模块</td></tr>
+    <tr><td><code>full</code></td><td>≥ 450px</td><td>当天编排，原尺寸交互</td><td>+ 撕页、翻往期</td><td>官网、独立页面</td></tr>
+    <tr><td>PNG <code>story</code></td><td>1080×1800</td><td>当天编排</td><td>无</td><td>社交分享</td></tr>
+    <tr><td>PNG <code>readme / og</code></td><td>960×400 / 1200×630</td><td>横版摘录卡</td><td>无</td><td>README、链接预览、邮件</td></tr>
+  </table>
+  <p class="note">所有形态共享同一份 Page Spec；组件在 Shadow DOM 内渲染，不注入全局样式、不设第三方 Cookie；设备 ID 与回执存在宿主源的 localStorage。</p>
+</section>
+
+<div class="zoom" id="zoom"><div id="zoom-stage"></div></div>
+
+<script src="./stage.js"></script>
+<script>
+const S=window.Sometimes,$=s=>document.querySelector(s);
+S.render($("#std"),S.COMPOSITIONS.A,{width:360});
+$("#std").onclick=()=>{$("#zoom").classList.add("on");S.render($("#zoom-stage"),S.COMPOSITIONS.A,{width:Math.min(560,innerHeight*.92*900/1500)})};
+$("#zoom").onclick=()=>$("#zoom").classList.remove("on");
+$("#cmp-ink").innerHTML=S.inkSVG("困",37,8,8,240);
+
+document.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{const dark=b.dataset.t==="dark";
+  $("#host").classList.toggle("dark",dark);$("#cmp").classList.toggle("dark",dark);
+  document.querySelectorAll("[data-t]").forEach(x=>x.classList.toggle("on",x===b))});
+
+/* README PNG：横版摘录卡 */
+(function(){const cv=$("#readme"),x=cv.getContext("2d"),W=960,H=400;
+  const serif="Source Han Serif SC,Noto Serif CJK SC,Songti SC,serif",kai="LXGW WenKai,Kaiti SC,STKaiti,serif";
+  x.fillStyle="#f3efe6";x.fillRect(0,0,W,H);
+  const g=x.createRadialGradient(780,220,0,780,220,300);g.addColorStop(0,"rgba(58,74,92,.12)");g.addColorStop(1,"rgba(58,74,92,0)");x.fillStyle=g;x.fillRect(0,0,W,H);
+  x.fillStyle="#1b1b1b";x.font="700 18px "+serif;x.fillText("有时 · SOMETIMES",36,46);x.textAlign="right";x.fillText("No.331",W-36,46);x.textAlign="left";x.fillRect(36,58,W-72,2);
+  x.font="900 190px "+serif;x.fillText("27",28,262);
+  x.font="22px "+serif;x.fillText("十一月 · 星期五",268,150);x.fillStyle="#c8402a";x.fillText("小雪 · 第六日",268,186);x.fillStyle="#6b655c";x.font="18px "+serif;x.fillText("日出 07:13 · 日落 16:53",268,220);
+  x.fillStyle="#1b1b1b";x.font="28px "+kai;x.fillText("下班路上看见月亮，风很冷，",36,320);x.fillText("但有人等我回家。",36,362);
+  const img=new Image();img.onload=()=>{x.drawImage(img,640,80,260,260);x.fillStyle="#6b655c";x.font="16px "+serif;x.textAlign="center";x.fillText("今天 37 个人写了「困」",770,368)};
+  img.src="data:image/svg+xml,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">'+S.inkSVG("困",37,8,8,240)+"</svg>")})();
+</script>
+</body>
+</html>
