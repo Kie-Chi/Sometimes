@@ -1,0 +1,27 @@
+{
+  "name": "@sometimes/stage",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@sometimes/spec": "workspace:*",
+    "@sometimes/almanac": "workspace:*",
+    "@sometimes/strokes": "workspace:*",
+    "@sometimes/backgrounds": "workspace:*",
+    "@sometimes/field": "workspace:*",
+    "@sometimes/fixtures": "workspace:*",
+    "@sometimes/seed": "workspace:*",
+    "@sometimes/lint": "workspace:*"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@sometimes/presets": "workspace:*"
+  }
+}

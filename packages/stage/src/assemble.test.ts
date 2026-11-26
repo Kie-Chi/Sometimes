@@ -1,0 +1,37 @@
+import { createCanvas, Path2D } from "@napi-rs/canvas";
+import { canvasRasterizer } from "@sometimes/field";
+import { makeDataset, SCALES } from "@sometimes/fixtures";
+import { FAILING_ROUND, PRESETS } from "@sometimes/presets";
+import { describe, expect, it } from "vitest";
+import { assemble, MAX_INK_COPIES } from "./index";
+
+const raster = canvasRasterizer(createCanvas, Path2D, "PingFang SC, Songti SC, sans-serif");
+const ds = makeDataset(300);
+
+describe("assemble", () => {
+  it.each(PRESETS.flatMap((p) => SCALES.map((n) => [p.id, n, p] as const)))(
+    "%s at %i covers every fragment kind and contributor",
+    (_, n, p) => {
+      const ds = makeDataset(n);
+      const a = assemble(p.build(ds.editor), ds, { raster });
+      expect(a.coverage.missingKinds).toEqual([]);
+      expect(a.coverage.lostChars).toEqual([]);
+      expect(a.coverage.uncoveredContributors).toEqual([]);
+      expect(assemble(p.build(ds.editor), ds, { raster })).toEqual(a);
+    },
+  );
+
+  it("samples dense overlays and keeps every source", () => {
+    const big = makeDataset(3000);
+    const a = assemble(PRESETS[1]!.build(big.editor), big, { raster });
+    const kun = a.input.data.inks.困!;
+    expect(kun.items).toHaveLength(MAX_INK_COPIES);
+    expect(kun.srcs).toHaveLength(kun.count);
+  });
+
+  it("resolves grid boxes and themes", () => {
+    const a = assemble(FAILING_ROUND.build(ds.editor), ds, { raster });
+    expect(a.input.theme.paper).toBe("#f3efe6");
+    expect(a.input.layers.find((l) => l.id === "rare")?.box).toEqual([640, 1224, 300, 40]);
+  });
+});
