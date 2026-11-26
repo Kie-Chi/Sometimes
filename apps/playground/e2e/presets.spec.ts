@@ -1,0 +1,41 @@
+import { mkdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { expect, type Page, test } from "@playwright/test";
+import { SCALES } from "@sometimes/fixtures";
+import { PRESETS } from "@sometimes/presets";
+
+const OUT = resolve(import.meta.dirname, "../../../out/png");
+mkdirSync(OUT, { recursive: true });
+
+interface Result {
+  ok: boolean;
+  issues: { rule: string; layer: string; detail: string }[];
+}
+
+async function open(page: Page, preset: string, n: number): Promise<Result> {
+  await page.goto(`/render.html?preset=${preset}&n=${n}`);
+  await page.waitForSelector("body[data-ready]");
+  return page.evaluate(() => (window as unknown as { __result: Result }).__result);
+}
+
+for (const p of PRESETS)
+  for (const n of SCALES)
+    test(`${p.id} @ ${n} passes L1–L6, L8 and renders a PNG`, async ({ page }) => {
+      const res = await open(page, p.id, n);
+      // L7 compares with recent editions, which the fixtures do not have.
+      expect(res.issues.filter((i) => i.rule !== "L7")).toEqual([]);
+      await page.locator(".sm-wrap").screenshot({ path: resolve(OUT, `${p.id}-${n}.png`) });
+    });
+
+test("renders identically for the same seed", async ({ page }) => {
+  await open(page, PRESETS[0]!.id, 300);
+  const a = await page.locator(".sm-wrap").screenshot();
+  await open(page, PRESETS[0]!.id, 300);
+  const b = await page.locator(".sm-wrap").screenshot();
+  expect(b.equals(a)).toBe(true);
+});
+
+test("reports lint issues for the failing round", async ({ page }) => {
+  const res = await open(page, "moon-round-1", 300);
+  expect(new Set(res.issues.map((i) => i.rule))).toEqual(new Set(["L2", "L3", "L4", "L5"]));
+});

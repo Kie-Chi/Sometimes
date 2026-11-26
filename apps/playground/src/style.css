@@ -1,0 +1,149 @@
+body {
+  margin: 0;
+  font:
+    14px / 1.5 -apple-system,
+    "PingFang SC",
+    sans-serif;
+  background: #ecebe6;
+  color: #222;
+}
+header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 20px;
+  background: #222;
+  color: #eee;
+}
+header nav {
+  margin-left: auto;
+  display: flex;
+  gap: 6px;
+}
+button {
+  font: inherit;
+  padding: 3px 10px;
+  border: 1px solid #999;
+  border-radius: 4px;
+  background: #fff;
+  cursor: pointer;
+}
+header button {
+  background: transparent;
+  color: #ccc;
+  border-color: #555;
+}
+header button.on {
+  background: #eee;
+  color: #222;
+}
+.dim {
+  color: #777;
+  font-size: 12px;
+}
+header .dim {
+  color: #999;
+}
+.tab {
+  display: none;
+  padding: 16px 20px;
+}
+.tab.on {
+  display: block;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.cols {
+  display: grid;
+  grid-template-columns: 450px 1fr;
+  gap: 24px;
+  align-items: start;
+}
+.side {
+  min-width: 0;
+}
+#result .ok {
+  color: #2a7a3a;
+  font-weight: 600;
+}
+#result .bad {
+  color: #b8381f;
+  font-weight: 600;
+}
+#result ul {
+  margin: 6px 0;
+  padding-left: 18px;
+}
+.checks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0;
+}
+.checks span {
+  padding: 1px 8px;
+  border-radius: 10px;
+  font-size: 12px;
+  background: #dfe9df;
+}
+.checks span.fail {
+  background: #f3d6cf;
+}
+.find {
+  margin: 12px 0;
+  padding: 8px 10px;
+  background: #fff;
+  border-radius: 6px;
+}
+.find code {
+  cursor: pointer;
+  text-decoration: underline;
+  margin-right: 8px;
+}
+textarea {
+  width: 100%;
+  height: 340px;
+  font:
+    12px / 1.4 ui-monospace,
+    monospace;
+}
+pre {
+  font-size: 11px;
+  max-height: 260px;
+  overflow: auto;
+  background: #fff;
+  padding: 8px;
+}
+.embeds {
+  display: grid;
+  grid-template-columns: 300px 280px;
+  gap: 20px;
+  align-items: start;
+}
+.cat-row {
+  margin-bottom: 22px;
+}
+.cat-row h3 {
+  margin: 0 0 8px;
+  font-size: 14px;
+}
+.cat-items {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: flex-start;
+}
+.cat-item {
+  font-size: 11px;
+  color: #555;
+  max-width: 260px;
+}
+.cat-item code {
+  display: block;
+  word-break: break-all;
+}

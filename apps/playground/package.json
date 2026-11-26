@@ -1,0 +1,25 @@
+{
+  "name": "@sometimes/playground",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc -p tsconfig.json",
+    "test:e2e": "playwright test"
+  },
+  "dependencies": {
+    "@sometimes/elements": "workspace:*",
+    "@sometimes/fixtures": "workspace:*",
+    "@sometimes/presets": "workspace:*",
+    "@sometimes/spec": "workspace:*",
+    "@sometimes/stage": "workspace:*",
+    "@sometimes/lint": "workspace:*"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0",
+    "@playwright/test": "1.65.1"
+  }
+}

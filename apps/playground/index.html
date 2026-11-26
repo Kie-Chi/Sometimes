@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>有时 · playground</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <header>
+      <b>有时 · Sometimes</b> <span class="dim">playground · M1</span>
+      <nav><button type="button" data-tab="try" class="on">试排</button><button type="button" data-tab="catalog">组件目录</button></nav>
+    </header>
+    <main id="try" class="tab on">
+      <section class="controls">
+        <label>版式 <select id="preset"></select></label>
+        <label>素材 <select id="scale"></select></label>
+        <label><input type="checkbox" id="preview" /> 要预览（看图）</label>
+        <button type="button" id="run">试排 try_layout</button>
+        <button type="button" id="reset">新会话</button>
+        <span id="budget" class="dim"></span>
+      </section>
+      <div class="cols">
+        <div><div id="stage"></div></div>
+        <div class="side">
+          <div id="result"></div>
+          <div class="find">
+            <b>找到我</b> <input id="src" value="frg_1xZ9" size="10" /> <button type="button" id="locate">定位</button> <button type="button" id="unlocate">还原</button>
+            <div id="samples" class="dim"></div>
+          </div>
+          <details><summary>composition（可编辑，再点试排）</summary><textarea id="doc" spellcheck="false"></textarea></details>
+          <details><summary>metrics</summary><pre id="metrics"></pre></details>
+          <h4>嵌入 &lt;sometimes-page&gt;</h4>
+          <div class="embeds">
+            <div><div class="dim">size="standard"（点击放大）</div><sometimes-page id="std" size="standard"></sometimes-page></div>
+            <div><div class="dim">size="compact"</div><sometimes-page id="cmp" size="compact" theme="light"></sometimes-page></div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <main id="catalog" class="tab"></main>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
