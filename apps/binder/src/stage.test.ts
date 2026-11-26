@@ -1,0 +1,125 @@
+import { buildBrief, recentEntry } from "@sometimes/brief";
+import { call, compose, scriptedModel } from "@sometimes/composer";
+import { makeDataset } from "@sometimes/fixtures";
+import { FAILING_ROUND, PRESETS } from "@sometimes/presets";
+import type { CompositionInput } from "@sometimes/spec";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { type EditionConfig, openStage, type Stage, stageRunner } from "./stage";
+
+const ds = makeDataset(300);
+const cfg: EditionConfig = { date: ds.date, n: 300, headline: ds.headline, recent: [] };
+const good = PRESETS[0]!.build(ds.editor);
+let stage: Stage;
+
+beforeAll(async () => {
+  stage = await openStage();
+}, 90_000);
+afterAll(() => stage?.close());
+
+describe("stage runner", () => {
+  it("runs the composer loop on the real stage with an annotated 1024px preview", async () => {
+    const evil: CompositionInput = {
+      ...good,
+      layers: [
+        ...good.layers,
+        {
+          id: "deco",
+          type: "custom",
+          box: [620, 40, 200, 200],
+          svg: "<svg viewBox='0 0 9 9'><use href='http://x/y#z'/></svg>",
+        },
+      ],
+    };
+    const decorated: CompositionInput = {
+      ...good,
+      background: {
+        generator: "custom",
+        svg: "<svg viewBox='0 0 900 1500'><rect width='900' height='1500' fill='#f3efe6'/><circle cx='780' cy='1380' r='90' fill='#b8381f' opacity='0.25'/></svg>",
+      },
+      layers: [
+        ...good.layers,
+        {
+          id: "deco",
+          type: "custom",
+          box: [620, 200, 100, 100],
+          svg: "<svg viewBox='0 0 10 10'><circle cx='5' cy='5' r='4' fill='#b8381f'/></svg>",
+        },
+      ],
+    };
+    // A decoration under the mark must fail L5: contrast sampling includes custom graphics.
+    const underMark = {
+      ...decorated,
+      layers: decorated.layers.map((l) => (l.id === "deco" ? { ...l, box: [560, 30, 100, 100] } : l)),
+    };
+    const model = scriptedModel([
+      call("try_layout", { doc: good, preview: true }),
+      call("try_layout", { doc: evil }),
+      call("try_layout", { doc: underMark }),
+      call("try_layout", { doc: decorated }),
+      call("submit"),
+    ]);
+    const runner = stageRunner(stage, cfg);
+    const res = await compose({ model, brief: buildBrief(ds), runner, presets: PRESETS });
+    const results = res.turns.flatMap((t) =>
+      t.results.map((r) => r.result as { ok: boolean; issues: { rule: string }[] }),
+    );
+    expect(results[0]).toMatchObject({ ok: true, issues: [] });
+    expect(results[1]!.issues.every((i) => i.rule === "S5")).toBe(true);
+    expect(results[2]!.issues).toEqual([expect.objectContaining({ rule: "L5", layer: "mark" })]);
+    expect(results[3]).toMatchObject({ ok: true });
+    expect(res).toMatchObject({ submitted: true, rounds: 4, previews: 1, doc: decorated });
+
+    const image = model.requests[1]!.messages.flatMap((m) => (Array.isArray(m.content) ? m.content : []));
+    const url = image.find((p) => p.type === "image_url")!.image_url.url;
+    expect(url).toMatch(/^data:image\/jpeg;base64,/);
+    const size = await stage.page.evaluate(async (u) => {
+      const i = new Image();
+      i.src = u;
+      await i.decode();
+      return [i.naturalWidth, i.naturalHeight];
+    }, url);
+    expect(size).toEqual([614, 1024]);
+
+    // The decorated round rendered the rasterized PNGs, never the SVG source.
+    const imgs = await stage.page.$$eval(".sm-layer img", (els) =>
+      els.map((e) => [(e as HTMLImageElement).src.slice(0, 22), (e as HTMLImageElement).naturalWidth]),
+    );
+    expect(imgs).toEqual([["data:image/png;base64,", 200]]);
+    const bg = (res.run!.stage as { background: { src: string } }).background.src;
+    expect(bg.startsWith("data:image/png;base64,")).toBe(true);
+  }, 90_000);
+
+  it("reports lint issues and L7 against recent editions", async () => {
+    const runner = stageRunner(stage, {
+      ...cfg,
+      recent: [{ name: "2026-11-26", fingerprint: recentEntry("2026-11-26", good).fingerprint }],
+    });
+    const failing = await stageRunner(stage, cfg).run(FAILING_ROUND.build(ds.editor), {
+      preview: false,
+      customSrc: {},
+    });
+    expect(new Set(failing.issues.map((i) => i.rule))).toEqual(new Set(["L2", "L3", "L4", "L5"]));
+    const same = await runner.run(good, { preview: false, customSrc: {} });
+    expect(same.issues.map((i) => i.rule)).toEqual(["L7"]);
+    const other = await runner.run(PRESETS[3]!.build(ds.editor), { preview: false, customSrc: {} });
+    expect(other.ok).toBe(true);
+  }, 90_000);
+
+  it("samples custom graphics for text contrast (L5)", async () => {
+    const dark: CompositionInput = {
+      ...good,
+      background: {
+        generator: "custom",
+        svg: "<svg viewBox='0 0 9 15'><rect width='9' height='15' fill='#151515'/></svg>",
+      },
+    };
+    const res = await compose({
+      model: scriptedModel([call("try_layout", { doc: dark }), { role: "assistant", content: "停" }]),
+      brief: buildBrief(ds),
+      runner: stageRunner(stage, cfg),
+      presets: PRESETS,
+    });
+    const r = res.turns[0]!.results[0]!.result as { issues: { rule: string }[] };
+    expect(r.issues.filter((i) => i.rule === "L5").length).toBeGreaterThan(3);
+  }, 90_000);
+});

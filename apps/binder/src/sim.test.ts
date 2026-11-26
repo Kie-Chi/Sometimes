@@ -1,0 +1,76 @@
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { buildBrief, recentEntry } from "@sometimes/brief";
+import { compose, type LayoutRunner, pickFallback, pickHeadline } from "@sometimes/composer";
+import { makeDataset } from "@sometimes/fixtures";
+import { PRESETS } from "@sometimes/presets";
+import { describe, expect, it } from "vitest";
+import { candidates, fakeEditor, mirror } from "./fake";
+import { loadLibrary, promote } from "./library";
+
+const ds = makeDataset(300, { date: "2026-12-01" });
+const sentences = ds.fragments
+  .filter((f) => f.type === "sentence")
+  .map((f) => ({ id: f.id, contributor: f.contributor, text: f.text! }));
+
+const runner = (okFrom: number): LayoutRunner & { calls: number } => {
+  const r = {
+    calls: 0,
+    run: async () => ({ ok: ++r.calls >= okFrom, issues: [] }),
+  };
+  return r;
+};
+
+describe("fake editor", () => {
+  it("picks a valid headline from two people", async () => {
+    const res = await pickHeadline({ model: fakeEditor(PRESETS), sentences, seed: ds.seed });
+    expect(res.source).toBe("model");
+    expect(res.headline).toHaveLength(2);
+  });
+
+  it("tries candidates until one passes, then submits", async () => {
+    const brief = buildBrief(ds, { headline: null, recent: [] });
+    const r = runner(2);
+    const res = await compose({ model: fakeEditor(PRESETS), brief, runner: r, presets: PRESETS });
+    expect(res.submitted).toBe(true);
+    expect(res.rounds).toBe(2);
+    expect(res.previews).toBe(2);
+    expect(res.doc).toEqual(candidates(PRESETS, brief)[1]);
+  });
+
+  it("avoids layouts like recent editions", () => {
+    const recent = PRESETS.map((p, i) => recentEntry(`2026-11-2${i}`, p.build(ds.editor), p.id));
+    const brief = buildBrief(ds, { headline: null, recent });
+    const first = candidates(PRESETS, brief)[0]!;
+    const fp = recentEntry("x", first).fingerprint;
+    expect(recent.some((r) => r.fingerprint === fp)).toBe(false);
+  });
+
+  it("gives up after the round budget", async () => {
+    const brief = buildBrief(ds, { headline: null, recent: [] });
+    const res = await compose({ model: fakeEditor(PRESETS), brief, runner: runner(99), presets: PRESETS });
+    expect(res.submitted).toBe(false);
+    expect(res.rounds).toBe(4);
+  });
+});
+
+describe("preset:promote", () => {
+  it("promoted layouts join the fallback pool", () => {
+    const root = mkdtempSync(join(tmpdir(), "promote-"));
+    const editions = join(root, "editions");
+    const library = join(root, "library");
+    const doc = mirror(PRESETS[0]!.build(ds.editor));
+    mkdirSync(join(editions, "2026-12-01"), { recursive: true });
+    writeFileSync(join(editions, "2026-12-01", "composition.json"), JSON.stringify({ source: "agent", doc }));
+    const t = promote("2026-12-01", { editions, library });
+    expect(JSON.stringify(t)).not.toContain(ds.editor.question);
+    const lib = loadLibrary(library);
+    expect(lib.map((p) => p.id)).toEqual(["ed-2026-12-01"]);
+    // Every built-in preset was used recently, so the fallback must take the promoted one.
+    const recent = PRESETS.map((p, i) => recentEntry(`2026-11-2${i}`, p.build(ds.editor), p.id));
+    const fb = pickFallback([...PRESETS, ...lib], recent, ds.seed, ds.editor);
+    expect(fb.preset.id).toBe("ed-2026-12-01");
+    expect(JSON.stringify(fb.doc)).toContain(ds.editor.question);
+  });
+});

@@ -1,0 +1,100 @@
+import { writeFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { addDays } from "@sometimes/almanac";
+import { type ChatModel, type ModelUsage, openaiModel } from "@sometimes/composer";
+import { DATE } from "@sometimes/fixtures";
+import { SIMILARITY_THRESHOLD } from "@sometimes/lint";
+import { type BindSummary, bindEdition, EDITIONS } from "./bind";
+import { fakeEditor } from "./fake";
+import { allPresets, promote } from "./library";
+import { openStage } from "./stage";
+
+/**
+ * Simulated binder (M2). The real model is configured by SOMETIMES_LLM_* (read from .env); --fake
+ * uses the scripted editor instead.
+ *   bind     [--date 2026-11-27] [--n 300] [--fake] [--dir out/editions]
+ *   simulate [--days 14] [--from 2026-11-27] [--n 300] [--fake] [--dir out/editions]
+ *   promote  <date> [--dir out/editions]
+ */
+const [cmd = "bind", ...rest] = process.argv.slice(2);
+const arg = (name: string, d: string) => {
+  const i = rest.indexOf(`--${name}`);
+  return i >= 0 && rest[i + 1] ? rest[i + 1]! : d;
+};
+const flag = (name: string) => rest.includes(`--${name}`);
+const dir = resolve(process.env.INIT_CWD ?? process.cwd(), arg("dir", EDITIONS));
+
+if (cmd === "promote") {
+  const date = rest.find((a) => /^\d{4}-\d{2}-\d{2}$/.test(a)) ?? arg("date", "");
+  if (!date) throw new Error("usage: promote <date>");
+  const t = promote(date, { editions: dir });
+  console.log(`promoted ${date} as preset ${t.id}: ${t.note}`);
+  process.exit(0);
+}
+
+try {
+  process.loadEnvFile(new URL("../../../.env", import.meta.url));
+} catch {
+  // Environment variables may also come from the shell.
+}
+const presets = allPresets();
+const usage: ModelUsage[] = [];
+const fake = flag("fake");
+const model: ChatModel = fake ? fakeEditor(presets) : openaiModel(process.env, (u) => usage.push(u));
+const n = Number(arg("n", "300"));
+const dates =
+  cmd === "simulate"
+    ? Array.from({ length: Number(arg("days", "14")) }, (_, i) => addDays(arg("from", DATE), i))
+    : [arg("date", DATE)];
+
+const stage = await openStage();
+const results: (BindSummary & { calls: number; tokens: number })[] = [];
+try {
+  for (const date of dates) {
+    const before = usage.length;
+    const s = await bindEdition({
+      date,
+      n,
+      model,
+      stage,
+      dir,
+      presets,
+      log: (m) => console.log(`[${date}] ${m}`),
+    });
+    const u = usage.slice(before);
+    const tokens = u.reduce((a, x) => a + (x.promptTokens ?? 0) + (x.completionTokens ?? 0), 0);
+    results.push({ ...s, calls: u.length, tokens });
+    console.log(
+      `[${date}] ${s.source}${s.presetId ? `(${s.presetId})` : ""} rounds=${s.rounds} previews=${s.previews} ok=${s.ok} sim=${s.maxSimilarity.toFixed(2)}${fake ? "" : ` calls=${u.length} tokens=${tokens}`} ${(s.ms / 1000).toFixed(0)}s${s.reason ? ` reason=${s.reason}` : ""}`,
+    );
+    s.issuesPerRound.forEach((iss, i) => {
+      console.log(`   round ${i + 1}: ${iss.length ? iss.join(" | ") : "ok"}`);
+    });
+  }
+} finally {
+  await stage.close();
+}
+
+if (cmd === "simulate") {
+  const agent = results.filter((r) => r.source === "agent").length;
+  const l7 = results.filter((r) => r.maxSimilarity > SIMILARITY_THRESHOLD).map((r) => r.date);
+  const report = {
+    model: fake ? "fake" : (process.env.SOMETIMES_LLM_MODEL ?? ""),
+    from: dates[0],
+    days: results.length,
+    agent,
+    agentRate: agent / results.length,
+    fallback: results.length - agent,
+    published: results.filter((r) => r.ok).length,
+    l7: {
+      threshold: SIMILARITY_THRESHOLD,
+      max: Math.max(...results.map((r) => r.maxSimilarity)),
+      violations: l7,
+    },
+    editions: results.map((r) => ({ ...r, png: `${r.date}/story.png` })),
+  };
+  writeFileSync(resolve(dir, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
+  console.log(
+    `\n${report.model}: agent ${agent}/${results.length} (${(report.agentRate * 100).toFixed(0)}%), fallback ${report.fallback}, lint ok ${report.published}/${results.length}, L7 max ${report.l7.max.toFixed(2)}, L7 violations ${l7.length}\nreport: ${resolve(dir, "report.json")}`,
+  );
+}

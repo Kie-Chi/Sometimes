@@ -1,0 +1,28 @@
+{
+  "name": "@sometimes/binder",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "bind": "tsx src/cli.ts bind",
+    "simulate": "tsx src/cli.ts simulate",
+    "promote": "tsx src/cli.ts promote"
+  },
+  "dependencies": {
+    "@playwright/test": "1.65.1",
+    "@sometimes/almanac": "workspace:*",
+    "@sometimes/brief": "workspace:*",
+    "@sometimes/composer": "workspace:*",
+    "@sometimes/fixtures": "workspace:*",
+    "@sometimes/lint": "workspace:*",
+    "@sometimes/presets": "workspace:*",
+    "@sometimes/spec": "workspace:*",
+    "vite": "^8.4.0",
+    "@sometimes/seed": "workspace:*"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}
