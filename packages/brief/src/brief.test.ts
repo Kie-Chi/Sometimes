@@ -32,6 +32,34 @@ describe("brief", () => {
     expect(b.guide.style).toBe(guide);
   });
 
+  it("reads today's signals", () => {
+    const s = buildBrief(ds, { guide }).signals;
+    expect(s.words).toBe(ds.field.words.length);
+    const total = ds.field.words.reduce((n, w) => n + w.count, 0);
+    const top = Math.max(...ds.field.words.map((w) => w.count));
+    expect(s.headShare).toBeCloseTo(top / total, 2);
+    expect(s.headShare).toBeGreaterThan(0);
+    expect(s.peakShare).toBeGreaterThan(0.125);
+    expect(s.peakShare).toBeLessThanOrEqual(1);
+    // 2026-11-27 is day 6 of 小雪, not a 1st, lunar 十月初八.
+    expect(s).toMatchObject({ jieqi: false, firstOfMonth: false, newMoon: false });
+    expect(s).toMatchObject({ recentDateStyles: [], recentArrangements: [] });
+    const day = (date: string) => buildBrief(makeDataset(30, { date }), { guide }).signals;
+    // 大雪 starts on 2026-12-07; 2026-12-01 is a 1st; 2026-12-09 is 十一月初一.
+    expect(day("2026-12-07").jieqi).toBe(true);
+    expect(day("2026-12-01").firstOfMonth).toBe(true);
+    expect(day("2026-12-09").newMoon).toBe(true);
+  });
+
+  it("lists the date styles and arrangements of recent editions, newest first", () => {
+    const recent = ["moon-vertical", "night-cloud"]
+      .map(preset)
+      .map((p, i) => recentEntry(addDays(DATE, -1 - i), p.build(ds.editor), p.id));
+    const s = buildBrief(ds, { guide, recent }).signals;
+    expect(s.recentDateStyles).toEqual(["numeral@1", "numeral@1"]);
+    expect(s.recentArrangements).toEqual(["circle@1", "glyph@1"]);
+  });
+
   it("is deterministic per date and differs across dates", () => {
     expect(buildBrief(makeDataset(300), { guide })).toEqual(buildBrief(ds, { guide }));
     const other = buildBrief(makeDataset(300, { date: addDays(DATE, 1) }), { guide });

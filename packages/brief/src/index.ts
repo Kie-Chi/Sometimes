@@ -102,6 +102,9 @@ export function buildBrief(ds: Dataset, opts: BriefOptions): Brief {
   }
   const a = ds.almanac;
   const kinds = (t: string) => ds.fragments.filter((f) => f.type === t).length;
+  const recent = (opts.recent ?? []).slice(0, RECENT_EDITIONS);
+  const wordTotal = words.reduce((s, w) => s + w.count, 0);
+  const share = (n: number, of: number) => (of ? Math.round((n / of) * 100) / 100 : 0);
   return briefSchema.parse({
     edition: { date: ds.date, no: ds.no, seed: ds.seed },
     almanac: {
@@ -136,8 +139,18 @@ export function buildBrief(ds: Dataset, opts: BriefOptions): Brief {
     sentences: { total: sentences.length, sample: r.shuffle([...new Set(sentences)]).slice(0, 12) },
     hours: { perHour: ds.hours, peak },
     headline: opts.headline === undefined ? ds.headline : opts.headline,
+    signals: {
+      words: words.length,
+      headShare: share(words[0]?.count ?? 0, wordTotal),
+      peakShare: share(best, ds.stats.fragments),
+      jieqi: a.jieqi.dayIndex === 1,
+      firstOfMonth: ds.date.endsWith("-01"),
+      newMoon: a.lunar.day === "初一",
+      recentDateStyles: recent.flatMap((e) => (e.dateStyle ? [e.dateStyle] : [])),
+      recentArrangements: recent.flatMap((e) => (e.arrangement ? [e.arrangement] : [])),
+    },
     editor: ds.editor,
-    recent: (opts.recent ?? []).slice(0, RECENT_EDITIONS),
+    recent,
     guide: {
       style: opts.guide,
       required: [...REQUIRED_TYPES, ...(sentences.length ? ["headline"] : [])],

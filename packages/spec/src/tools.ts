@@ -29,6 +29,23 @@ export const brief = z.object({
     peak: z.tuple([z.number().int(), z.number().int()]),
   }),
   headline: z.array(z.object({ text: z.string(), src: z.string() })).nullable(),
+  /** Today's signals for choosing a direction, date style and arrangement (layout-editor skill). */
+  signals: z.object({
+    /** Distinct words written today. */
+    words: z.number().int(),
+    /** Share of word fragments that are the most written word (0–1). */
+    headShare: z.number(),
+    /** Share of all fragments written in the busiest three hours (0–1; even spread is 0.125). */
+    peakShare: z.number(),
+    /** Today is the first day of a solar term (节气). */
+    jieqi: z.boolean(),
+    /** Today is the 1st of the month, or the 1st of a lunar month (初一). */
+    firstOfMonth: z.boolean(),
+    newMoon: z.boolean(),
+    /** Date styles and arrangements of the recent editions, newest first. */
+    recentDateStyles: z.array(z.string()),
+    recentArrangements: z.array(z.string()),
+  }),
   editor: z.object({ question: z.string(), yi: z.string(), ji: z.string(), rareNote: z.string() }),
   recent: z.array(
     z.object({
