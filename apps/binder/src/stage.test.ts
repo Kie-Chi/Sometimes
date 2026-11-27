@@ -132,4 +132,24 @@ describe("stage runner", () => {
     const r = res.turns[0]!.results[0]!.result as { issues: { rule: string }[] };
     expect(r.issues.filter((i) => i.rule === "L5").length).toBeGreaterThan(3);
   }, 90_000);
+
+  it("renders a layout the same whatever the page drew before (NFR-4)", async () => {
+    // GPU rasterization made text edges depend on earlier frames (ripple-cat's vertical date).
+    const fresh = await openStage();
+    const d = makeDataset(30);
+    const runner = stageRunner(fresh, { date: d.date, n: 30, dataset: d, headline: d.headline, recent: [] });
+    const doc = preset("ripple-cat").build(d.editor);
+    await runner.run(doc, { preview: false, customSrc: {} });
+    const first = await runner.screenshot();
+    // Draw the presets before it in a second fresh page, then it.
+    const other = await openStage();
+    const second = stageRunner(other, { date: d.date, n: 30, dataset: d, headline: d.headline, recent: [] });
+    for (const p of PRESETS.slice(0, PRESETS.indexOf(preset("ripple-cat"))))
+      await second.run(p.build(d.editor), { preview: false, customSrc: {} });
+    await second.run(doc, { preview: false, customSrc: {} });
+    const again = await second.screenshot();
+    await other.close();
+    await fresh.close();
+    expect(again.equals(first)).toBe(true);
+  }, 120_000);
 });

@@ -37,6 +37,12 @@ const TYPES: Record<string, string> = {
 };
 
 /**
+ * Headless Chrome for every rendered image. GPU rasterization made antialiased text edges depend on
+ * what the page drew before (1/255 off on a few pixels), so images are rasterized on the CPU (NFR-4).
+ */
+export const CHROME = { channel: "chrome", args: ["--disable-gpu-rasterization"] };
+
+/**
  * Open the built stage page (stage/dist, from `pnpm --filter @sometimes/binder build`) in the
  * installed Chrome. Files are served to the page through request interception, so no port is used
  * and several stages can run side by side.
@@ -44,7 +50,7 @@ const TYPES: Record<string, string> = {
 export async function openStage(dist: string = STAGE_DIST): Promise<Stage> {
   if (!existsSync(resolve(dist, "index.html")))
     throw new Error(`stage page not built in ${dist}: run pnpm --filter @sometimes/binder build`);
-  const browser: Browser = await chromium.launch({ channel: "chrome" });
+  const browser: Browser = await chromium.launch(CHROME);
   try {
     const page = await browser.newPage({ viewport: { width: 900, height: 1500 }, deviceScaleFactor: 1 });
     await page.route(`${ORIGIN}**`, async (route) => {
@@ -137,7 +143,7 @@ export async function shootElement(opts: {
   ready: string;
   width: number;
 }): Promise<Buffer> {
-  const browser = await chromium.launch({ channel: "chrome" });
+  const browser = await chromium.launch(CHROME);
   try {
     const page = await browser.newPage({ viewport: { width: opts.width, height: 800 } });
     await page.route("**/*", async (route) => {
@@ -167,7 +173,7 @@ export async function shootElement(opts: {
 
 /** Make flip.jpg images for already stored story.png files (backfill), in one headless Chrome. */
 export async function flipImages(pngs: Buffer[]): Promise<Buffer[]> {
-  const browser = await chromium.launch({ channel: "chrome" });
+  const browser = await chromium.launch(CHROME);
   try {
     const page = await browser.newPage();
     const out: Buffer[] = [];
