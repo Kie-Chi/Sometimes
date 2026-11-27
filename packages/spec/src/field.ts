@@ -1,13 +1,12 @@
 import { z } from "zod";
 import { charCount, fontFamily } from "./common";
+import { IRREGULAR_MASKS, SHAPE_MASKS } from "./masks";
 
 export const FIELD_VARIANTS = ["cloud", "mixed", "scatter"] as const;
 export const FIELD_CONTENT = ["words", "glyphs", "micro"] as const;
-export const GEOMETRIC_MASKS = ["rect", "circle", "ellipse", "diamond", "arch"] as const;
 
 export const fieldMask = z.union([
-  z.enum(GEOMETRIC_MASKS),
-  z.literal("blob"),
+  z.enum(SHAPE_MASKS),
   z.literal("path"),
   z.string().refine((s) => s.startsWith("glyph:") && charCount(s.slice(6)) === 1, {
     message: 'expected "glyph:<one character>"',
@@ -56,11 +55,11 @@ export const fieldProps = z
   .superRefine((p, ctx) => {
     if (p.mask === "path" && !p.path)
       ctx.addIssue({ code: "custom", path: ["path"], message: 'mask "path" needs a path' });
-    if (p.irregularity !== undefined && p.mask !== "blob")
+    if (p.irregularity !== undefined && !(IRREGULAR_MASKS as string[]).includes(p.mask))
       ctx.addIssue({
         code: "custom",
         path: ["irregularity"],
-        message: 'irregularity only applies to mask "blob"',
+        message: `irregularity only applies to mask ${IRREGULAR_MASKS.map((m) => `"${m}"`).join(", ")}`,
       });
   });
 export type FieldProps = z.input<typeof fieldProps>;

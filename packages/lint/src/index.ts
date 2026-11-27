@@ -101,6 +101,8 @@ export function fingerprint(layers: LintLayer[], canvas = { w: 900, h: 1500 }): 
 
 /** Layouts more similar than this to a recent edition fail L7. */
 export const SIMILARITY_THRESHOLD = 0.72;
+/** How many recent editions a layout is compared with (L7). */
+export const RECENT_EDITIONS = 7;
 
 /** Share of matching cells between two fingerprints. */
 export function fingerprintSimilarity(fa: string, fb: string): number {

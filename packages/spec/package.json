@@ -12,6 +12,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@sometimes/almanac": "workspace:*",
     "zod": "^4.6.7"
   }
 }

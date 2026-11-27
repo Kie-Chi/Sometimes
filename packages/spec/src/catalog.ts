@@ -1,9 +1,10 @@
 import { z } from "zod";
-import { GENERATORS, generatorParams } from "./background";
+import { BACKGROUND_DEFS } from "./background";
 import { commonStyle, compSize } from "./common";
 import { COMPONENT_PURPOSE, COMPONENT_TYPES, componentProps } from "./components";
 import { FIELD_VARIANTS } from "./field";
 import { themeInput } from "./theme";
+import { THEME_PRESETS } from "./themes";
 import {
   CANVAS,
   COLOR_ROLES,
@@ -13,7 +14,6 @@ import {
   REQUIRED_TYPES,
   SAFE_MARGIN,
   SIZE_TOKENS,
-  THEME_PRESETS,
 } from "./tokens";
 
 const toJson = (s: z.ZodType) => z.toJSONSchema(s, { io: "input", unrepresentable: "any" });
@@ -28,7 +28,9 @@ export function listComponents() {
     tokens: { size: SIZE_TOKENS, color: COLOR_ROLES, font: FONT_FAMILIES },
     commonStyle: toJson(z.object({ ...commonStyle, size: compSize.optional() })),
     themes: { presets: THEME_PRESETS, input: toJson(themeInput) },
-    backgrounds: Object.fromEntries(GENERATORS.map((g) => [g, toJson(generatorParams[g])])),
+    backgrounds: Object.fromEntries(
+      BACKGROUND_DEFS.map((d) => [d.id, { purpose: d.purpose, params: toJson(d.params) }]),
+    ),
     fieldVariants: FIELD_VARIANTS,
     required: REQUIRED_TYPES,
     components: COMPONENT_TYPES.map((type) => ({

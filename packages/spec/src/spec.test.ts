@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  BACKGROUND_DEFS,
   composition,
   encodedStrokes,
   fieldData,
@@ -195,6 +196,15 @@ describe("field data and strokes", () => {
 });
 
 describe("listComponents", () => {
+  it("lists every registered background with its purpose and params", () => {
+    const { backgrounds } = listComponents();
+    expect(Object.keys(backgrounds)).toEqual(BACKGROUND_DEFS.map((d) => d.id));
+    for (const b of Object.values(backgrounds)) {
+      expect(b.purpose.length).toBeGreaterThan(0);
+      expect(b.params).toHaveProperty("type", "object");
+    }
+  });
+
   it("exposes every component with a JSON schema", () => {
     const cat = listComponents();
     expect(cat.components.map((c) => c.type)).toEqual([

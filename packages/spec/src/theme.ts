@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { hexColor } from "./common";
-import { THEME_PRESETS } from "./tokens";
+import { THEME_PRESETS } from "./themes";
 
 export const themePreset = z.enum(THEME_PRESETS);
 
