@@ -33,15 +33,16 @@
 ```
 sometimes/
 ├─ packages/
-│  ├─ spec/         # Page Spec v2、组件 props、编排工具 I/O 的 zod schema（前后端共享）
+│  ├─ spec/         # Page Spec v2、组件 props、编排工具 I/O 的 zod schema、装订数据 Dataset；主题/背景/形状注册表（前后端共享）
 │  ├─ almanac/      # tyme4ts + suncalc 封装
 │  ├─ strokes/      # 笔画编解码、perfect-freehand 轮廓、叠写归一化
 │  ├─ field/        # 碎片场排布引擎（纯函数，输入素材+遮罩+种子 → 位置）
-│  ├─ backgrounds/  # 主题预设与派生（culori OKLCH）、程序化背景生成器（inkflow、ripple、grain、stars）
+│  ├─ backgrounds/  # 主题派生（culori OKLCH）、各背景生成器的画法与画法冻结测试
 │  ├─ stage/        # 舞台渲染：组件注册表、图层渲染、缩放、找到你
 │  └─ elements/     # Lit 组件：<sometimes-page>、<sometimes-submit>（嵌入包 sometimes.js）；站点页挂历 <sometimes-calendar>（calendar.js）
-│  （另有 seed、lint、sanitize、brief、composer、presets、fixtures 等共享包）
-├─ apps/binder/     # 装订：Playwright 舞台、bindEdition、假编辑部、pi 中转（M2 CLI，M3 由 worker 复用）
+│  （另有 seed、lint、sanitize、brief、composer 等共享包；presets 含预设模板目录 library/；fixtures 只生成演示与测试数据，正式代码不依赖它）
+├─ apps/binder/     # 装订：bindEdition、假编辑部、pi 中转（M2 CLI，M3 由 worker 复用）；stage/ 是舞台页，预先构建到 stage/dist
+├─ apps/playground/ # 演示与 e2e：组件目录、预设预览
 ├─ apps/server/     # Hono API + worker；ops、sim 两个 CLI
 └─ docs/
 ```
@@ -133,14 +134,22 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
 
 预设版式同时承担三个作用：失败时的兜底、给模型的示例、冷启动时的默认版式。第一期准备 6–8 个预设，每个都是一份带占位的 composition。
 
+- **存放与加载**：所有预设都是 `packages/presets/library/<id>.json` 模板（`{id, name, note, from?, doc}`，当天文字写作 `{{question}}`、`{{yi}}`、`{{ji}}`、`{{rareNote}}`），代码里不写预设。Node 端用 `loadPresets(dir)`（`@sometimes/presets/node`）读取，浏览器端用 `@sometimes/presets/bundled`（Vite glob 打包同一目录）；两者都校验模板、拒绝重复 id，并按 id 排序。装订不设默认预设：服务端从配置 `PRESETS_DIR`（默认即上述目录）加载一次，出版、重排和假编辑共用；CLI 用 `--presets <dir>`。
+
 - **兜底选择**：从预设库中选一个与近 7 期指纹相似度都低于 L7 阈值的版式，按种子在候选中挑选；全部雷同时选相似度最低的。
-- **收录**：`preset:promote <date>` 把某期的 composition 去掉当天文字（明日一问、宜、忌、冷词注改为 `{{question}}` 等占位；自由标签删除；stat 的 label 删除），存为 `packages/presets/library/ed-<date>.json`；人工挑选后执行。收录的预设和内置预设一起进入兜底候选和给模型的示例。
+- **收录**：`preset:promote <date>` 把某期的 composition 去掉当天文字（明日一问、宜、忌、冷词注改为 `{{question}}` 等占位；自由标签删除；stat 的 label 删除），存入预设目录（`--presets`，默认 `packages/presets/library`）的 `ed-<date>.json`；人工挑选后执行。收录的预设和其他预设一样进入兜底候选和给模型的示例。
 - **M2 模拟**：服务端到 M3 才有，M2 用 CLI 跑通装订第 2–8 步，产物见 03 第 3 节：`pnpm bind --date <date>` 装订一期，`pnpm simulate --days 14` 连续装订并写出报告。默认调用 `.env` 里配置的真实模型（`SOMETIMES_LLM_API` 选协议：`chat` 为 OpenAI Chat Completions，`responses` 为 OpenAI Responses，`anthropic` 为 Anthropic Messages，`pi` 经 pi 的模型运行时中转、复用 pi 已配置的供应商与密钥，此时 `SOMETIMES_LLM_MODEL` 写 `供应商/模型`（模型不在 pi 配置列表里时，沿用同一供应商的地址和协议，只换模型名），`SOMETIMES_LLM_REASONING` 可设推理档位；`SOMETIMES_LLM_TEMPERATURE` 留空表示不传温度）；加 `--fake` 用脚本化假编辑（按种子挑与近 7 期不雷同的预设或其镜像，逐轮试排，通过即提交），不消耗模型调用。
 
 ### 5.3 主题与背景
 
 - `@sometimes/backgrounds` 同时提供主题预设和主题派生：编辑部给出 1–2 个基色时，用 culori 在 OKLCH 空间派生其余颜色，校验对比度，不达标时沿明度修正或退回最接近的预设。
 - 背景 = 预设生成器 + 参数、配方 DSL `recipe@1`（M2，见 03 第 2.2 节），以及 custom（经 `sanitize` 净化、栅格化）。
+- **内容注册表**：主题、背景生成器和碎片场形状各只在一处定义，控制代码（schema、brief、编辑部提示词、组件目录、演示页）都从注册表推导，不点名具体内容。
+  - 主题：`packages/spec/src/themes.ts` 的 `THEMES`（名字、中文名、四色）。
+  - 背景：`packages/spec/src/backgrounds/<名>.ts` 定义 id、中文名、用途、参数 schema 和示例，`packages/backgrounds/src/generators/<名>.ts` 写画法；漏写画法时编译报错。
+  - 碎片场形状：`packages/spec/src/masks.ts` 的 `MASKS`，点判定在 `packages/field/src/mask.ts`，同样由类型保证一一对应。
+- **画法冻结**：已出版的页面由读者浏览器用当前代码重画，所以一个生成器 id（如 `inkflow@1`）的画法发布后不能再变；要改画法就新增 `inkflow@2`。`packages/backgrounds/src/golden.json` 记录每个 id 示例图的像素哈希，画法变化时测试失败；新增生成器用 `UPDATE_GOLDEN=1` 记录一次。
+- **守则中的数字**：版式守则和编辑部提示词里的阈值（占用率、最大空白块、主角字号、对比期数、画布与网格尺寸、可变形的形状）从 lint 与 spec 的常量填入，不手抄。
 - L5 在 renderer 输出的位图上取样：对每个文字框覆盖的背景区域（文字层隐藏后渲染一次）取若干点，按最不利值计算对比度。
 - 编辑部生成的主题、背景参数和 custom 图形都存入 `compositions`；运营人工挑选效果好的收进预设库。
 
@@ -165,3 +174,5 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
 ## 8. 部署
 
 一台国内云主机运行 Docker Compose，包含 api、worker（基于 Playwright 镜像，内置中文字体）和 postgres；另配同一家云厂商的对象存储和 CDN；域名需要完成 ICP 备案。
+
+worker 装订时打开的舞台页是构建产物：镜像构建时执行 `pnpm --filter @sometimes/binder build`，生成 `apps/binder/stage/dist`。运行时只读这些文件，经 Playwright 请求拦截送入页面，不起开发服务器、不占端口，多个装订任务可以并行。预设目录由 `PRESETS_DIR` 指定，可以挂载在镜像之外，增删预设不用改代码。
