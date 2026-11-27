@@ -29,7 +29,7 @@
         "type": "date",
         "box": [64, 110, 620, 330],
         "props": {
-          "style": "giant"
+          "style": "numeral@1"
         }
       },
       {

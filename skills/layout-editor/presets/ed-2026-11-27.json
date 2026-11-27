@@ -75,9 +75,11 @@
           420
         ],
         "props": {
-          "style": "stack",
+          "style": "numeral@1",
           "align": "end",
-          "numerals": "arabic"
+          "params": {
+            "info": "below"
+          }
         }
       },
       {

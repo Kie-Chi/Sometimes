@@ -1,5 +1,6 @@
 import {
   DATE_LEAD,
+  DATE_MIN_AREA,
   DATE_MIN_FIGURE,
   HERO,
   MAX_OCCUPANCY,
@@ -51,6 +52,7 @@ export const GUIDE_VALUES: Record<string, string> = {
   "HERO.fieldShare": pct(HERO.fieldShare),
   DATE_MIN_FIGURE: String(DATE_MIN_FIGURE),
   DATE_LEAD: String(DATE_LEAD),
+  DATE_MIN_AREA: `${Math.round(DATE_MIN_AREA * 100)}%`,
   RECENT_EDITIONS: String(RECENT_EDITIONS),
   SIMILARITY_THRESHOLD: String(SIMILARITY_THRESHOLD),
   SAFE_MARGIN: String(SAFE_MARGIN),

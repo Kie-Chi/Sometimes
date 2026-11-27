@@ -29,8 +29,7 @@
       "box": [420, 135, 416, 340],
       "props": {
         "size": 320,
-        "style": "giant",
-        "numerals": "arabic",
+        "style": "numeral@1",
         "align": "end"
       }
     },

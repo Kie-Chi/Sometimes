@@ -24,7 +24,7 @@ description: 有时编辑部的版式守则。每天为集体日历排一页 {CA
 
 ## 常用组件与参数
 
-- **date**：style giant / stack / vertical / ring，align 决定偏向哪一侧；日期永远是全页最大的字。
+- **date**：style 选一种日期样式（见目录 dateStyles：大数、汉字竖排、字成日、点成日、月历圈今日、邮戳、报头行），params 按样式填；align 决定偏向哪一侧。字成日、点成日、月历、邮戳靠面积领先，box 至少占画布 10%，此时别的文字不要大到和日期抢。
 - **headline**：layout stack（两三行）/ flow（一行）；竖排用 direction v。
 - **ink**：layout overlay（最典型的一份手写，一个清楚的字）/ grid（九宫格）。
 - **field**：mask 决定形状（rect、circle、arch、glyph:字、path），top 控制显示成字的词数。
@@ -40,6 +40,6 @@ description: 有时编辑部的版式守则。每天为集体日历排一页 {CA
 - **L6 太多或用了线条**：图层不超过 {LIMITS.layers} 个；用留白分隔，不画线。
 - **L7 雷同**：与近期某期相似度超过 {SIMILARITY_THRESHOLD}；换第二主角，或把日期和主角换到另一侧。
 - **L8 碎片没位置**：每种碎片都要有碎片场承载，手写字要有 ink 或 field；不要为了留白删掉碎片场，改小 top。
-- **L9 日期不够大**：日期数字至少 {DATE_MIN_FIGURE}px，且是其他文字字号的 {DATE_LEAD} 倍以上；缩小集句或放大日期。
+- **L9 日期不够大**：数字类样式的日期至少 {DATE_MIN_FIGURE}px，且是其他文字字号的 {DATE_LEAD} 倍以上；形状类样式面积至少占画布 {DATE_MIN_AREA}；缩小集句或放大日期。
 - **L10 太满**：先去掉可选组件，再减小碎片场的 top，或缩小主角，直到空出一整块。
 - **L11 主角太多**：集句字号 ≥ {HERO.headlineFs}、ink 短边 ≥ {HERO.inkSide}、碎片场核心面积 ≥ 画布的 {HERO.fieldShare} 都算主角；只留一个，其余缩小或减小 top。

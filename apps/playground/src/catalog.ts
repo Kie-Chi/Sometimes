@@ -2,7 +2,7 @@
 const CAT_PATH =
   "M0.14 0.36 L0.2 0.04 L0.4 0.24 Q0.5 0.2 0.6 0.24 L0.8 0.04 L0.86 0.36 Q0.99 0.62 0.84 0.84 Q0.5 1.04 0.16 0.84 Q0.01 0.62 0.14 0.36 Z";
 
-import { BACKGROUND_DEFS, type CompositionInput, DEFAULT_BACKGROUND } from "@sometimes/spec";
+import { BACKGROUND_DEFS, type CompositionInput, DATE_STYLE_DEFS, DEFAULT_BACKGROUND } from "@sometimes/spec";
 
 type Layer = Omit<CompositionInput["layers"][number], "id" | "box">;
 interface Item {
@@ -55,11 +55,16 @@ export const CATALOG: { title: string; items: Item[] }[] = [
   {
     title: "date",
     items: [
-      t("date", { style: "giant" }, 600, 300, "giant"),
-      t("date", { style: "giant", numerals: "cn" }, 600, 300, "giant · cn"),
-      t("date", { style: "stack" }, 600, 220, "stack"),
-      t("date", { style: "vertical", size: "m" }, 120, 560, "vertical", 0.35),
-      t("date", { style: "ring" }, 300, 300, "ring"),
+      ...DATE_STYLE_DEFS.map((d) =>
+        t(
+          "date",
+          { style: d.id, params: d.example.params },
+          d.example.box[0],
+          d.example.box[1],
+          d.label,
+          0.35,
+        ),
+      ),
     ],
   },
   {
@@ -122,7 +127,7 @@ export const CATALOG: { title: string; items: Item[] }[] = [
       h: 400,
       theme,
       background,
-      layer: { type: "date", props: { style: "ring" } } as Layer,
+      layer: { type: "date", props: { style: "numeral@1" } } as Layer,
     })),
   },
 ];

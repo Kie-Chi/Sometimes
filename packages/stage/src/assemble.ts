@@ -7,12 +7,24 @@ import {
   CANVAS,
   type CompositionInput,
   composition,
+  type DateStyleId,
+  DEFAULT_DATE_STYLE,
+  DEFAULT_FONT,
+  FONT_IDS,
+  FONTS,
+  type FontId,
+  type FontRole,
   resolveBox,
   SPEC_VERSION,
 } from "@sometimes/spec";
 import { sampleInk } from "@sometimes/strokes";
+import { DATE_DRAWERS, type DateDrawer } from "./date-styles";
 import type { FontSources } from "./fonts";
-import type { InkData, StageInput, StageLayer } from "./types";
+import type { InkData, StageData, StageInput, StageLayer } from "./types";
+
+/** Top words handed to date styles drawn from words. */
+const DATE_WORDS = 40;
+const isFontId = (v: unknown): v is FontId => (FONT_IDS as readonly unknown[]).includes(v);
 
 /** Copies drawn in one overlay; denser overlays are sampled by seed. */
 export const MAX_INK_COPIES = 60;
@@ -39,6 +51,8 @@ export interface AssembleOptions {
   seed?: string;
   /** Rasterized images for custom layers (by layer id) and a custom background ("background"). */
   customSrc?: Record<string, string>;
+  /** CSS font stack of a font id or role (the stage's FontSet; registry fallbacks by default). */
+  font?: (font: unknown, role: FontRole) => string;
   /** Font files the page is drawn with (the binder's full files; replaced by subsets on publishing). */
   fonts?: FontSources;
 }
@@ -69,6 +83,23 @@ export function assemble(comp: CompositionInput, ds: Dataset, opts: AssembleOpti
     };
   }
   const byId = new Map(ds.fragments.map((f) => [f.id, f]));
+  const data: StageData = {
+    date: { ...ds.labels, no: ds.no },
+    almanac: ds.almanac,
+    headline: ds.field.sentences.length || ds.headline.length ? ds.headline : null,
+    words: [...ds.field.words]
+      .sort((a, b) => b.count - a.count)
+      .slice(0, DATE_WORDS)
+      .map((w) => ({ text: w.text, srcs: w.srcs })),
+    inks,
+    stats: ds.stats,
+    hours: ds.hours,
+  };
+  const byContributor = new Map<string, string[]>();
+  for (const f of ds.fragments)
+    byContributor.set(f.contributor, [...(byContributor.get(f.contributor) ?? []), f.id]);
+  const font =
+    opts.font ?? ((f: unknown, role: FontRole) => FONTS[isFontId(f) ? f : DEFAULT_FONT[role]].fallback);
 
   const layers: StageLayer[] = c.layers.map((l) => {
     const box = resolveBox(l.box);
@@ -94,6 +125,29 @@ export function assemble(comp: CompositionInput, ds: Dataset, opts: AssembleOpti
         if (f) covered.add(f.contributor);
       }
       hasField = true;
+    }
+    if (l.type === "date" && opts.raster) {
+      const id = (props.style as DateStyleId | undefined) ?? DEFAULT_DATE_STYLE;
+      const prep = (DATE_DRAWERS[id] as DateDrawer).prepare?.({
+        w: box[2],
+        h: box[3],
+        params: (props.params as Record<string, unknown> | undefined) ?? {},
+        data,
+        contributors: [...byContributor.values()],
+        raster: opts.raster,
+        rnd: rnd.fork(`date:${l.id}`),
+        font,
+        layer: out,
+      });
+      if (prep) {
+        out.date = prep;
+        for (const group of prep.srcs ?? [])
+          for (const src of group.split(" ")) {
+            placements.push({ src, bbox: box, layer: l.id });
+            const f = byId.get(src);
+            if (f) covered.add(f.contributor);
+          }
+      }
     }
     if (l.type === "ink") {
       const ch = (l.props as { char: string }).char;
@@ -144,14 +198,7 @@ export function assemble(comp: CompositionInput, ds: Dataset, opts: AssembleOpti
       background,
       layers,
       seed,
-      data: {
-        date: { ...ds.labels, no: ds.no },
-        almanac: ds.almanac,
-        headline: ds.field.sentences.length || ds.headline.length ? ds.headline : null,
-        inks,
-        stats: ds.stats,
-        hours: ds.hours,
-      },
+      data,
     },
     placements,
     coverage: { missingKinds, lostChars, contributors: all.size, uncoveredContributors },

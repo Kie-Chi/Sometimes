@@ -38,8 +38,7 @@
           330
         ],
         "props": {
-          "style": "giant",
-          "numerals": "arabic"
+          "style": "numeral@1"
         }
       },
       {

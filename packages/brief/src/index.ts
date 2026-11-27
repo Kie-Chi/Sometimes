@@ -1,12 +1,15 @@
 import { fingerprint, type LintLayer, RECENT_EDITIONS, RULES } from "@sometimes/lint";
 import { createRandom } from "@sometimes/seed";
-import type { Dataset } from "@sometimes/spec";
 import {
   type Brief,
   backgroundLabel,
   brief as briefSchema,
   type CompositionInput,
   composition,
+  DATE_STYLES,
+  type Dataset,
+  type DateStyleId,
+  DEFAULT_DATE_STYLE,
   LIMITS,
   REQUIRED_TYPES,
   type RecentEdition,
@@ -42,7 +45,10 @@ export function describeComposition(comp: CompositionInput): string {
     else if (l.type === "ink") parts.push(`叠写「${p.char}」${p.layout ?? "overlay"} 在${where(box)}`);
     else if (l.type === "headline")
       parts.push(`集句${p.direction === "v" ? "竖排" : "横排"} 在${where(box)}`);
-    else if (l.type === "date") parts.push(`日期 ${p.style ?? "giant"} 在${where(box)}`);
+    else if (l.type === "date")
+      parts.push(
+        `日期${DATE_STYLES[(p.style as DateStyleId | undefined) ?? DEFAULT_DATE_STYLE].label}在${where(box)}`,
+      );
   }
   return parts.join("，");
 }

@@ -88,6 +88,19 @@ describe("lint", () => {
     expect(rules(sized(240, 160))).toEqual(["L9"]);
   });
 
+  it("checks a shape-drawn date by its area (L9)", () => {
+    const shaped = (style: string, box: LintLayer["box"], headFs = 64) => ({
+      ...base,
+      layers: layers.map((l) => (l.id === "date" ? { ...l, box, props: { style } } : l)),
+      measured: { ...base.measured, date: { box }, head: { box: head, fs: headFs } },
+    });
+    expect(rules(shaped("dots@1", [72, 110, 470, 300]))).toEqual([]);
+    expect(rules(shaped("postmark@1", [72, 110, 300, 300]))).toEqual(["L9"]);
+    expect(rules(shaped("month@1", [72, 110, 470, 300], 170))).toEqual(["L9"]);
+    // A figure style still needs its numeral size.
+    expect(rules(shaped("numeral@1", [72, 110, 470, 300]))).toEqual([]);
+  });
+
   it("asks for whitespace and a single hero (L10, L11)", () => {
     const loud = {
       ...base,

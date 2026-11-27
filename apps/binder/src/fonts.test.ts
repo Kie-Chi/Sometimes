@@ -24,7 +24,10 @@ describe("font files", () => {
       symlinkSync(resolve(FONT_DIR, fontFile(f.id, "ttf")), resolve(dir, fontFile(f.id, "ttf")));
     const file = readFileSync(resolve(FONT_DIR, fontFile(small.id, "ttf")));
     const urls: string[] = [];
-    const got = await fetchFonts(dir, async (u) => (urls.push(u), new Uint8Array(file)));
+    const got = await fetchFonts(dir, async (u) => {
+      urls.push(u);
+      return new Uint8Array(file);
+    });
     expect(got).toEqual([small.id]);
     expect(urls).toEqual([small.source.url]);
     await expect(fetchFonts(tmp(), async () => new Uint8Array([0]))).rejects.toThrow(/sha256/);

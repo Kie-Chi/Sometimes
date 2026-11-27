@@ -4,6 +4,7 @@ export * from "./common";
 export * from "./components";
 export * from "./composition";
 export * from "./dataset";
+export * from "./date-styles";
 export * from "./field";
 export * from "./fonts";
 export * from "./masks";

@@ -731,7 +731,7 @@
       "box": [330, 1030, 510, 300],
       "props": {
         "size": 320,
-        "style": "giant",
+        "style": "numeral@1",
         "align": "end"
       }
     },

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { BACKGROUND_DEFS } from "./background";
 import { commonStyle, compSize } from "./common";
 import { COMPONENT_PURPOSE, COMPONENT_TYPES, componentProps } from "./components";
+import { DATE_STYLE_DEFS } from "./date-styles";
 import { FIELD_VARIANTS } from "./field";
 import { FONT_DEFS } from "./fonts";
 import { themeInput } from "./theme";
@@ -28,6 +29,9 @@ export function listComponents() {
     themes: { presets: THEME_PRESETS, input: toJson(themeInput) },
     backgrounds: Object.fromEntries(
       BACKGROUND_DEFS.map((d) => [d.id, { purpose: d.purpose, params: toJson(d.params) }]),
+    ),
+    dateStyles: Object.fromEntries(
+      DATE_STYLE_DEFS.map((d) => [d.id, { label: d.label, purpose: d.purpose, params: toJson(d.params) }]),
     ),
     fieldVariants: FIELD_VARIANTS,
     required: REQUIRED_TYPES,

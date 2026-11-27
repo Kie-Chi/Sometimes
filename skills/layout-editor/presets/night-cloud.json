@@ -53,8 +53,11 @@
           420
         ],
         "props": {
-          "style": "stack",
-          "align": "end"
+          "style": "numeral@1",
+          "align": "end",
+          "params": {
+            "info": "below"
+          }
         }
       },
       {

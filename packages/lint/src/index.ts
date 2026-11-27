@@ -1,4 +1,8 @@
 import {
+  CANVAS,
+  DATE_STYLES,
+  type DateStyleId,
+  DEFAULT_DATE_STYLE,
   LIMITS,
   MAX_TEXT_ROTATION,
   MIN_CONTRAST,
@@ -51,6 +55,8 @@ const CELL = 30;
 /** The date figure must be at least this large and this many times any other text (L9). */
 export const DATE_MIN_FIGURE = 160;
 export const DATE_LEAD = 1.6;
+/** A date drawn as a shape (DATE_STYLES hero "area") covers at least this share of the canvas (L9). */
+export const DATE_MIN_AREA = 0.1;
 /** How many recent editions a layout is compared with (L7). */
 export const RECENT_EDITIONS = 7;
 
@@ -63,7 +69,7 @@ export const RULES: [Rule, string][] = [
   ["L6", `图层 ≤ ${LIMITS.layers}、field ≤ ${LIMITS.fields}、custom ≤ ${LIMITS.customs}`],
   ["L7", `与近 ${RECENT_EDITIONS} 期不雷同`],
   ["L8", "每种碎片都有位置"],
-  ["L9", "日期是全页最大的字"],
+  ["L9", "日期是全页最大的字（形状类日期样式：面积 ≥ 画布的 10%）"],
   ["L10", `留白：内容占画布 ≤ ${Math.round(MAX_OCCUPANCY * 100)}%，且留出一整块空白`],
   ["L11", "除日期外只有一个主角"],
 ];
@@ -233,10 +239,10 @@ export function lint(input: LintInput): LintResult {
           : undefined)
     );
   };
-  // L9: the date leads.
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  // L9: the date leads, as a figure or (shape styles) by its area.
   const date = L.find((l) => l.type === "date");
-  const dfs = date ? measured[date.id]?.fs : undefined;
-  if (date && dfs !== undefined) {
+  if (date) {
     let top = 0;
     let topId = "";
     for (const l of T) {
@@ -244,9 +250,25 @@ export function lint(input: LintInput): LintResult {
       const fs = fsOf(l);
       if (fs !== undefined && fs > top) [top, topId] = [fs, l.id];
     }
-    if (dfs < DATE_MIN_FIGURE) add("L9", date.id, `日期字号 ${r0(dfs)} < ${DATE_MIN_FIGURE}，放大日期的 box`);
-    else if (top * DATE_LEAD > dfs)
-      add("L9", date.id, `日期字号 ${r0(dfs)} 不到 ${topId} 字号 ${r0(top)} 的 ${DATE_LEAD} 倍`);
+    const style = DATE_STYLES[(date.props.style as DateStyleId | undefined) ?? DEFAULT_DATE_STYLE];
+    const dfs = measured[date.id]?.fs;
+    if (style.hero === "area") {
+      const b = measured[date.id]?.box ?? date.box;
+      const share = (b[2] * b[3]) / (CANVAS.w * CANVAS.h);
+      if (share < DATE_MIN_AREA)
+        add(
+          "L9",
+          date.id,
+          `日期（${style.label}）只占画布 ${pct(share)}，至少 ${pct(DATE_MIN_AREA)}，放大它的 box`,
+        );
+      else if (top >= DATE_MIN_FIGURE)
+        add("L9", date.id, `${topId} 字号 ${r0(top)} 和日期抢主角，缩到 ${DATE_MIN_FIGURE} 以下`);
+    } else if (dfs !== undefined) {
+      if (dfs < DATE_MIN_FIGURE)
+        add("L9", date.id, `日期字号 ${r0(dfs)} < ${DATE_MIN_FIGURE}，放大日期的 box`);
+      else if (top * DATE_LEAD > dfs)
+        add("L9", date.id, `日期字号 ${r0(dfs)} 不到 ${topId} 字号 ${r0(top)} 的 ${DATE_LEAD} 倍`);
+    }
   }
 
   // L10: whitespace. Content is every layer's rendered bounds (a field counts its words and

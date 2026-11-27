@@ -12,7 +12,12 @@ export interface Rasterizer {
   glyph(ch: string, w: number, h: number): Alpha;
   /** SVG path data in unit coordinates (0–1), scaled to the canvas. */
   path(d: string, w: number, h: number): Alpha;
+  /** A short text (e.g. the day "27") as large as fits, centered, in the given font and weight. */
+  text(t: string, w: number, h: number, font: string, weight: number): Alpha;
 }
+
+/** Font size at which a text of `width1` px per 1px size fits a `w x h` box (cap height ~0.74). */
+export const fitTextSize = (width1: number, w: number, h: number) => Math.min(h / 0.74, w / width1);
 
 interface Ctx {
   fillStyle: unknown;
@@ -23,6 +28,7 @@ interface Ctx {
   scale(x: number, y: number): void;
   fill(p: unknown): void;
   getImageData(x: number, y: number, w: number, h: number): { data: ArrayLike<number> };
+  measureText(t: string): { width: number };
 }
 
 /** Rasterizer over any canvas implementation with a 2D context and Path2D. */
@@ -48,6 +54,15 @@ export function canvasRasterizer(
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
         ctx.fillText(ch, w / 2, h / 2);
+      }),
+    text: (t, w, h, font, weight) =>
+      draw(w, h, (ctx) => {
+        ctx.font = `${weight} 100px ${font}`;
+        const size = fitTextSize(ctx.measureText(t).width / 100, w, h);
+        ctx.font = `${weight} ${size}px ${font}`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(t, w / 2, h / 2);
       }),
     path: (d, w, h) =>
       draw(w, h, (ctx) => {

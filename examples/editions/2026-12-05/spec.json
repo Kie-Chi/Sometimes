@@ -29,7 +29,7 @@
       "box": [64, 140, 520, 340],
       "props": {
         "size": 360,
-        "style": "giant",
+        "style": "numeral@1",
         "align": "start"
       }
     },

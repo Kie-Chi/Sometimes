@@ -59,7 +59,7 @@
         "type": "date",
         "box": [330, 1030, 510, 300],
         "props": {
-          "style": "giant",
+          "style": "numeral@1",
           "align": "end",
           "size": 320
         }

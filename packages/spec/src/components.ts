@@ -10,6 +10,8 @@ import {
   singleChar,
   text,
 } from "./common";
+import { DEFAULT_DATE_STYLE } from "./date-base";
+import { DATE_STYLE_IDS, DATE_STYLES } from "./date-styles";
 import { fieldProps } from "./field";
 import { LIMITS } from "./tokens";
 
@@ -19,11 +21,13 @@ const dir = z.enum(["h", "v"]);
 export const componentProps = {
   mark: z.object({ style: z.enum(["rule", "corner"]).optional() }),
   date: z.object({
-    style: z.enum(["giant", "stack", "vertical", "ring"]).optional(),
-    numerals: z.enum(["arabic", "cn"]).optional(),
+    /** A registered date style (DATE_STYLES); default numeral@1. */
+    style: z.enum(DATE_STYLE_IDS).optional(),
+    /** Style-specific options, checked against the style's params. */
+    params: z.record(z.string(), z.unknown()).optional(),
     /** Figure on the left (start) or right (end) of its box. */
     align: z.enum(["start", "end"]).optional(),
-    /** Print the lunar date under the month and weekday. */
+    /** Print the lunar date with the month and weekday. */
     lunar: z.boolean().optional(),
   }),
   almanac: z.object({
@@ -70,7 +74,7 @@ export const COMPONENT_TYPES = Object.keys(componentProps) as ComponentType[];
 /** Human-readable purpose of each component, shown to the composer via list_components(). */
 export const COMPONENT_PURPOSE: Record<ComponentType, string> = {
   mark: "Masthead mark of the publication",
-  date: "Edition date: the largest type on the page, with month and weekday beside it (lunar optional; the solar term shows on its first day)",
+  date: "Edition date, the page's lead: drawn in one of the registered date styles (style + params; see dateStyles)",
   almanac: "Lunar date, year and solar term on its first day; optional, most days leave it out",
   headline: "Collected headline: verbatim pieces from different contributors",
   field:
@@ -82,6 +86,20 @@ export const COMPONENT_PURPOSE: Record<ComponentType, string> = {
   question: "Tomorrow's question, at most 24 characters; style foot keeps it to one quiet line",
 };
 
+/** Cross-field checks of component props (kept out of componentProps so their shapes extend). */
+const PROP_CHECKS: Partial<
+  Record<ComponentType, (p: Record<string, unknown>, ctx: z.RefinementCtx) => void>
+> = {
+  // A date's params must fit its style.
+  date(p, ctx) {
+    const id = (p.style as keyof typeof DATE_STYLES | undefined) ?? DEFAULT_DATE_STYLE;
+    const r = DATE_STYLES[id].params.strict().safeParse(p.params ?? {});
+    if (!r.success)
+      for (const i of r.error.issues)
+        ctx.addIssue({ code: "custom", path: ["params", ...i.path], message: i.message });
+  },
+};
+
 type Mode = "composition" | "spec";
 
 function layerSchemas<M extends Mode>(mode: M) {
@@ -89,10 +107,15 @@ function layerSchemas<M extends Mode>(mode: M) {
   const box = mode === "composition" ? compBox : pxBox;
   const base = { id: layerId, box };
   const style = z.object({ ...commonStyle, size: size.optional() });
+  const props = <T extends Exclude<ComponentType, "field" | "custom">>(type: T) => {
+    const s = style.extend(componentProps[type].shape);
+    const check = PROP_CHECKS[type];
+    return check ? s.superRefine(check as never) : s;
+  };
   const make = <T extends Exclude<ComponentType, "field" | "custom">>(type: T) =>
-    z.object({ ...base, type: z.literal(type), props: style.extend(componentProps[type].shape) });
+    z.object({ ...base, type: z.literal(type), props: props(type) });
   const propsOptional = <T extends "mark" | "date" | "almanac" | "headline">(type: T) =>
-    z.object({ ...base, type: z.literal(type), props: style.extend(componentProps[type].shape).default({}) });
+    z.object({ ...base, type: z.literal(type), props: props(type).default({} as never) });
   const field = z.object({
     ...base,
     type: z.literal("field"),

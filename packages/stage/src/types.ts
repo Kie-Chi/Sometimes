@@ -36,9 +36,21 @@ export interface StageData {
   date: DateInfo;
   almanac: AlmanacData;
   headline: { text: string; src: string }[] | null;
+  /** Most frequent words, most first (date styles drawn from them). */
+  words: { text: string; srcs: string[] }[];
   inks: Record<string, InkData>;
   stats: { fragments: number; contributors: number; sites: number; glyphs: number };
   hours: number[];
+}
+
+/** Data a date style computes at assembly time; `srcs` are fragment ids it places (L8). */
+export interface DatePrep {
+  /** x, y pairs in box pixels. */
+  p?: number[];
+  /** Fragment ids per point, space-separated. */
+  srcs?: string[];
+  /** Font size the style fitted. */
+  size?: number;
 }
 
 export interface StageLayer {
@@ -48,6 +60,8 @@ export interface StageLayer {
   props: Record<string, unknown>;
   /** Field layers: positioned items. */
   field?: FieldData;
+  /** Date layers: what the style prepared at assembly (e.g. dot positions). */
+  date?: DatePrep;
   /** Custom layers: image URL. */
   src?: string;
 }

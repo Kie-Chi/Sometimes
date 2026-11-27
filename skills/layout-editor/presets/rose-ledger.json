@@ -65,7 +65,7 @@
           300
         ],
         "props": {
-          "style": "giant",
+          "style": "numeral@1",
           "align": "end"
         }
       },

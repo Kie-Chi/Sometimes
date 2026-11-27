@@ -39,7 +39,7 @@
           560
         ],
         "props": {
-          "style": "vertical",
+          "style": "vertical@1",
           "align": "end"
         }
       },

@@ -32,6 +32,14 @@ description: 给「有时」仓库加内容或改版式守则时使用：新增�
 
 换了字体文件（字形变了）就是新版本：新增 `xxx@2`，旧条目保留。出版后冻结的规则同背景。
 
+## 新增日期样式
+
+1. 在 `packages/spec/src/date-styles.ts` 的 `DATE_STYLE_DEFS` 里加一条：`id`（`xxx@1`）、`label`、`purpose`（给编辑看的用途）、`hero`（`figure`：靠大字号领先，数字要标 `data-fig`；`area`：靠面积领先，至少占画布 10%）、`params`（zod，全部可选）、`example`（box 与参数）。
+2. 在 `packages/stage/src/date-styles.ts` 的 `DATE_DRAWERS` 里写同名画法；漏写会编译报错。需要栅格化或按投稿人布点的，写 `prepare`（在 assemble 里执行一次，结果存在图层上；放进去的碎片 id 计入 L8 覆盖）。
+3. `cd packages/stage && UPDATE_GOLDEN=1 npx vitest run src/date-styles.test.ts` 记录画法哈希；出版后冻结的规则同背景。
+
+不要在 lint、brief、编辑器或 playground 里写样式名，它们都读注册表。
+
 ## 新增碎片场形状
 
 1. 在 `packages/spec/src/masks.ts` 的 `MASKS` 加一项，写明 label（中文名）。

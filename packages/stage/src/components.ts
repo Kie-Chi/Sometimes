@@ -1,5 +1,12 @@
-import type { FontRole, SIZE_TOKENS, Theme } from "@sometimes/spec";
+import {
+  type DateStyleId,
+  DEFAULT_DATE_STYLE,
+  type FontRole,
+  type SIZE_TOKENS,
+  type Theme,
+} from "@sometimes/spec";
 import { decode, glyphPath, inkMedoid, normalize } from "@sometimes/strokes";
+import { DATE_DRAWERS, type DateDrawer } from "./date-styles";
 import type { StageData, StageLayer } from "./types";
 
 export const esc = (s: unknown) =>
@@ -83,64 +90,10 @@ export const RENDERERS: Record<string, Renderer> = {
       return `<div style="font:20px ${SERIF};letter-spacing:.3em;color:${C.muted};white-space:nowrap">有时　No.${no}</div>`;
     return `<div style="display:flex;justify-content:space-between;align-items:flex-end;height:100%;box-sizing:border-box;font:20px ${SERIF};letter-spacing:.3em;color:${C.muted};white-space:nowrap"><span>有时</span><span>No.${no}</span></div>`;
   },
-  date(l, { theme: C, data, font: fontOf }) {
-    const p = l.props;
-    const SERIF = fontOf(undefined, "note");
-    const s = str(p, "style", "giant");
-    const d = data.date;
-    const a = data.almanac;
-    const [, , w, h] = l.box;
-    const vertical = s === "vertical";
-    const cn = vertical || p.numerals === "cn";
-    const day = cn ? d.dayCn : String(d.day);
-    const end = p.align === "end";
-    const center = s === "ring";
-    // The solar term is only worth printing on the day it begins.
-    const term = a.jieqi.dayIndex === 1 ? a.jieqi.current : "";
-    const info = [
-      `<b style="font-size:34px;font-weight:600">${d.monthCn}</b>`,
-      d.weekdayCn,
-      p.lunar
-        ? `<span style="font-size:22px;color:${C.muted}">农历${a.lunar.month}${a.lunar.day}</span>`
-        : "",
-      term ? `<span style="font-size:22px;color:${C.accent};letter-spacing:.3em">${term}</span>` : "",
-    ].filter(Boolean);
-    const n = [...day].length;
-    const em = cn ? 1 : 0.56;
-    // SVG text on an explicit baseline, so the box is the figure itself and not the font's tall
-    // line box (which would read as overflow under L2).
-    const fig = (fs: number) => {
-      const f = Math.max(20, Math.floor(fs));
-      const font = `font-family='${fontOf(p.font, "day")}' font-size="${f}" font-weight="${cn ? 400 : 300}" fill="currentColor"`;
-      if (vertical) {
-        const H = Math.ceil(f * n);
-        const chars = [...day]
-          .map(
-            (ch, i) =>
-              `<text x="${f / 2}" y="${((i + 0.86) * f).toFixed(1)}" text-anchor="middle" ${font}>${esc(ch)}</text>`,
-          )
-          .join("");
-        return `<svg data-fig="${f}" width="${f}" height="${H}" viewBox="0 0 ${f} ${H}" style="display:block;flex:none;overflow:visible">${chars}</svg>`;
-      }
-      const W = Math.ceil(f * n * em);
-      const H = Math.ceil(f * (cn ? 0.92 : 0.74));
-      return `<svg data-fig="${f}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;flex:none;overflow:visible"><text x="${end ? W : 0}" y="${cn ? (f * 0.8).toFixed(1) : H}" text-anchor="${end ? "end" : "start"}" letter-spacing="${cn ? 0 : -0.03 * f}" ${font}>${esc(day)}</text></svg>`;
-    };
-    const side = (extra: string) =>
-      `<div style="font:26px/1.6 ${SERIF};letter-spacing:.12em;white-space:nowrap;text-align:${end ? "right" : center ? "center" : "left"};${extra}">${info.join("<br>")}</div>`;
-    if (vertical) {
-      const fs = Math.min(w - 82, (h * 0.97) / n);
-      const col = `<div style="writing-mode:vertical-rl;font:24px/1.6 ${SERIF};letter-spacing:.2em;white-space:nowrap">${info.join("　")}</div>`;
-      return `<div style="display:flex;flex-direction:${end ? "row-reverse" : "row"};gap:18px;height:100%">${fig(fs)}${col}</div>`;
-    }
-    if (s === "giant") {
-      const fs = Math.min(h / 0.76, (w - 170) / (n * em));
-      return `<div style="display:flex;flex-direction:${end ? "row-reverse" : "row"};align-items:flex-start;gap:22px;height:100%">${fig(fs)}${side("")}</div>`;
-    }
-    // stack / ring: the figure with its lines below, ring centred.
-    const infoH = 60 + (info.length - 1) * 42;
-    const fs = Math.min((h - infoH) / 0.78, w / (n * em));
-    return `<div style="display:flex;flex-direction:column;align-items:${end ? "flex-end" : center ? "center" : "flex-start"};height:100%">${fig(fs)}${side("margin-top:14px")}</div>`;
+  date(l, c) {
+    const id = (l.props.style as DateStyleId | undefined) ?? DEFAULT_DATE_STYLE;
+    const params = (l.props.params as Record<string, unknown> | undefined) ?? {};
+    return (DATE_DRAWERS[id] as DateDrawer).draw(l, c, params);
   },
   almanac(l, { theme: C, data, font }) {
     const p = l.props;

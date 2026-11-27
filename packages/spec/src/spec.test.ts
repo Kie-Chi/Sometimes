@@ -21,7 +21,7 @@ const A = {
   background: { generator: "inkflow@1", params: { tint: "#3a4a5c", density: 0.6, flow: 30, inkFrom: "困" } },
   layers: [
     { id: "mark", type: "mark", box: [36, 36, 828, 44], props: { style: "rule" } },
-    { id: "date", type: "date", box: { grid: [1, 4, 15, 10] }, props: { style: "giant" } },
+    { id: "date", type: "date", box: { grid: [1, 4, 15, 10] }, props: { style: "numeral@1" } },
     { id: "alm", type: "almanac", box: [800, 110, 64, 620], props: { direction: "v" } },
     {
       id: "head",
