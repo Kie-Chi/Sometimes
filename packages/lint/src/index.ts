@@ -41,20 +41,6 @@ export interface Issue {
   detail: string;
 }
 
-export const RULES: [Rule, string][] = [
-  ["L1", "必需组件齐全"],
-  ["L2", "画布内、边距 ≥ 24、不溢出"],
-  ["L3", "文字组件互不重叠"],
-  ["L4", "字号 ≥ 20、文字旋转 ≤ 8°"],
-  ["L5", "文字对比度 ≥ 4.5"],
-  ["L6", `图层 ≤ ${LIMITS.layers}、field ≤ ${LIMITS.fields}、custom ≤ ${LIMITS.customs}、不用线条分隔`],
-  ["L7", "与近 7 期不雷同"],
-  ["L8", "每种碎片都有位置"],
-  ["L9", "日期是全页最大的字"],
-  ["L10", "留白：内容占画布 ≤ 45%，且留出一整块空白"],
-  ["L11", "除日期外只有一个主角"],
-];
-
 /** L10: share of the canvas content may cover, and the smallest whole empty block required. */
 export const MAX_OCCUPANCY = 0.45;
 export const MIN_EMPTY_BLOCK = 0.12;
@@ -65,6 +51,22 @@ const CELL = 30;
 /** The date figure must be at least this large and this many times any other text (L9). */
 export const DATE_MIN_FIGURE = 160;
 export const DATE_LEAD = 1.6;
+/** How many recent editions a layout is compared with (L7). */
+export const RECENT_EDITIONS = 7;
+
+export const RULES: [Rule, string][] = [
+  ["L1", "必需组件齐全"],
+  ["L2", `画布内、边距 ≥ ${SAFE_MARGIN}、不溢出`],
+  ["L3", "文字组件互不重叠"],
+  ["L4", `字号 ≥ ${MIN_FONT_SIZE}、文字旋转 ≤ ${MAX_TEXT_ROTATION}°`],
+  ["L5", `文字对比度 ≥ ${MIN_CONTRAST}`],
+  ["L6", `图层 ≤ ${LIMITS.layers}、field ≤ ${LIMITS.fields}、custom ≤ ${LIMITS.customs}、不用线条分隔`],
+  ["L7", `与近 ${RECENT_EDITIONS} 期不雷同`],
+  ["L8", "每种碎片都有位置"],
+  ["L9", "日期是全页最大的字"],
+  ["L10", `留白：内容占画布 ≤ ${Math.round(MAX_OCCUPANCY * 100)}%，且留出一整块空白`],
+  ["L11", "除日期外只有一个主角"],
+];
 
 const TEXTY = new Set<string>(TEXT_TYPES);
 const overlap = (a: Box, b: Box) => [
@@ -101,8 +103,6 @@ export function fingerprint(layers: LintLayer[], canvas = { w: 900, h: 1500 }): 
 
 /** Layouts more similar than this to a recent edition fail L7. */
 export const SIMILARITY_THRESHOLD = 0.72;
-/** How many recent editions a layout is compared with (L7). */
-export const RECENT_EDITIONS = 7;
 
 /** Share of matching cells between two fingerprints. */
 export function fingerprintSimilarity(fa: string, fb: string): number {

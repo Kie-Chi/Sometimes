@@ -4,7 +4,7 @@ import { addDays } from "@sometimes/almanac";
 import { type ChatModel, createModel, type ModelUsage } from "@sometimes/composer";
 import { DATE, makeDataset } from "@sometimes/fixtures";
 import { SIMILARITY_THRESHOLD } from "@sometimes/lint";
-import { loadPresets, PRESETS_DIR } from "@sometimes/presets/node";
+import { loadSkill, SKILL_DIR } from "@sometimes/presets/node";
 import { type BindSummary, bindEdition } from "./bind";
 import { fakeEditor } from "./fake";
 import { promote } from "./library";
@@ -15,10 +15,10 @@ import { openStage, renderSpec } from "./stage";
  * Simulated binder (M2). The real model is configured by SOMETIMES_LLM_* (read from .env);
  * SOMETIMES_LLM_API=pi relays through pi's configured providers and keys. --fake
  * uses the scripted editor instead.
- *   bind     [--date 2026-11-27] [--n 300] [--fake] [--dir out/editions] [--presets dir]
- *   simulate [--days 14] [--from 2026-11-27] [--n 300] [--fake] [--dir out/editions] [--presets dir]
- *   promote  <date> [--dir out/editions] [--presets dir]
- * --presets is the preset directory (default: the repository's packages/presets/library).
+ *   bind     [--date 2026-11-27] [--n 300] [--fake] [--dir out/editions] [--skill dir]
+ *   simulate [--days 14] [--from 2026-11-27] [--n 300] [--fake] [--dir out/editions] [--skill dir]
+ *   promote  <date> [--dir out/editions] [--skill dir]
+ * --skill is the layout skill directory, SKILL.md plus presets/ (default: skills/layout-editor).
  *   render   <spec.json> [--out out/render/<dir>.png]
  * `render` redraws a stored page spec, e.g. examples/editions/<date>/spec.json, with no model.
  */
@@ -30,12 +30,12 @@ const arg = (name: string, d: string) => {
 const flag = (name: string) => rest.includes(`--${name}`);
 const cwd = process.env.INIT_CWD ?? process.cwd();
 const dir = resolve(cwd, arg("dir", resolve(import.meta.dirname, "../../../out/editions")));
-const presetsDir = resolve(cwd, arg("presets", PRESETS_DIR));
+const skillDir = resolve(cwd, arg("skill", SKILL_DIR));
 
 if (cmd === "promote") {
   const date = rest.find((a) => /^\d{4}-\d{2}-\d{2}$/.test(a)) ?? arg("date", "");
   if (!date) throw new Error("usage: promote <date>");
-  const t = promote(date, { editions: dir, presets: presetsDir });
+  const t = promote(date, { editions: dir, skill: skillDir });
   console.log(`promoted ${date} as preset ${t.id}: ${t.note}`);
   process.exit(0);
 }
@@ -62,11 +62,11 @@ try {
 } catch {
   // Environment variables may also come from the shell.
 }
-const presets = loadPresets(presetsDir);
+const skill = loadSkill(skillDir);
 const usage: ModelUsage[] = [];
 const fake = flag("fake");
 const model: ChatModel = fake
-  ? fakeEditor(presets)
+  ? fakeEditor(skill.presets)
   : process.env.SOMETIMES_LLM_API === "pi"
     ? await piModel(process.env, (u) => usage.push(u))
     : createModel(process.env, (u) => usage.push(u));
@@ -88,7 +88,7 @@ try {
       model,
       stage,
       dir,
-      presets,
+      skill,
       log: (m) => console.log(`[${date}] ${m}`),
     });
     const u = usage.slice(before);

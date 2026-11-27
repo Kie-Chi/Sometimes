@@ -1,6 +1,6 @@
 import { addDays } from "@sometimes/almanac";
 import { DATE, makeDataset } from "@sometimes/fixtures";
-import { PRESETS } from "@sometimes/presets/bundled";
+import { PRESETS, SKILL } from "@sometimes/presets/bundled";
 import { brief, toolDefinitions } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
 import { buildBrief, describeComposition, recentEntry } from "./index";
@@ -9,10 +9,11 @@ import { buildBrief, describeComposition, recentEntry } from "./index";
 const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 
 const ds = makeDataset(300);
+const guide = SKILL.guide;
 
 describe("brief", () => {
   it("summarizes an edition", () => {
-    const b = buildBrief(ds);
+    const b = buildBrief(ds, { guide });
     expect(brief.safeParse(b).success).toBe(true);
     expect(b.edition).toMatchObject({ date: DATE, no: 331 });
     expect(b.almanac).toMatchObject({ jieqi: "小雪", jieqiDay: 6, sunrise: "07:12", sunset: "16:51" });
@@ -27,21 +28,22 @@ describe("brief", () => {
     expect(b.guide.required).toContain("headline");
     expect(b.guide).toMatchObject({ rounds: 4, previews: 3 });
     expect(b.guide.rules).toHaveLength(11);
+    expect(b.guide.style).toBe(guide);
   });
 
   it("is deterministic per date and differs across dates", () => {
-    expect(buildBrief(makeDataset(300))).toEqual(buildBrief(ds));
-    const other = buildBrief(makeDataset(300, { date: addDays(DATE, 1) }));
+    expect(buildBrief(makeDataset(300), { guide })).toEqual(buildBrief(ds, { guide }));
+    const other = buildBrief(makeDataset(300, { date: addDays(DATE, 1) }), { guide });
     expect(other.edition.no).toBe(332);
-    expect(other.editor.question).not.toBe(buildBrief(ds).editor.question);
-    expect(other.hotWords).not.toEqual(buildBrief(ds).hotWords);
+    expect(other.editor.question).not.toBe(buildBrief(ds, { guide }).editor.question);
+    expect(other.hotWords).not.toEqual(buildBrief(ds, { guide }).hotWords);
   });
 
   it("describes recent layouts with fingerprints", () => {
     const recent = ["moon-vertical", "ink-overlay", "ripple-cat"]
       .map(preset)
       .map((p, i) => recentEntry(addDays(DATE, -1 - i), p.build(ds.editor), p.id));
-    const b = buildBrief(ds, { recent, headline: null });
+    const b = buildBrief(ds, { guide, recent, headline: null });
     expect(b.recent).toHaveLength(3);
     expect(b.recent[0]!.fingerprint).toHaveLength(60);
     expect(b.recent[0]!.summary).toMatch(/宣纸主题，墨流，.*碎片场 mixed\/blob/);

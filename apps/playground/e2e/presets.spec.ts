@@ -2,9 +2,9 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { SCALES } from "@sometimes/fixtures";
-import { loadPresets } from "@sometimes/presets/node";
+import { loadSkill } from "@sometimes/presets/node";
 
-const PRESETS = loadPresets();
+const PRESETS = loadSkill().presets;
 /** A preset by id (the list is sorted by id, so tests name the one they mean). */
 const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 

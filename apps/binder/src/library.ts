@@ -4,8 +4,8 @@ import { describeComposition } from "@sometimes/brief";
 import { fromTemplate, type PresetTemplate, templateFrom } from "@sometimes/presets";
 import { type CompositionInput, composition } from "@sometimes/spec";
 
-/** pnpm preset:promote <date>: save an edition's layout, without the day's text, as a preset in `presets`. */
-export function promote(date: string, opts: { editions: string; presets: string }): PresetTemplate {
+/** pnpm preset:promote <date>: save an edition's layout, without the day's text, as a preset of the skill in `skill`. */
+export function promote(date: string, opts: { editions: string; skill: string }): PresetTemplate {
   const { doc } = JSON.parse(readFileSync(resolve(opts.editions, date, "composition.json"), "utf8")) as {
     doc: CompositionInput;
   };
@@ -16,7 +16,8 @@ export function promote(date: string, opts: { editions: string; presets: string 
     from: date,
   });
   composition.parse(fromTemplate(t).build({ question: "问", yi: "宜", ji: "忌", rareNote: "注" }));
-  mkdirSync(opts.presets, { recursive: true });
-  writeFileSync(resolve(opts.presets, `${t.id}.json`), `${JSON.stringify(t, null, 2)}\n`);
+  const dir = resolve(opts.skill, "presets");
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(resolve(dir, `${t.id}.json`), `${JSON.stringify(t, null, 2)}\n`);
   return t;
 }

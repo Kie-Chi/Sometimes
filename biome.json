@@ -8,7 +8,7 @@
       "!docs/mockups",
       "!**/out",
       "!.pi",
-      "!packages/presets/library"
+      "!skills/layout-editor/presets"
     ]
   },
   "formatter": {

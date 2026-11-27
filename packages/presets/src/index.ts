@@ -1,5 +1,7 @@
 import { type CompositionInput, composition } from "@sometimes/spec";
 
+export { fillGuide, GUIDE_VALUES, type LayoutSkill, parseSkill } from "./skill";
+
 export interface EditorText {
   question: string;
   yi: string;
@@ -16,7 +18,7 @@ export interface Preset {
 }
 
 /**
- * A preset as stored on disk (presets/library/<id>.json): a layout whose day-specific text is
+ * A preset as stored on disk (skills/<skill>/presets/<id>.json): a layout whose day-specific text is
  * written as {{question}}, {{yi}}, {{ji}} and {{rareNote}}.
  */
 export interface PresetTemplate {

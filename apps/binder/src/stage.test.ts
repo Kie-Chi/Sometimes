@@ -1,12 +1,13 @@
 import { buildBrief, recentEntry } from "@sometimes/brief";
 import { call, compose, scriptedModel } from "@sometimes/composer";
 import { FAILING_ROUND, makeDataset } from "@sometimes/fixtures";
-import { loadPresets } from "@sometimes/presets/node";
+import { loadSkill } from "@sometimes/presets/node";
 import type { CompositionInput } from "@sometimes/spec";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type EditionConfig, openStage, type Stage, stageRunner } from "./stage";
 
-const PRESETS = loadPresets();
+const SKILL = loadSkill();
+const PRESETS = SKILL.presets;
 /** A preset by id (the list is sorted by id, so tests name the one they mean). */
 const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 
@@ -63,7 +64,12 @@ describe("stage runner", () => {
       call("submit"),
     ]);
     const runner = stageRunner(stage, cfg);
-    const res = await compose({ model, brief: buildBrief(ds), runner, presets: PRESETS });
+    const res = await compose({
+      model,
+      brief: buildBrief(ds, { guide: SKILL.guide }),
+      runner,
+      presets: PRESETS,
+    });
     const results = res.turns.flatMap((t) =>
       t.results.map((r) => r.result as { ok: boolean; issues: { rule: string }[] }),
     );
@@ -119,7 +125,7 @@ describe("stage runner", () => {
     };
     const res = await compose({
       model: scriptedModel([call("try_layout", { doc: dark }), { role: "assistant", content: "停" }]),
-      brief: buildBrief(ds),
+      brief: buildBrief(ds, { guide: SKILL.guide }),
       runner: stageRunner(stage, cfg),
       presets: PRESETS,
     });

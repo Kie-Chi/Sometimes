@@ -3,7 +3,7 @@ import { resolve } from "node:path";
 import { buildBrief, recentEntry } from "@sometimes/brief";
 import { type ChatModel, composeOrFallback, pickHeadline, prepareCustoms } from "@sometimes/composer";
 import { RECENT_EDITIONS } from "@sometimes/lint";
-import type { Preset } from "@sometimes/presets";
+import type { LayoutSkill } from "@sometimes/presets";
 import type { CompositionInput, Dataset, RecentEdition } from "@sometimes/spec";
 import { type Stage, stageRunner } from "./stage";
 
@@ -55,12 +55,12 @@ export async function bindEdition(opts: {
   stage: Stage;
   /** Editions directory: this day's artifacts go to <dir>/<date>; recent days are read from it (L7). */
   dir: string;
-  /** Fallback pool and the composer's examples (loadPresets from @sometimes/presets/node). */
-  presets: Preset[];
+  /** Style guide and presets (fallback pool, composer examples): loadSkill from @sometimes/presets/node. */
+  skill: LayoutSkill;
   log?: (s: string) => void;
 }): Promise<BindSummary> {
   const t0 = Date.now();
-  const { date, n, model, stage, dir, presets, log = () => {} } = opts;
+  const { date, n, model, stage, dir, skill, log = () => {} } = opts;
   const out = resolve(dir, date);
   mkdirSync(out, { recursive: true });
   const ds = opts.dataset;
@@ -73,7 +73,7 @@ export async function bindEdition(opts: {
   log(`headline (${head.source}): ${head.headline?.map((p) => p.text).join(" / ") ?? "—"}`);
 
   const recent = readRecent(date, dir);
-  const brief = buildBrief(ds, { headline: head.headline, recent });
+  const brief = buildBrief(ds, { guide: skill.guide, headline: head.headline, recent });
   writeFileSync(resolve(out, "brief.json"), `${JSON.stringify(brief, null, 2)}\n`);
   const runner = stageRunner(stage, {
     date,
@@ -83,7 +83,7 @@ export async function bindEdition(opts: {
     recent: recent.map((r) => ({ name: r.date, fingerprint: r.fingerprint })),
   });
   log(`compose (recent ${recent.length})…`);
-  const res = await composeOrFallback({ model, brief, runner, presets });
+  const res = await composeOrFallback({ model, brief, runner, presets: skill.presets });
   writeFileSync(resolve(out, "rounds.jsonl"), res.turns.map((t) => JSON.stringify(t)).join("\n") + "\n");
 
   // Re-render the chosen layout without annotations for the story image.

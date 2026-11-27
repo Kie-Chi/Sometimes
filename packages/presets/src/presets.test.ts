@@ -3,13 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { composition } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
-import { PRESETS } from "./bundled";
-import { fromTemplate, templateFrom } from "./index";
-import { loadPresets } from "./node";
+import { PRESETS, SKILL } from "./bundled";
+import { fillGuide, fromTemplate, GUIDE_VALUES, parseSkill, templateFrom } from "./index";
+import { loadPresets, loadSkill } from "./node";
 
 const day = { question: "今天最想撤回的一句话？", yi: "早睡", ji: "熬夜", rareNote: "冷词「蘸水笔」" };
 const next = { question: "明天想吃什么？", yi: "散步", ji: "加班", rareNote: '冷词"引号"' };
-const presets = loadPresets();
+const skill = loadSkill();
+const presets = skill.presets;
 
 describe("presets", () => {
   it("every preset builds a valid composition", () => {
@@ -19,6 +20,26 @@ describe("presets", () => {
 
   it("bundles the same presets as the node loader", () => {
     expect(PRESETS.map((p) => p.id)).toEqual(presets.map((p) => p.id));
+  });
+
+  it("bundles the same skill as the node loader", () => {
+    expect(SKILL.guide).toBe(skill.guide);
+    expect(skill.name).toBe("layout-editor");
+  });
+
+  it("fills every placeholder of the skill from lint and spec constants", () => {
+    expect(skill.guide).not.toMatch(/\{[A-Z][\w.]*\}/);
+    expect(skill.description).not.toMatch(/\{[A-Z][\w.]*\}/);
+    expect(skill.guide).toContain(`不超过 ${GUIDE_VALUES.MAX_OCCUPANCY}`);
+    expect(fillGuide("{HERO.headlineFs} {grid:[1]}", "t")).toBe(
+      `${GUIDE_VALUES["HERO.headlineFs"]} {grid:[1]}`,
+    );
+  });
+
+  it("rejects unknown placeholders and missing frontmatter", () => {
+    expect(() => fillGuide("至少 {MAX_WIDTH}", "x.md")).toThrow("x.md: unknown placeholder {MAX_WIDTH}");
+    expect(() => parseSkill("正文", "x.md")).toThrow("x.md: missing frontmatter");
+    expect(() => parseSkill("---\nname: a\n---\n正文", "x.md")).toThrow('frontmatter needs "description"');
   });
 
   it("rejects broken and duplicate templates", () => {

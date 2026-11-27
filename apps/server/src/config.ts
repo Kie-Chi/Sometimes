@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { PRESETS_DIR } from "@sometimes/presets/node";
+import { SKILL_DIR } from "@sometimes/presets/node";
 import { z } from "zod";
 
 const ROOT = resolve(import.meta.dirname, "../../..");
@@ -18,8 +18,8 @@ const Env = z.object({
   /** Origin of the server's own site page (allowed for its submissions). */
   PUBLIC_ORIGIN: z.string().default("http://localhost:8787"),
   HOME_SITE_KEY: z.string().default("pk_home"),
-  /** Preset templates (*.json): the fallback pool and the editor's examples. */
-  PRESETS_DIR: z.string().default(PRESETS_DIR),
+  /** Layout skill directory: SKILL.md (the editor's style guide) and presets/*.json (fallback pool, examples). */
+  LAYOUT_SKILL_DIR: z.string().default(SKILL_DIR),
   ELEMENTS_JS: z.string().default(resolve(ROOT, "packages/elements/dist/sometimes.js")),
   LOG_LEVEL: z.string().default("info"),
   /** Local blocked-word list, one entry per line (mint-filter). */

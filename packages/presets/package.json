@@ -13,6 +13,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@sometimes/lint": "workspace:*",
     "@sometimes/spec": "workspace:*"
   }
 }

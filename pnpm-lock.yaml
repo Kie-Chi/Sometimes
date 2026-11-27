@@ -322,6 +322,9 @@ importers:
 
   packages/presets:
     dependencies:
+      '@sometimes/lint':
+        specifier: workspace:*
+        version: link:../lint
       '@sometimes/spec':
         specifier: workspace:*
         version: link:../spec

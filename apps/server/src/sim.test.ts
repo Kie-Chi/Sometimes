@@ -3,11 +3,11 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { lifecycle } from "@sometimes/almanac";
 import { fakeEditor, openStage } from "@sometimes/binder";
-import { loadPresets } from "@sometimes/presets/node";
+import { loadSkill } from "@sometimes/presets/node";
 import { expect, it } from "vitest";
 import { simulate } from "./sim";
 
-const presets = loadPresets();
+const skill = loadSkill();
 
 it("publishes 7 consecutive days at sunset on a virtual clock (06 M3)", async () => {
   const stage = await openStage();
@@ -16,8 +16,8 @@ it("publishes 7 consecutive days at sunset on a virtual clock (06 M3)", async ()
       days: 7,
       from: "2026-11-27",
       perDay: 60,
-      model: fakeEditor(presets),
-      presets,
+      model: fakeEditor(skill.presets),
+      skill,
       modelName: "fake",
       stage,
       workDir: await mkdtemp(join(tmpdir(), "sim-")),

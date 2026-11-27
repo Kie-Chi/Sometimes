@@ -4,12 +4,14 @@ import { join } from "node:path";
 import { buildBrief, recentEntry } from "@sometimes/brief";
 import { compose, type LayoutRunner, pickFallback, pickHeadline } from "@sometimes/composer";
 import { makeDataset } from "@sometimes/fixtures";
-import { loadPresets } from "@sometimes/presets/node";
+import { loadPresets, loadSkill } from "@sometimes/presets/node";
 import { describe, expect, it } from "vitest";
 import { candidates, fakeEditor, mirror } from "./fake";
 import { promote } from "./library";
 
-const PRESETS = loadPresets();
+const SKILL = loadSkill();
+const PRESETS = SKILL.presets;
+const guide = SKILL.guide;
 /** A preset by id (the list is sorted by id, so tests name the one they mean). */
 const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 
@@ -34,7 +36,7 @@ describe("fake editor", () => {
   });
 
   it("tries candidates until one passes, then submits", async () => {
-    const brief = buildBrief(ds, { headline: null, recent: [] });
+    const brief = buildBrief(ds, { guide, headline: null, recent: [] });
     const r = runner(2);
     const res = await compose({ model: fakeEditor(PRESETS), brief, runner: r, presets: PRESETS });
     expect(res.submitted).toBe(true);
@@ -45,14 +47,14 @@ describe("fake editor", () => {
 
   it("avoids layouts like recent editions", () => {
     const recent = PRESETS.map((p, i) => recentEntry(`2026-11-2${i}`, p.build(ds.editor), p.id));
-    const brief = buildBrief(ds, { headline: null, recent });
+    const brief = buildBrief(ds, { guide, headline: null, recent });
     const first = candidates(PRESETS, brief)[0]!;
     const fp = recentEntry("x", first).fingerprint;
     expect(recent.some((r) => r.fingerprint === fp)).toBe(false);
   });
 
   it("gives up after the round budget", async () => {
-    const brief = buildBrief(ds, { headline: null, recent: [] });
+    const brief = buildBrief(ds, { guide, headline: null, recent: [] });
     const res = await compose({ model: fakeEditor(PRESETS), brief, runner: runner(99), presets: PRESETS });
     expect(res.submitted).toBe(false);
     expect(res.rounds).toBe(4);
@@ -63,13 +65,13 @@ describe("preset:promote", () => {
   it("promoted layouts join the fallback pool", () => {
     const root = mkdtempSync(join(tmpdir(), "promote-"));
     const editions = join(root, "editions");
-    const library = join(root, "presets");
+    const skill = join(root, "skill");
     const doc = mirror(preset("moon-vertical").build(ds.editor));
     mkdirSync(join(editions, "2026-12-31"), { recursive: true });
     writeFileSync(join(editions, "2026-12-31", "composition.json"), JSON.stringify({ source: "agent", doc }));
-    const t = promote("2026-12-31", { editions, presets: library });
+    const t = promote("2026-12-31", { editions, skill });
     expect(JSON.stringify(t)).not.toContain(ds.editor.question);
-    const lib = loadPresets(library);
+    const lib = loadPresets(join(skill, "presets"));
     expect(lib.map((p) => p.id)).toEqual(["ed-2026-12-31"]);
     // Every built-in preset was used recently, so the fallback must take the promoted one.
     const recent = PRESETS.map((p, i) => recentEntry(`2026-11-2${i}`, p.build(ds.editor), p.id));

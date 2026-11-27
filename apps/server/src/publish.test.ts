@@ -1,9 +1,9 @@
-import { mkdtemp, readFile, writeFile } from "node:fs/promises";
+import { copyFile, mkdir, mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { lifecycle } from "@sometimes/almanac";
 import { fakeEditor, flipImages, openStage, type Stage } from "@sometimes/binder";
-import { loadPresets } from "@sometimes/presets/node";
+import { loadSkill } from "@sometimes/presets/node";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { loadConfig } from "./config";
@@ -15,7 +15,7 @@ import { bindAndPublish, publishClosed, retract } from "./publish";
 import { testApp } from "./test-app";
 import { seedEdition } from "./test-seed";
 
-const presets = loadPresets();
+const skill = loadSkill();
 
 const D = "2026-11-27";
 let t: Awaited<ReturnType<typeof testApp>>;
@@ -40,8 +40,8 @@ describe("binding and publishing", () => {
       {
         db: t.db,
         storage: t.storage,
-        model: fakeEditor(presets),
-        presets,
+        model: fakeEditor(skill.presets),
+        skill,
         stage: async () => stage,
         workDir: await mkdtemp(join(tmpdir(), "bind-")),
       },
@@ -66,7 +66,7 @@ describe("binding and publishing", () => {
           db: t.db,
           storage: t.storage,
           model: fakeEditor([]),
-          presets: [],
+          skill: { ...skill, presets: [] },
           stage: async () => stage,
           workDir: "/nonexistent",
         },
@@ -175,20 +175,23 @@ describe("binding and publishing", () => {
   });
 });
 
-describe("presets from PRESETS_DIR", () => {
-  it("falls back to a preset that exists only in the configured directory", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "presets-"));
-    const any = JSON.parse(await readFile(join(loadConfig({}).PRESETS_DIR, "moon-vertical.json"), "utf8"));
-    await writeFile(join(dir, "only-here.json"), JSON.stringify({ ...any, id: "only-here" }));
+describe("presets from LAYOUT_SKILL_DIR", () => {
+  it("falls back to a preset that exists only in the configured skill", async () => {
+    const shipped = loadConfig({}).LAYOUT_SKILL_DIR;
+    const dir = await mkdtemp(join(tmpdir(), "skill-"));
+    await mkdir(join(dir, "presets"));
+    await copyFile(join(shipped, "SKILL.md"), join(dir, "SKILL.md"));
+    const any = JSON.parse(await readFile(join(shipped, "presets", "moon-vertical.json"), "utf8"));
+    await writeFile(join(dir, "presets", "only-here.json"), JSON.stringify({ ...any, id: "only-here" }));
     const date = "2026-11-30";
     await seedEdition(t.db, date, "p");
-    // An editor that never submits forces the fallback, which may only pick from PRESETS_DIR.
+    // An editor that never submits forces the fallback, which may only pick from the configured skill.
     const summary = await bindAndPublish(
       {
         db: t.db,
         storage: t.storage,
         model: fakeEditor([]),
-        presets: loadPresets(loadConfig({ PRESETS_DIR: dir }).PRESETS_DIR),
+        skill: loadSkill(loadConfig({ LAYOUT_SKILL_DIR: dir }).LAYOUT_SKILL_DIR),
         stage: async () => stage,
         workDir: await mkdtemp(join(tmpdir(), "bind-")),
       },

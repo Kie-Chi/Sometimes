@@ -8,7 +8,7 @@ import { serve } from "@hono/node-server";
 import { type Browser, chromium, type Page } from "@playwright/test";
 import { lifecycle } from "@sometimes/almanac";
 import { fakeEditor, openStage } from "@sometimes/binder";
-import { loadPresets } from "@sometimes/presets/node";
+import { loadSkill } from "@sometimes/presets/node";
 import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { fragments } from "./db/schema";
@@ -19,7 +19,7 @@ import { ensureHomeSite } from "./site";
 import { testApp } from "./test-app";
 import { seedEdition } from "./test-seed";
 
-const presets = loadPresets();
+const skill = loadSkill();
 
 const ROOT = resolve(import.meta.dirname, "../../..");
 const ELEMENTS = resolve(ROOT, "packages/elements");
@@ -167,8 +167,8 @@ describe("site page and elements", () => {
         {
           db: t.db,
           storage: t.storage,
-          model: fakeEditor(presets),
-          presets,
+          model: fakeEditor(skill.presets),
+          skill,
           stage: async () => stage,
           workDir: mkdtempSync(join(tmpdir(), "bind-")),
         },

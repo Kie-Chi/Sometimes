@@ -1,7 +1,7 @@
 import { buildBrief, recentEntry } from "@sometimes/brief";
 import { DATE, makeDataset } from "@sometimes/fixtures";
 import { SIMILARITY_THRESHOLD } from "@sometimes/lint";
-import { PRESETS } from "@sometimes/presets/bundled";
+import { PRESETS, SKILL } from "@sometimes/presets/bundled";
 import type { CompositionInput } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
 import {
@@ -27,7 +27,7 @@ const bad: CompositionInput = {
 const recent = ["ink-overlay", "ripple-cat", "night-cloud"]
   .map(preset)
   .map((p, i) => recentEntry(`2026-11-2${6 - i}`, p.build(ds.editor), p.id));
-const brief = buildBrief(ds, { recent });
+const brief = buildBrief(ds, { guide: SKILL.guide, recent });
 
 function stubRunner() {
   const calls: { doc: CompositionInput; preview: boolean; customSrc: Record<string, string> }[] = [];

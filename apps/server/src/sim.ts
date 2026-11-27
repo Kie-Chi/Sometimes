@@ -2,7 +2,7 @@ import { addDays, lifecycle, localDate } from "@sometimes/almanac";
 import type { BindSummary, Stage } from "@sometimes/binder";
 import type { ChatModel } from "@sometimes/composer";
 import { makeDataset } from "@sometimes/fixtures";
-import type { Preset } from "@sometimes/presets";
+import type { LayoutSkill } from "@sometimes/presets";
 import { and, eq } from "drizzle-orm";
 import { editions, fragments, sites } from "./db/schema";
 import { QUEUES } from "./jobs";
@@ -38,7 +38,7 @@ export async function simulate(opts: {
   perDay: number;
   model: ChatModel;
   modelName: string;
-  presets: Preset[];
+  skill: LayoutSkill;
   stage: Stage;
   workDir: string;
   log?: (msg: string) => void;
@@ -52,7 +52,7 @@ export async function simulate(opts: {
     storage: t.storage,
     model: opts.model,
     modelName: opts.modelName,
-    presets: opts.presets,
+    skill: opts.skill,
     stage: async () => opts.stage,
     workDir: opts.workDir,
     clock: t.clock,
@@ -78,16 +78,14 @@ export async function simulate(opts: {
   }
 
   try {
-    await t.db
-      .insert(sites)
-      .values(
-        SITES.map((o, i) => ({
-          id: `sim${i}`,
-          keyPublic: `pk_sim${i}`,
-          name: `站点${i}`,
-          allowedOrigins: [o],
-        })),
-      );
+    await t.db.insert(sites).values(
+      SITES.map((o, i) => ({
+        id: `sim${i}`,
+        keyPublic: `pk_sim${i}`,
+        name: `站点${i}`,
+        allowedOrigins: [o],
+      })),
+    );
     const out: SimDay[] = [];
     for (let d = 0; d < opts.days; d++) {
       const date = addDays(opts.from, d);

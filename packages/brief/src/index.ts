@@ -1,12 +1,4 @@
-import {
-  fingerprint,
-  HERO,
-  type LintLayer,
-  MAX_OCCUPANCY,
-  MIN_EMPTY_BLOCK,
-  RECENT_EDITIONS,
-  RULES,
-} from "@sometimes/lint";
+import { fingerprint, type LintLayer, RECENT_EDITIONS, RULES } from "@sometimes/lint";
 import { createRandom } from "@sometimes/seed";
 import type { Dataset } from "@sometimes/spec";
 import {
@@ -21,11 +13,6 @@ import {
   resolveBox,
   THEMES,
 } from "@sometimes/spec";
-
-const pct = (v: number) => `${Math.round(v * 100)}%`;
-
-/** House style given to the composer (02 §5.1); numbers come from the lint rules they describe. */
-export const STYLE_GUIDE = `像一页好看的日历，留白占一半以上。每页只有三样：最大的日期（L9），一个第二主角，一行小字的明日一问（question style foot）。第二主角三选一（L11）：集句为主角——句子打动人时，集句 ${HERO.headlineFs}–48 字号排两三行，碎片场缩成一小撮（field dust:true, top 6–10）；词为主角——词很集中时，碎片场 dust:true、top 15–25，面积约四分之一页，集句退成一行 26–30 字号；叠写为主角——很多人手写了同一个字时，ink 边长 360–480，碎片场一小撮，集句一行或竖排小字。dust 会把没显示成字的碎片画成淡墨点，每片都还在页上。不要居中对称：日期和主角偏向不同的一侧，留出一整块空白（L10：内容占画布不超过 ${pct(MAX_OCCUPANCY)}，最大空白块不小于 ${pct(MIN_EMPTY_BLOCK)}）。不画分隔线和边框。宜、农历、干支、统计、小时分布、忌、冷词都是可选，一页最多加一样。黑白加一个强调色。每天换主角或换位置，和近 ${RECENT_EDITIONS} 期明显不同（L7）。文字不要压在碎片场上。`;
 
 const where = ([x, y, w, h]: number[]) => {
   const cx = x! + w! / 2;
@@ -70,6 +57,8 @@ export function recentEntry(date: string, comp: CompositionInput, preset?: strin
 }
 
 export interface BriefOptions {
+  /** House style (02 §5.1): the layout skill's guide, placeholders filled (loadSkill / SKILL). */
+  guide: string;
   /** Headline chosen by the headline step; null when the edition has no sentences. */
   headline?: { text: string; src: string }[] | null;
   /** Up to 7 most recent editions, newest first. */
@@ -77,7 +66,7 @@ export interface BriefOptions {
 }
 
 /** Build the composer's brief (03 §3) for an edition. Deterministic per dataset seed. */
-export function buildBrief(ds: Dataset, opts: BriefOptions = {}): Brief {
+export function buildBrief(ds: Dataset, opts: BriefOptions): Brief {
   const r = createRandom(ds.seed).fork("brief");
   const words = [...ds.field.words].sort((a, b) => b.count - a.count || a.text.localeCompare(b.text));
   const sentences = ds.fragments.filter((f) => f.type === "sentence").map((f) => f.text!);
@@ -126,7 +115,7 @@ export function buildBrief(ds: Dataset, opts: BriefOptions = {}): Brief {
     editor: ds.editor,
     recent: (opts.recent ?? []).slice(0, RECENT_EDITIONS),
     guide: {
-      style: STYLE_GUIDE,
+      style: opts.guide,
       required: [...REQUIRED_TYPES, ...(sentences.length ? ["headline"] : [])],
       rules: RULES.map(([rule, label]) => `${rule} ${label}`),
       rounds: LIMITS.composeRounds,
