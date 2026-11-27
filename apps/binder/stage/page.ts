@@ -1,25 +1,18 @@
-import { type Dataset, makeDataset } from "@sometimes/fixtures";
 import type { LintInput } from "@sometimes/lint";
+import type { Dataset } from "@sometimes/spec";
 import { createSession, render, type StageInput } from "@sometimes/stage";
 
 /** Edition settings the binder passes with every run. */
 export interface BindConfig {
   date: string;
   n: number;
-  /** Real edition data (server binding); demo data from `n` otherwise. */
-  dataset?: Dataset;
+  dataset: Dataset;
   headline: { text: string; src: string }[] | null;
   recent: NonNullable<LintInput["recent"]>;
 }
 
-const cache = new Map<string, Dataset>();
 function dataset(cfg: BindConfig): Dataset {
-  const key = `${cfg.date}|${cfg.n}`;
-  let ds = cfg.dataset ?? cache.get(key);
-  if (!ds) {
-    ds = makeDataset(cfg.n, { date: cfg.date });
-    cache.set(key, ds);
-  }
+  const ds = cfg.dataset;
   const headline = cfg.headline ?? [];
   const used = new Set(headline.map((h) => h.src));
   // Sentences outside today's headline go to the micro-text fields (FR-CL-7, L8).
@@ -73,18 +66,26 @@ const container = document.querySelector<HTMLElement>("#stage")!;
 (window as unknown as { __bind: unknown }).__bind = {
   async run(cfg: BindConfig, doc: unknown, opts: { preview: boolean; customSrc: Record<string, string> }) {
     await document.fonts.ready;
-    // Decode custom images first so the stage can paint and sample them synchronously.
-    await Promise.all(
-      Object.values(opts.customSrc).map((src) => {
-        const img = new Image();
-        img.src = src;
-        return img.decode().catch(() => {});
-      }),
-    );
+    // Decode custom images first so the stage can paint and sample them synchronously (L5). The
+    // decoded images are kept alive until the layout is linted, or the browser may drop them and
+    // the stage's copies would still be loading when sampled.
+    const decoded = Object.values(opts.customSrc).map((src) => {
+      const img = new Image();
+      img.src = src;
+      return img;
+    });
+    await Promise.all(decoded.map((img) => img.decode().catch(() => {})));
     const res = createSession(dataset(cfg), { container, width: 900, recent: cfg.recent }).tryLayout(
       doc,
       opts,
     );
+    // A custom graphic still loading would be left out of the L5 contrast check without notice.
+    const pending = Object.keys(opts.customSrc).filter((id) =>
+      [...container.querySelectorAll<HTMLImageElement>(`.sm-layer[data-id="${CSS.escape(id)}"] img`)].some(
+        (img) => !img.complete,
+      ),
+    );
+    if (pending.length) throw new Error(`custom graphics not decoded before lint: ${pending.join(", ")}`);
     if (!("lint" in res)) return { ok: false, issues: res.issues };
     const stage = container.querySelector(".sm-stage")!;
     return {

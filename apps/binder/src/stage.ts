@@ -1,18 +1,22 @@
-import { resolve } from "node:path";
+import { existsSync } from "node:fs";
+import { readFile } from "node:fs/promises";
+import { extname, resolve } from "node:path";
 import { type Browser, chromium, type Page } from "@playwright/test";
 import type { LayoutRun, LayoutRunner } from "@sometimes/composer";
-import type { Dataset } from "@sometimes/fixtures";
 import type { LintInput } from "@sometimes/lint";
-import { createServer, type ViteDevServer } from "vite";
+import type { Dataset } from "@sometimes/spec";
 
-const PLAYGROUND = resolve(import.meta.dirname, "../../playground");
+/** Where the stage page is built (apps/binder/stage/vite.config.ts). */
+export const STAGE_DIST = resolve(import.meta.dirname, "../stage/dist");
+/** A reserved origin the stage page is served under (never resolved over the network). */
+const ORIGIN = "http://stage.invalid/";
 /** Long side of the preview image sent to the model (03 §3). */
 export const PREVIEW_LONG_SIDE = 1024;
 
 export interface EditionConfig {
   date: string;
   n: number;
-  dataset?: Dataset;
+  dataset: Dataset;
   headline: { text: string; src: string }[] | null;
   recent: NonNullable<LintInput["recent"]>;
 }
@@ -22,32 +26,40 @@ export interface Stage {
   close(): Promise<void>;
 }
 
-/** Serve the playground's bind page with Vite and open it in the installed Chrome. */
-export async function openStage(): Promise<Stage> {
-  const server: ViteDevServer = await createServer({
-    root: PLAYGROUND,
-    configFile: resolve(PLAYGROUND, "vite.config.ts"),
-    logLevel: "error",
-    server: { host: "127.0.0.1", port: 5190 },
-  });
-  await server.listen();
-  const url = server.resolvedUrls?.local[0];
-  let browser: Browser | undefined;
+const TYPES: Record<string, string> = {
+  ".html": "text/html",
+  ".js": "text/javascript",
+  ".css": "text/css",
+  ".json": "application/json",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".woff2": "font/woff2",
+};
+
+/**
+ * Open the built stage page (stage/dist, from `pnpm --filter @sometimes/binder build`) in the
+ * installed Chrome. Files are served to the page through request interception, so no port is used
+ * and several stages can run side by side.
+ */
+export async function openStage(dist: string = STAGE_DIST): Promise<Stage> {
+  if (!existsSync(resolve(dist, "index.html")))
+    throw new Error(`stage page not built in ${dist}: run pnpm --filter @sometimes/binder build`);
+  const browser: Browser = await chromium.launch({ channel: "chrome" });
   try {
-    browser = await chromium.launch({ channel: "chrome" });
     const page = await browser.newPage({ viewport: { width: 900, height: 1500 }, deviceScaleFactor: 1 });
-    await page.goto(`${url}bind.html`);
+    await page.route(`${ORIGIN}**`, async (route) => {
+      const file = resolve(dist, `.${decodeURIComponent(new URL(route.request().url()).pathname)}`);
+      if (!file.startsWith(dist) || !existsSync(file)) return route.fulfill({ status: 404 });
+      await route.fulfill({
+        body: await readFile(file),
+        contentType: TYPES[extname(file)] ?? "application/octet-stream",
+      });
+    });
+    await page.goto(`${ORIGIN}index.html`);
     await page.waitForSelector("body[data-ready]", { state: "attached", timeout: 60_000 });
-    return {
-      page,
-      async close() {
-        await browser?.close();
-        await server.close();
-      },
-    };
+    return { page, close: () => browser.close() };
   } catch (e) {
-    await browser?.close();
-    await server.close();
+    await browser.close();
     throw e;
   }
 }

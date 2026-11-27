@@ -8,11 +8,12 @@
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run",
-    "bind": "tsx src/cli.ts bind",
-    "simulate": "tsx src/cli.ts simulate",
+    "build": "vite build --config stage/vite.config.ts",
+    "test": "pnpm build && vitest run",
+    "bind": "pnpm build && tsx src/cli.ts bind",
+    "simulate": "pnpm build && tsx src/cli.ts simulate",
     "promote": "tsx src/cli.ts promote",
-    "render": "tsx src/cli.ts render"
+    "render": "pnpm build && tsx src/cli.ts render"
   },
   "dependencies": {
     "@earendil-works/pi-ai": "^1.6.1",
@@ -21,14 +22,15 @@
     "@sometimes/almanac": "workspace:*",
     "@sometimes/brief": "workspace:*",
     "@sometimes/composer": "workspace:*",
-    "@sometimes/fixtures": "workspace:*",
     "@sometimes/lint": "workspace:*",
     "@sometimes/presets": "workspace:*",
     "@sometimes/seed": "workspace:*",
-    "@sometimes/spec": "workspace:*",
-    "vite": "^8.4.0"
+    "@sometimes/spec": "workspace:*"
   },
   "devDependencies": {
-    "tsx": "^4.23.15"
+    "@sometimes/fixtures": "workspace:*",
+    "@sometimes/stage": "workspace:*",
+    "tsx": "^4.23.15",
+    "vite": "^8.4.0"
   }
 }

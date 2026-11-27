@@ -4,6 +4,7 @@ import { addDays, almanac, dateLabels } from "@sometimes/almanac";
 import type { BindSummary, Stage } from "@sometimes/binder";
 import { bindEdition, rerenderEdition } from "@sometimes/binder";
 import type { ChatModel } from "@sometimes/composer";
+import type { Preset } from "@sometimes/presets";
 import { and, desc, eq, isNull } from "drizzle-orm";
 import { type Clock, systemClock } from "./clock";
 import { cellSrc, datasetFrom, fragmentOf } from "./dataset";
@@ -17,6 +18,8 @@ export interface BindDeps {
   db: Db;
   storage: Storage;
   model: ChatModel;
+  /** Fallback pool and the editor's examples, loaded once from PRESETS_DIR. */
+  presets: Preset[];
   /** Shared Playwright stage (opened once per worker). */
   stage: () => Promise<Stage>;
   /** Working directory for binding artifacts; recent fingerprints are read from here (L7). */
@@ -94,6 +97,7 @@ export async function bindAndPublish(deps: BindDeps, date: string): Promise<Bind
       model: deps.model,
       stage: await deps.stage(),
       dir: deps.workDir,
+      presets: deps.presets,
     });
   } catch (e) {
     await db

@@ -2,15 +2,13 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildBrief, recentEntry } from "@sometimes/brief";
 import { type ChatModel, composeOrFallback, pickHeadline, prepareCustoms } from "@sometimes/composer";
-import { type Dataset, makeDataset } from "@sometimes/fixtures";
-import { PRESETS, type Preset } from "@sometimes/presets";
-import type { CompositionInput, RecentEdition } from "@sometimes/spec";
+import { RECENT_EDITIONS } from "@sometimes/lint";
+import type { Preset } from "@sometimes/presets";
+import type { CompositionInput, Dataset, RecentEdition } from "@sometimes/spec";
 import { type Stage, stageRunner } from "./stage";
 
-export const EDITIONS = resolve(import.meta.dirname, "../../../out/editions");
-
 /** Up to 7 published editions before `date`, newest first, read from out/editions. */
-export function readRecent(date: string, dir = EDITIONS): RecentEdition[] {
+export function readRecent(date: string, dir: string): RecentEdition[] {
   let dates: string[] = [];
   try {
     dates = readdirSync(dir).filter((d) => /^\d{4}-\d{2}-\d{2}$/.test(d) && d < date);
@@ -27,7 +25,7 @@ export function readRecent(date: string, dir = EDITIONS): RecentEdition[] {
         return [];
       }
     })
-    .slice(0, 7);
+    .slice(0, RECENT_EDITIONS);
 }
 
 export interface BindSummary {
@@ -51,19 +49,21 @@ export interface BindSummary {
 export async function bindEdition(opts: {
   date: string;
   n: number;
-  /** Real data for the edition; seeded demo data of size `n` otherwise. */
-  dataset?: Dataset;
+  /** The edition's data: real fragments on the server, makeDataset in demos. */
+  dataset: Dataset;
   model: ChatModel;
   stage: Stage;
-  dir?: string;
-  presets?: Preset[];
+  /** Editions directory: this day's artifacts go to <dir>/<date>; recent days are read from it (L7). */
+  dir: string;
+  /** Fallback pool and the composer's examples (loadPresets from @sometimes/presets/node). */
+  presets: Preset[];
   log?: (s: string) => void;
 }): Promise<BindSummary> {
   const t0 = Date.now();
-  const { date, n, model, stage, dir = EDITIONS, presets = PRESETS, log = () => {} } = opts;
+  const { date, n, model, stage, dir, presets, log = () => {} } = opts;
   const out = resolve(dir, date);
   mkdirSync(out, { recursive: true });
-  const ds = opts.dataset ?? makeDataset(n, { date });
+  const ds = opts.dataset;
   const sentences = ds.fragments
     .filter((f) => f.type === "sentence")
     .map((f) => ({ id: f.id, contributor: f.contributor, text: f.text! }));
@@ -78,7 +78,7 @@ export async function bindEdition(opts: {
   const runner = stageRunner(stage, {
     date,
     n,
-    ...(opts.dataset ? { dataset: opts.dataset } : {}),
+    dataset: ds,
     headline: head.headline,
     recent: recent.map((r) => ({ name: r.date, fingerprint: r.fingerprint })),
   });

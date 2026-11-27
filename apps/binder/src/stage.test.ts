@@ -1,14 +1,18 @@
 import { buildBrief, recentEntry } from "@sometimes/brief";
 import { call, compose, scriptedModel } from "@sometimes/composer";
-import { makeDataset } from "@sometimes/fixtures";
-import { FAILING_ROUND, PRESETS } from "@sometimes/presets";
+import { FAILING_ROUND, makeDataset } from "@sometimes/fixtures";
+import { loadPresets } from "@sometimes/presets/node";
 import type { CompositionInput } from "@sometimes/spec";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { type EditionConfig, openStage, type Stage, stageRunner } from "./stage";
 
+const PRESETS = loadPresets();
+/** A preset by id (the list is sorted by id, so tests name the one they mean). */
+const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
+
 const ds = makeDataset(300);
-const cfg: EditionConfig = { date: ds.date, n: 300, headline: ds.headline, recent: [] };
-const good = PRESETS[0]!.build(ds.editor);
+const cfg: EditionConfig = { date: ds.date, n: 300, dataset: ds, headline: ds.headline, recent: [] };
+const good = preset("moon-vertical").build(ds.editor);
 let stage: Stage;
 
 beforeAll(async () => {
@@ -101,7 +105,7 @@ describe("stage runner", () => {
     expect(new Set(failing.issues.map((i) => i.rule))).toEqual(new Set(["L2", "L3", "L4", "L5"]));
     const same = await runner.run(good, { preview: false, customSrc: {} });
     expect(same.issues.map((i) => i.rule)).toEqual(["L7"]);
-    const other = await runner.run(PRESETS[3]!.build(ds.editor), { preview: false, customSrc: {} });
+    const other = await runner.run(preset("night-cloud").build(ds.editor), { preview: false, customSrc: {} });
     expect(other.ok).toBe(true);
   }, 90_000);
 

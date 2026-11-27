@@ -1,10 +1,12 @@
-import { mkdtemp } from "node:fs/promises";
+import { mkdtemp, readFile, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { lifecycle } from "@sometimes/almanac";
-import { allPresets, fakeEditor, flipImages, openStage, type Stage } from "@sometimes/binder";
+import { fakeEditor, flipImages, openStage, type Stage } from "@sometimes/binder";
+import { loadPresets } from "@sometimes/presets/node";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { loadConfig } from "./config";
 import { editions, fragments, opsActions, placements } from "./db/schema";
 import { tick } from "./lifecycle";
 import { moderateFragment } from "./moderate-job";
@@ -12,6 +14,8 @@ import { backfillFlips } from "./ops";
 import { bindAndPublish, publishClosed, retract } from "./publish";
 import { testApp } from "./test-app";
 import { seedEdition } from "./test-seed";
+
+const presets = loadPresets();
 
 const D = "2026-11-27";
 let t: Awaited<ReturnType<typeof testApp>>;
@@ -36,7 +40,8 @@ describe("binding and publishing", () => {
       {
         db: t.db,
         storage: t.storage,
-        model: fakeEditor(allPresets()),
+        model: fakeEditor(presets),
+        presets,
         stage: async () => stage,
         workDir: await mkdtemp(join(tmpdir(), "bind-")),
       },
@@ -61,6 +66,7 @@ describe("binding and publishing", () => {
           db: t.db,
           storage: t.storage,
           model: fakeEditor([]),
+          presets: [],
           stage: async () => stage,
           workDir: "/nonexistent",
         },
@@ -167,4 +173,27 @@ describe("binding and publishing", () => {
     // today.png skips closed editions.
     expect((await t.app.request("/v1/spaces/public/today.png")).headers.get("location")).toContain(D);
   });
+});
+
+describe("presets from PRESETS_DIR", () => {
+  it("falls back to a preset that exists only in the configured directory", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "presets-"));
+    const any = JSON.parse(await readFile(join(loadConfig({}).PRESETS_DIR, "moon-vertical.json"), "utf8"));
+    await writeFile(join(dir, "only-here.json"), JSON.stringify({ ...any, id: "only-here" }));
+    const date = "2026-11-30";
+    await seedEdition(t.db, date, "p");
+    // An editor that never submits forces the fallback, which may only pick from PRESETS_DIR.
+    const summary = await bindAndPublish(
+      {
+        db: t.db,
+        storage: t.storage,
+        model: fakeEditor([]),
+        presets: loadPresets(loadConfig({ PRESETS_DIR: dir }).PRESETS_DIR),
+        stage: async () => stage,
+        workDir: await mkdtemp(join(tmpdir(), "bind-")),
+      },
+      date,
+    );
+    expect(summary).toMatchObject({ source: "preset", presetId: "only-here" });
+  }, 180_000);
 });

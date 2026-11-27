@@ -2,7 +2,8 @@ import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { openStage } from "@sometimes/binder";
 import type { ModelUsage } from "@sometimes/composer";
-import { loadDotEnv } from "./config";
+import { loadPresets } from "@sometimes/presets/node";
+import { loadConfig, loadDotEnv } from "./config";
 import { editorModel } from "./model";
 import { simulate } from "./sim";
 
@@ -26,7 +27,8 @@ const onUsage = (u: ModelUsage) => {
   usage.completionTokens += u.completionTokens ?? 0;
   usage.ms += u.ms;
 };
-const { model, name } = await editorModel(process.env, onUsage);
+const presets = loadPresets(loadConfig().PRESETS_DIR);
+const { model, name } = await editorModel(process.env, presets, onUsage);
 const stage = await openStage();
 try {
   const days = await simulate({
@@ -35,6 +37,7 @@ try {
     perDay: Number(arg("n", "120")),
     model,
     modelName: name,
+    presets,
     stage,
     workDir: dir,
     log: (m) => console.log(m),

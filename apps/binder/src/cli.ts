@@ -2,11 +2,12 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, resolve } from "node:path";
 import { addDays } from "@sometimes/almanac";
 import { type ChatModel, createModel, type ModelUsage } from "@sometimes/composer";
-import { DATE } from "@sometimes/fixtures";
+import { DATE, makeDataset } from "@sometimes/fixtures";
 import { SIMILARITY_THRESHOLD } from "@sometimes/lint";
-import { type BindSummary, bindEdition, EDITIONS } from "./bind";
+import { loadPresets, PRESETS_DIR } from "@sometimes/presets/node";
+import { type BindSummary, bindEdition } from "./bind";
 import { fakeEditor } from "./fake";
-import { allPresets, promote } from "./library";
+import { promote } from "./library";
 import { piModel } from "./pi-model";
 import { openStage, renderSpec } from "./stage";
 
@@ -14,9 +15,10 @@ import { openStage, renderSpec } from "./stage";
  * Simulated binder (M2). The real model is configured by SOMETIMES_LLM_* (read from .env);
  * SOMETIMES_LLM_API=pi relays through pi's configured providers and keys. --fake
  * uses the scripted editor instead.
- *   bind     [--date 2026-11-27] [--n 300] [--fake] [--dir out/editions]
- *   simulate [--days 14] [--from 2026-11-27] [--n 300] [--fake] [--dir out/editions]
- *   promote  <date> [--dir out/editions]
+ *   bind     [--date 2026-11-27] [--n 300] [--fake] [--dir out/editions] [--presets dir]
+ *   simulate [--days 14] [--from 2026-11-27] [--n 300] [--fake] [--dir out/editions] [--presets dir]
+ *   promote  <date> [--dir out/editions] [--presets dir]
+ * --presets is the preset directory (default: the repository's packages/presets/library).
  *   render   <spec.json> [--out out/render/<dir>.png]
  * `render` redraws a stored page spec, e.g. examples/editions/<date>/spec.json, with no model.
  */
@@ -26,12 +28,14 @@ const arg = (name: string, d: string) => {
   return i >= 0 && rest[i + 1] ? rest[i + 1]! : d;
 };
 const flag = (name: string) => rest.includes(`--${name}`);
-const dir = resolve(process.env.INIT_CWD ?? process.cwd(), arg("dir", EDITIONS));
+const cwd = process.env.INIT_CWD ?? process.cwd();
+const dir = resolve(cwd, arg("dir", resolve(import.meta.dirname, "../../../out/editions")));
+const presetsDir = resolve(cwd, arg("presets", PRESETS_DIR));
 
 if (cmd === "promote") {
   const date = rest.find((a) => /^\d{4}-\d{2}-\d{2}$/.test(a)) ?? arg("date", "");
   if (!date) throw new Error("usage: promote <date>");
-  const t = promote(date, { editions: dir });
+  const t = promote(date, { editions: dir, presets: presetsDir });
   console.log(`promoted ${date} as preset ${t.id}: ${t.note}`);
   process.exit(0);
 }
@@ -39,7 +43,6 @@ if (cmd === "promote") {
 if (cmd === "render") {
   const file = rest.find((a) => a.endsWith(".json"));
   if (!file) throw new Error("usage: render <spec.json> [--out file.png]");
-  const cwd = process.env.INIT_CWD ?? process.cwd();
   const src = resolve(cwd, file);
   const out = resolve(cwd, arg("out", `out/render/${basename(dirname(src))}.png`));
   const stage = await openStage();
@@ -59,7 +62,7 @@ try {
 } catch {
   // Environment variables may also come from the shell.
 }
-const presets = allPresets();
+const presets = loadPresets(presetsDir);
 const usage: ModelUsage[] = [];
 const fake = flag("fake");
 const model: ChatModel = fake
@@ -81,6 +84,7 @@ try {
     const s = await bindEdition({
       date,
       n,
+      dataset: makeDataset(n, { date }),
       model,
       stage,
       dir,

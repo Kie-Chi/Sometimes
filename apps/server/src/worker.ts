@@ -1,4 +1,5 @@
 import { openStage, type Stage } from "@sometimes/binder";
+import { loadPresets } from "@sometimes/presets/node";
 import { PgBoss } from "pg-boss";
 import { createApp } from "./app";
 import { systemClock } from "./clock";
@@ -32,13 +33,15 @@ await boss.work<{ id: string }>(QUEUES.moderate, async (jobs) => {
 });
 const jobs = bossJobs(boss);
 const storage = new LocalStorage(config.STORAGE_DIR, config.CDN_BASE);
-const { model, name: modelName } = await editorModel(process.env);
+const presets = loadPresets(config.PRESETS_DIR);
+const { model, name: modelName } = await editorModel(process.env, presets);
 let stage: Promise<Stage> | undefined;
 const bindDeps = {
   db,
   storage,
   model,
   modelName,
+  presets,
   workDir: config.WORK_DIR,
   stage: () => (stage ??= openStage()),
 };

@@ -2,6 +2,7 @@ import { addDays, lifecycle, localDate } from "@sometimes/almanac";
 import type { BindSummary, Stage } from "@sometimes/binder";
 import type { ChatModel } from "@sometimes/composer";
 import { makeDataset } from "@sometimes/fixtures";
+import type { Preset } from "@sometimes/presets";
 import { and, eq } from "drizzle-orm";
 import { editions, fragments, sites } from "./db/schema";
 import { QUEUES } from "./jobs";
@@ -37,6 +38,7 @@ export async function simulate(opts: {
   perDay: number;
   model: ChatModel;
   modelName: string;
+  presets: Preset[];
   stage: Stage;
   workDir: string;
   log?: (msg: string) => void;
@@ -50,6 +52,7 @@ export async function simulate(opts: {
     storage: t.storage,
     model: opts.model,
     modelName: opts.modelName,
+    presets: opts.presets,
     stage: async () => opts.stage,
     workDir: opts.workDir,
     clock: t.clock,

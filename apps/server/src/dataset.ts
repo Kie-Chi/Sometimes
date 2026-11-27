@@ -1,6 +1,6 @@
 import { almanac, dateLabels, editionNo, toLocalIso } from "@sometimes/almanac";
-import { type Dataset, type Fragment, INK_THRESHOLD, type WordAgg } from "@sometimes/fixtures";
 import { createRandom } from "@sometimes/seed";
+import { type Dataset, type Fragment, INK_THRESHOLD, type WordAgg } from "@sometimes/spec";
 import type { fragments } from "./db/schema";
 import { wordCounts } from "./tally";
 
