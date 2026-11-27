@@ -3,6 +3,7 @@ packages:
   - apps/*
 allowBuilds:
   esbuild: false
+  protobufjs: false
 minimumReleaseAgeExclude:
   - vite@8.4.0
   - openai@7.65.0
