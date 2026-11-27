@@ -1,4 +1,5 @@
 import type { Random } from "@sometimes/seed";
+import type { ShapeMaskName } from "@sometimes/spec";
 
 /** Alpha raster of a shape, `w * h` bytes, row-major; > 127 means inside. */
 export type Alpha = ArrayLike<number>;
@@ -91,41 +92,45 @@ export function buildMask(
   return out;
 }
 
-/** Point test in unit coordinates; `aspect` = w / h of the box. */
-function shapeTest(spec: MaskSpec, random: Random): (u: number, v: number, aspect: number) => boolean {
-  switch (spec.mask) {
-    case "circle":
-      return (u, v, a) => {
-        const r = Math.min(a, 1) / 2;
-        return Math.hypot((u - 0.5) * a, v - 0.5) <= r;
-      };
-    case "ellipse":
-      return (u, v) => (u - 0.5) ** 2 / 0.25 + (v - 0.5) ** 2 / 0.25 <= 1;
-    case "diamond":
-      return (u, v) => Math.abs(u - 0.5) * 2 + Math.abs(v - 0.5) * 2 <= 1;
-    case "arch":
-      // Semicircle on top of a rectangle; the radius is half the width.
-      return (u, v, a) => {
-        const r = a / 2;
-        const y = v;
-        return y >= r || Math.hypot((u - 0.5) * a, y - r) <= r;
-      };
-    case "blob": {
-      const amp = (spec.irregularity ?? 0.4) * 0.28;
-      const harmonics = [2, 3, 4, 5, 7].map(
-        (k) => [k, random() * Math.PI * 2, ((random() * 0.7 + 0.3) / k) * 2] as const,
-      );
-      const radius = (t: number) =>
-        1 + (amp * harmonics.reduce((s, [k, ph, a]) => s + a * Math.sin(k * t + ph), 0)) / 1.6;
-      return (u, v) => {
-        const dx = (u - 0.5) / 0.44;
-        const dy = (v - 0.5) / 0.44;
-        return Math.hypot(dx, dy) <= radius(Math.atan2(dy, dx));
-      };
-    }
-    default:
-      return () => true;
-  }
+type PointTest = (u: number, v: number, aspect: number) => boolean;
+
+/**
+ * Point test of every shape declared in @sometimes/spec's MASKS (unit coordinates; `aspect` = w / h
+ * of the box). A declared shape without a test here fails to compile.
+ */
+const SHAPES: Record<ShapeMaskName, (spec: MaskSpec, random: Random) => PointTest> = {
+  rect: () => () => true,
+  circle: () => (u, v, a) => {
+    const r = Math.min(a, 1) / 2;
+    return Math.hypot((u - 0.5) * a, v - 0.5) <= r;
+  },
+  ellipse: () => (u, v) => (u - 0.5) ** 2 / 0.25 + (v - 0.5) ** 2 / 0.25 <= 1,
+  diamond: () => (u, v) => Math.abs(u - 0.5) * 2 + Math.abs(v - 0.5) * 2 <= 1,
+  // Semicircle on top of a rectangle; the radius is half the width.
+  arch: () => (u, v, a) => {
+    const r = a / 2;
+    const y = v;
+    return y >= r || Math.hypot((u - 0.5) * a, y - r) <= r;
+  },
+  blob: (spec, random) => {
+    const amp = (spec.irregularity ?? 0.4) * 0.28;
+    const harmonics = [2, 3, 4, 5, 7].map(
+      (k) => [k, random() * Math.PI * 2, ((random() * 0.7 + 0.3) / k) * 2] as const,
+    );
+    const radius = (t: number) =>
+      1 + (amp * harmonics.reduce((s, [k, ph, a]) => s + a * Math.sin(k * t + ph), 0)) / 1.6;
+    return (u, v) => {
+      const dx = (u - 0.5) / 0.44;
+      const dy = (v - 0.5) / 0.44;
+      return Math.hypot(dx, dy) <= radius(Math.atan2(dy, dx));
+    };
+  },
+};
+
+function shapeTest(spec: MaskSpec, random: Random): PointTest {
+  const shape = SHAPES[spec.mask as ShapeMaskName];
+  if (!shape) throw new Error(`unknown field mask "${spec.mask}"`);
+  return shape(spec, random);
 }
 
 /** Summed-area table for O(1) "how many cells of this rect are inside the mask". */

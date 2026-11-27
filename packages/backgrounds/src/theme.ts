@@ -1,15 +1,14 @@
 import type { Theme, ThemeInput, ThemePresetName } from "@sometimes/spec";
-import { MIN_CONTRAST } from "@sometimes/spec";
+import { MIN_CONTRAST, THEME_PRESETS, THEMES } from "@sometimes/spec";
 import { converter, formatHex, type Oklch, wcagContrast } from "culori";
 
 const toOklch = converter("oklch");
 
-export const THEME_PRESETS: Record<ThemePresetName, Omit<Theme, "preset">> = {
-  paper: { paper: "#f3efe6", ink: "#1b1b1b", accent: "#b8381f", muted: "#625c53" },
-  kraft: { paper: "#e8dcc4", ink: "#2a2118", accent: "#a33a1b", muted: "#5f513e" },
-  celadon: { paper: "#e2eae4", ink: "#1d2b26", accent: "#2a6457", muted: "#4d5c55" },
-  night: { paper: "#1f252d", ink: "#ece6d8", accent: "#e0a33a", muted: "#9aa3ad" },
-};
+/** The four colors of a preset theme. */
+export function presetColors(name: ThemePresetName): Omit<Theme, "preset"> {
+  const { paper, ink, accent, muted } = THEMES[name];
+  return { paper, ink, accent, muted };
+}
 
 export const contrast = (a: string, b: string): number => wcagContrast(a, b);
 
@@ -28,10 +27,10 @@ function ensureContrast(color: string, paper: string, target = MIN_CONTRAST): st
 
 function nearestPreset(paper: string): ThemePresetName {
   const p = toOklch(paper)!;
-  let best: ThemePresetName = "paper";
+  let best = THEME_PRESETS[0];
   let bestD = Number.POSITIVE_INFINITY;
-  for (const [name, t] of Object.entries(THEME_PRESETS) as [ThemePresetName, Theme][]) {
-    const q = toOklch(t.paper)!;
+  for (const name of THEME_PRESETS) {
+    const q = toOklch(THEMES[name].paper)!;
     const dh = ((((p.h ?? 0) - (q.h ?? 0) + 540) % 360) - 180) / 360;
     const d = (p.l - q.l) ** 2 * 4 + (p.c - q.c) ** 2 * 10 + dh ** 2 * 0.2;
     if (d < bestD) [best, bestD] = [name, d];
@@ -46,7 +45,7 @@ function nearestPreset(paper: string): ThemePresetName {
  */
 export function resolveTheme(input: ThemeInput): Theme {
   if ("preset" in input) {
-    const t = THEME_PRESETS[input.preset];
+    const t = presetColors(input.preset);
     const accent = input.accent ? (ensureContrast(input.accent, t.paper) ?? t.accent) : t.accent;
     return { preset: input.preset, ...t, accent };
   }
@@ -63,7 +62,7 @@ export function resolveTheme(input: ThemeInput): Theme {
   const accent = ensureContrast(accentSeed, paper);
   if (!ink || !muted || !accent || contrast(ink, paper) < 7) {
     const name = nearestPreset(paper);
-    return { preset: name, ...THEME_PRESETS[name] };
+    return { preset: name, ...presetColors(name) };
   }
   return { paper, ink, accent, muted };
 }

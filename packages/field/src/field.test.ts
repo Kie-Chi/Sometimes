@@ -1,6 +1,7 @@
 import { createCanvas, Path2D } from "@napi-rs/canvas";
 import { makeDataset } from "@sometimes/fixtures";
 import { createRandom } from "@sometimes/seed";
+import { SHAPE_MASKS } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
 import { buildMask, canvasRasterizer, integral, layoutField } from "./index";
 
@@ -10,6 +11,16 @@ const at = (m: Uint8Array, gw: number, c: number, r: number) => m[r * gw + c];
 const share = (m: Uint8Array) => m.reduce((s, x) => s + x, 0) / m.length;
 
 describe("masks", () => {
+  it.each(SHAPE_MASKS)("draws registered shape %s", (mask) => {
+    const s = share(buildMask({ mask }, 60, 90, rnd()));
+    expect(s).toBeGreaterThan(0.3);
+    expect(s).toBeLessThanOrEqual(1);
+  });
+
+  it("rejects an unregistered shape", () => {
+    expect(() => buildMask({ mask: "hexagon" }, 8, 8, rnd())).toThrow(/unknown field mask/);
+  });
+
   it("evaluates geometric masks", () => {
     const circle = buildMask({ mask: "circle" }, 100, 100, rnd());
     expect(at(circle, 100, 50, 50)).toBe(1);

@@ -1,7 +1,7 @@
 import { createCanvas } from "@napi-rs/canvas";
-import { background, MIN_CONTRAST, THEME_PRESETS as NAMES } from "@sometimes/spec";
+import { BACKGROUND_DEFS, background, MIN_CONTRAST, THEME_PRESETS as NAMES } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
-import { type Ctx, contrast, drawBackground, resolveTheme, THEME_PRESETS } from "./index";
+import { type Ctx, contrast, drawBackground, presetColors, resolveTheme } from "./index";
 
 const same = (a: Uint8Array, b: Uint8Array) => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -12,7 +12,7 @@ const render = (bg: unknown, seed: string, w = 180, h = 300) => {
     w,
     h,
     seed,
-    theme: THEME_PRESETS.paper,
+    theme: presetColors("paper"),
     hours: Array.from({ length: 24 }, (_, i) => i),
     contributors: 50,
   });
@@ -21,7 +21,7 @@ const render = (bg: unknown, seed: string, w = 180, h = 300) => {
 
 describe("themes", () => {
   it.each(NAMES)("preset %s has readable text colors", (name) => {
-    const t = THEME_PRESETS[name];
+    const t = presetColors(name);
     for (const c of [t.ink, t.muted, t.accent])
       expect(contrast(c, t.paper)).toBeGreaterThanOrEqual(MIN_CONTRAST);
   });
@@ -46,17 +46,14 @@ describe("themes", () => {
 });
 
 describe("generators", () => {
-  it.each([
-    { generator: "plain@1" },
-    { generator: "inkflow@1", params: { density: 0.6, flow: 30 } },
-    { generator: "ripple@1", params: { center: [0.8, 0.6] } },
-    { generator: "grain@1", params: { grid: 60 } },
-    { generator: "stars@1" },
-  ])("$generator is deterministic per seed", (bg) => {
-    const a = render(bg, "public|2026-11-27");
-    expect(same(render(bg, "public|2026-11-27"), a)).toBe(true);
-    expect(same(render(bg, "public|2026-11-28"), a)).toBe(false);
-  });
+  it.each(BACKGROUND_DEFS.map((d) => ({ generator: d.id, params: d.example.params })))(
+    "$generator is deterministic per seed",
+    (bg) => {
+      const a = render(bg, "public|2026-11-27");
+      expect(same(render(bg, "public|2026-11-27"), a)).toBe(true);
+      expect(same(render(bg, "public|2026-11-28"), a)).toBe(false);
+    },
+  );
 });
 
 describe("recipe@1", () => {
