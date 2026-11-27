@@ -265,7 +265,7 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 | `headline`  | 已选定的集句（2–4 段）或兜底整句                                             |
 | `editor`    | 明日一问和短句（宜、忌、冷词注等）                                           |
 | `recent`    | 近 7 期：`{ date, preset?, fingerprint, summary }`，`summary` 是一句版面描述 |
-| `guide`     | 版式守则、必需组件、Lint 规则摘要、轮数和看图预算                            |
+| `guide`     | 版式守则（layout skill 正文）、必需组件、Lint 规则摘要、轮数和看图预算       |
 
 **集句步骤**（装订第 4 步，在编排回路之前）：
 

@@ -40,10 +40,12 @@ sometimes/
 │  ├─ backgrounds/  # 主题派生（culori OKLCH）、各背景生成器的画法与画法冻结测试
 │  ├─ stage/        # 舞台渲染：组件注册表、图层渲染、缩放、找到你
 │  └─ elements/     # Lit 组件：<sometimes-page>、<sometimes-submit>（嵌入包 sometimes.js）；站点页挂历 <sometimes-calendar>（calendar.js）
-│  （另有 seed、lint、sanitize、brief、composer 等共享包；presets 含预设模板目录 library/；fixtures 只生成演示与测试数据，正式代码不依赖它）
+│  （另有 seed、lint、sanitize、brief、composer 等共享包；presets 负责加载 skill 与预设模板；fixtures 只生成演示与测试数据，正式代码不依赖它）
 ├─ apps/binder/     # 装订：bindEdition、假编辑部、pi 中转（M2 CLI，M3 由 worker 复用）；stage/ 是舞台页，预先构建到 stage/dist
 ├─ apps/playground/ # 演示与 e2e：组件目录、预设预览
 ├─ apps/server/     # Hono API + worker；ops、sim 两个 CLI
+├─ skills/layout-editor/    # 编辑部的版式守则 SKILL.md 与示例版面 presets/*.json（内容，不含代码）
+├─ skills/sometimes-contrib/ # 给编码 agent 的说明：怎样新增背景、主题、形状、预设和修改守则（应用不加载）
 └─ docs/
 ```
 
@@ -123,7 +125,7 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
 - **字号 fit**：`size: "fit"` 的图层由渲染器二分查找能放进 box 的最大字号，结果写进 metrics 返回给编辑部，并在组装 Spec 时固化为数字。
 - **提示词结构**：
   - 角色：编辑部美编；
-  - 版式守则：留白占一半以上；每页只有最大的日期、一个第二主角和一行页脚小字的明日一问。第二主角由编辑部每天三选一：集句（句子好时）、词（词集中时，碎片场用 dust 只显示十几到二十几个词，其余碎片化为淡墨点）、叠写（很多人写了同一个字时）；另外两者缩小或不放（L11）。不居中对称，日期和主角偏向不同的一侧并留出整块空白（L10）；不画分隔线和边框；节气只在交节当天随日期出现，宜、农历、干支、统计、小时分布、忌、冷词都是可选，一页最多加一样；黑白加一个强调色；
+  - 版式守则（`skills/layout-editor/SKILL.md` 全文，见 5.4）：留白占一半以上；每页只有最大的日期、一个第二主角和一行页脚小字的明日一问。第二主角由编辑部每天三选一：集句（句子好时）、词（词集中时，碎片场用 dust 只显示十几到二十几个词，其余碎片化为淡墨点）、叠写（很多人写了同一个字时）；另外两者缩小或不放（L11）。不居中对称，日期和主角偏向不同的一侧并留出整块空白（L10）；不画分隔线和边框；节气只在交节当天随日期出现，宜、农历、干支、统计、小时分布、忌、冷词都是可选，一页最多加一样；黑白加一个强调色；
   - 硬性约束：Lint 规则和必需组件；
   - 示例：3 个预设版式，各附一句设计理由；
   - 当天的 brief。
@@ -134,10 +136,10 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
 
 预设版式同时承担三个作用：失败时的兜底、给模型的示例、冷启动时的默认版式。第一期准备 6–8 个预设，每个都是一份带占位的 composition。
 
-- **存放与加载**：所有预设都是 `packages/presets/library/<id>.json` 模板（`{id, name, note, from?, doc}`，当天文字写作 `{{question}}`、`{{yi}}`、`{{ji}}`、`{{rareNote}}`），代码里不写预设。Node 端用 `loadPresets(dir)`（`@sometimes/presets/node`）读取，浏览器端用 `@sometimes/presets/bundled`（Vite glob 打包同一目录）；两者都校验模板、拒绝重复 id，并按 id 排序。装订不设默认预设：服务端从配置 `PRESETS_DIR`（默认即上述目录）加载一次，出版、重排和假编辑共用；CLI 用 `--presets <dir>`。
+- **存放与加载**：所有预设都是 layout skill 的 `skills/layout-editor/presets/<id>.json` 模板（`{id, name, note, from?, doc}`，当天文字写作 `{{question}}`、`{{yi}}`、`{{ji}}`、`{{rareNote}}`），代码里不写预设。Node 端随 skill 一起由 `loadSkill(dir)`（`@sometimes/presets/node`）读取，浏览器端用 `@sometimes/presets/bundled`（Vite glob 打包同一目录）；两者都校验模板、拒绝重复 id，并按 id 排序。装订不设默认预设，加载方式见 5.4。
 
 - **兜底选择**：从预设库中选一个与近 7 期指纹相似度都低于 L7 阈值的版式，按种子在候选中挑选；全部雷同时选相似度最低的。
-- **收录**：`preset:promote <date>` 把某期的 composition 去掉当天文字（明日一问、宜、忌、冷词注改为 `{{question}}` 等占位；自由标签删除；stat 的 label 删除），存入预设目录（`--presets`，默认 `packages/presets/library`）的 `ed-<date>.json`；人工挑选后执行。收录的预设和其他预设一样进入兜底候选和给模型的示例。
+- **收录**：`preset:promote <date>` 把某期的 composition 去掉当天文字（明日一问、宜、忌、冷词注改为 `{{question}}` 等占位；自由标签删除；stat 的 label 删除），存入 skill 的预设目录（`--skill`，默认 `skills/layout-editor`，写入其 `presets/`）的 `ed-<date>.json`；人工挑选后执行。收录的预设和其他预设一样进入兜底候选和给模型的示例。
 - **M2 模拟**：服务端到 M3 才有，M2 用 CLI 跑通装订第 2–8 步，产物见 03 第 3 节：`pnpm bind --date <date>` 装订一期，`pnpm simulate --days 14` 连续装订并写出报告。默认调用 `.env` 里配置的真实模型（`SOMETIMES_LLM_API` 选协议：`chat` 为 OpenAI Chat Completions，`responses` 为 OpenAI Responses，`anthropic` 为 Anthropic Messages，`pi` 经 pi 的模型运行时中转、复用 pi 已配置的供应商与密钥，此时 `SOMETIMES_LLM_MODEL` 写 `供应商/模型`（模型不在 pi 配置列表里时，沿用同一供应商的地址和协议，只换模型名），`SOMETIMES_LLM_REASONING` 可设推理档位；`SOMETIMES_LLM_TEMPERATURE` 留空表示不传温度）；加 `--fake` 用脚本化假编辑（按种子挑与近 7 期不雷同的预设或其镜像，逐轮试排，通过即提交），不消耗模型调用。
 
 ### 5.3 主题与背景
@@ -149,9 +151,18 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
   - 背景：`packages/spec/src/backgrounds/<名>.ts` 定义 id、中文名、用途、参数 schema 和示例，`packages/backgrounds/src/generators/<名>.ts` 写画法；漏写画法时编译报错。
   - 碎片场形状：`packages/spec/src/masks.ts` 的 `MASKS`，点判定在 `packages/field/src/mask.ts`，同样由类型保证一一对应。
 - **画法冻结**：已出版的页面由读者浏览器用当前代码重画，所以一个生成器 id（如 `inkflow@1`）的画法发布后不能再变；要改画法就新增 `inkflow@2`。`packages/backgrounds/src/golden.json` 记录每个 id 示例图的像素哈希，画法变化时测试失败；新增生成器用 `UPDATE_GOLDEN=1` 记录一次。
-- **守则中的数字**：版式守则和编辑部提示词里的阈值（占用率、最大空白块、主角字号、对比期数、画布与网格尺寸、可变形的形状）从 lint 与 spec 的常量填入，不手抄。
+- **守则中的数字**：版式守则（以占位符写，见 5.4）和编辑部提示词里的阈值（占用率、最大空白块、主角字号、对比期数、画布与网格尺寸、可变形的形状）从 lint 与 spec 的常量填入，不手抄。
 - L5 在 renderer 输出的位图上取样：对每个文字框覆盖的背景区域（文字层隐藏后渲染一次）取若干点，按最不利值计算对比度。
 - 编辑部生成的主题、背景参数和 custom 图形都存入 `compositions`；运营人工挑选效果好的收进预设库。
+
+### 5.4 编辑部 skill
+
+版式守则和示例版面合成一个内容包 `skills/layout-editor/`：`SKILL.md`（frontmatter 写 name、description；正文分节写总原则、第二主角三选一、常用组件与参数、lint 不通过时怎么改）和 `presets/*.json`。
+
+- **占位符**：凡是 lint 或 spec 已有的数字都写成 `{MAX_OCCUPANCY}`、`{HERO.headlineFs}`、`{SAFE_MARGIN}` 这样的占位符，加载时从常量填入（可用名字见 `packages/presets/src/skill.ts` 的 `GUIDE_VALUES`）；名字写错直接报错。建议性的范围（如 26–30 字号）直接写文字。
+- **加载**：`loadSkill(dir)` 读出填好的正文和预设。brief 不读文件：`buildBrief(ds, { guide })` 把正文原样放进 `guide.style`。服务端配置 `LAYOUT_SKILL_DIR`（默认仓库内的 `skills/layout-editor`，可挂载在镜像之外）加载一次，出版、重排和假编辑共用；binder CLI 用 `--skill <dir>`。
+- 目前只有一个 skill，全文放进 brief，不提供按需读取 skill 的工具；出现第二个 skill 时再加。
+- `skills/sometimes-contrib/SKILL.md` 是给编码 agent 的仓库说明，应用不加载；测试检查其中引用的仓库路径都存在。
 
 ## 6. 客户端：舞台渲染器
 
@@ -175,4 +186,4 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
 
 一台国内云主机运行 Docker Compose，包含 api、worker（基于 Playwright 镜像，内置中文字体）和 postgres；另配同一家云厂商的对象存储和 CDN；域名需要完成 ICP 备案。
 
-worker 装订时打开的舞台页是构建产物：镜像构建时执行 `pnpm --filter @sometimes/binder build`，生成 `apps/binder/stage/dist`。运行时只读这些文件，经 Playwright 请求拦截送入页面，不起开发服务器、不占端口，多个装订任务可以并行。预设目录由 `PRESETS_DIR` 指定，可以挂载在镜像之外，增删预设不用改代码。
+worker 装订时打开的舞台页是构建产物：镜像构建时执行 `pnpm --filter @sometimes/binder build`，生成 `apps/binder/stage/dist`。运行时只读这些文件，经 Playwright 请求拦截送入页面，不起开发服务器、不占端口，多个装订任务可以并行。版式守则和预设所在的 skill 目录由 `LAYOUT_SKILL_DIR` 指定，可以挂载在镜像之外，改守则、增删预设不用改代码。
