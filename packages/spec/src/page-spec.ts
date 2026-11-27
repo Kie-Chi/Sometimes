@@ -42,7 +42,7 @@ export const pageSpec = z.object({
       z.object({ char: singleChar, count: z.number().int().positive(), strokes: z.string().min(1) }),
     ),
   }),
-  layers: z.array(specLayer).min(1).max(LIMITS.layers),
+  layers: z.array(specLayer).min(1).max(LIMITS.specLayers),
   excerpt: z.object({ char: singleChar.optional(), headline: text(LIMITS.headlineChars) }),
   stats: z.object({
     fragments: z.number().int().nonnegative(),

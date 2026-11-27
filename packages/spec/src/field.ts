@@ -48,6 +48,10 @@ export const fieldProps = z
     flow: z.number().min(-180).max(180).optional(),
     tilt: z.number().min(0).max(30).optional(),
     glyphSize: z.number().min(0.3).max(3).optional(),
+    /** Most frequent words shown as text (rare words aside). */
+    top: z.number().int().min(3).max(60).optional(),
+    /** Every fragment not shown as text becomes a faint dot, so a few words carry the field. */
+    dust: z.boolean().optional(),
   })
   .superRefine((p, ctx) => {
     if (p.mask === "path" && !p.path)
@@ -97,6 +101,12 @@ export const fieldItem = z.discriminatedUnion("k", [
     k: z.literal("micro"),
     d: z.string().min(1),
     t: z.string().min(1),
+    src: srcList,
+  }),
+  /** Dots for fragments not shown as text: `p` is flat [x, y, …]; `src[i]` holds dot i's ids, space-separated. */
+  z.object({
+    k: z.literal("dust"),
+    p: z.array(z.number()),
     src: srcList,
   }),
 ]);

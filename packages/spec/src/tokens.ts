@@ -17,7 +17,10 @@ export const MAX_TEXT_ROTATION = 8;
 export const MIN_CONTRAST = 4.5;
 
 export const LIMITS = {
-  layers: 16,
+  /** Layers a new composition may use (L6); keeps pages sparse. */
+  layers: 9,
+  /** Layers a stored page spec may hold (older editions used up to 16). */
+  specLayers: 16,
   fields: 3,
   customs: 2,
   customBytes: 16 * 1024,

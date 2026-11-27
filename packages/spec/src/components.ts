@@ -21,6 +21,10 @@ export const componentProps = {
   date: z.object({
     style: z.enum(["giant", "stack", "vertical", "ring"]).optional(),
     numerals: z.enum(["arabic", "cn"]).optional(),
+    /** Figure on the left (start) or right (end) of its box. */
+    align: z.enum(["start", "end"]).optional(),
+    /** Print the lunar date under the month and weekday. */
+    lunar: z.boolean().optional(),
   }),
   almanac: z.object({
     direction: dir.optional(),
@@ -65,7 +69,8 @@ export const componentProps = {
   custom: z.object({}),
   question: z.object({
     text: text(LIMITS.questionChars),
-    style: z.enum(["bar", "card", "vertical", "stamp"]).optional(),
+    /** foot: one quiet line at the bottom, no label. */
+    style: z.enum(["bar", "card", "vertical", "stamp", "foot"]).optional(),
     stats: z.boolean().optional(),
   }),
 } as const;
@@ -76,17 +81,18 @@ export const COMPONENT_TYPES = Object.keys(componentProps) as ComponentType[];
 /** Human-readable purpose of each component, shown to the composer via list_components(). */
 export const COMPONENT_PURPOSE: Record<ComponentType, string> = {
   mark: "Masthead mark of the publication",
-  date: "Edition date",
-  almanac: "Lunar date and solar term",
+  date: "Edition date: the largest type on the page, with month and weekday beside it (lunar optional; the solar term shows on its first day)",
+  almanac: "Lunar date, year and solar term on its first day; optional, most days leave it out",
   headline: "Collected headline: verbatim pieces from different contributors",
-  field: "Fragment field (the word cloud is its 'cloud' variant): every approved fragment has a place",
+  field:
+    "Fragment field (the word cloud is its 'cloud' variant): every approved fragment has a place. dust: true shows only the top words as text and every other fragment as a faint dot, for a small, airy field",
   ink: "Overlay of every handwritten copy of one character",
   text: "Short editor line (yi / ji / note / label), at most 16 characters",
-  stat: "A single number about today's page",
-  hours: "Submissions per hour over 24 hours",
-  shape: "Line, circle, rect, arc or dot grid in theme colors",
+  stat: "A single number about today's page; optional, rarely needed",
+  hours: "Submissions per hour over 24 hours; optional, rarely needed",
+  shape: "Circle, rect, arc or dot grid in theme colors (no lines used as dividers)",
   custom: "Decorative graphic drawn by the editor (restricted SVG, no text), rasterized server-side",
-  question: "Tomorrow's question, at most 24 characters",
+  question: "Tomorrow's question, at most 24 characters; style foot keeps it to one quiet line",
 };
 
 type Mode = "composition" | "spec";

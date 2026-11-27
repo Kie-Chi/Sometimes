@@ -11,7 +11,7 @@ export const composition = z.object({
   layers: z
     .array(compLayer)
     .min(1)
-    .max(LIMITS.layers * 2),
+    .max(LIMITS.specLayers * 2),
 });
 export type Composition = z.infer<typeof composition>;
 export type CompositionInput = z.input<typeof composition>;
