@@ -12,6 +12,12 @@ export interface Measured {
   fs?: number;
   /** Fields: bounds of the words and glyphs only (dots are texture). */
   core?: [number, number, number, number];
+  /** The layer shows the accent color. */
+  accent?: boolean;
+  /** Runs of digits in its text. */
+  digits?: number;
+  /** Words (text items) in a field. */
+  words?: number;
 }
 
 export interface StageHandle {
@@ -264,6 +270,13 @@ export function render(
             ? { fs: Number(el.querySelector<HTMLElement>("[data-fig]")!.dataset.fig) }
             : {}),
         };
+        // What the skeleton rules count: the accent color, numbers shown, words in a field.
+        const m = out[el.dataset.id!]!;
+        if (el.innerHTML.toLowerCase().includes(C.accent.toLowerCase())) m.accent = true;
+        const digits = (el.textContent ?? "").match(/\d+/g)?.length ?? 0;
+        if (digits) m.digits = digits;
+        const words = el.querySelectorAll("text[data-src]").length;
+        if (words) m.words = words;
         const core = el.querySelector<HTMLElement>("[data-core]")?.dataset.core?.split(",").map(Number);
         const lb = input.layers.find((l) => l.id === el.dataset.id)?.box;
         if (core?.length === 4 && lb)

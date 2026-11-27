@@ -75,7 +75,10 @@ describe("stage runner", () => {
     );
     expect(results[0]).toMatchObject({ ok: true, issues: [] });
     expect(results[1]!.issues.every((i) => i.rule === "S5")).toBe(true);
-    expect(results[2]!.issues).toEqual([expect.objectContaining({ rule: "L5", layer: "mark" })]);
+    // (It also sits in the page margin, L14.)
+    expect(results[2]!.issues.filter((i) => i.rule !== "L14")).toEqual([
+      expect.objectContaining({ rule: "L5", layer: "mark" }),
+    ]);
     expect(results[3]).toMatchObject({ ok: true });
     expect(res).toMatchObject({ submitted: true, rounds: 4, previews: 1, doc: decorated });
 
@@ -108,7 +111,9 @@ describe("stage runner", () => {
       preview: false,
       customSrc: {},
     });
-    expect(new Set(failing.issues.map((i) => i.rule))).toEqual(new Set(["L2", "L3", "L4", "L5"]));
+    expect(new Set(failing.issues.filter((i) => /^L([1-9]|1[01])$/.test(i.rule)).map((i) => i.rule))).toEqual(
+      new Set(["L2", "L3", "L4", "L5"]),
+    );
     const same = await runner.run(good, { preview: false, customSrc: {} });
     expect(same.issues.map((i) => i.rule)).toEqual(["L7"]);
     const other = await runner.run(preset("night-cloud").build(ds.editor), { preview: false, customSrc: {} });

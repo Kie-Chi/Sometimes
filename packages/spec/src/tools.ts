@@ -36,6 +36,9 @@ export const brief = z.object({
       preset: z.string().optional(),
       fingerprint: z.string(),
       summary: z.string(),
+      /** Date style and field arrangement it used (absent: none). */
+      dateStyle: z.string().optional(),
+      arrangement: z.string().optional(),
     }),
   ),
   guide: z.object({

@@ -7,6 +7,7 @@ import {
   MIN_EMPTY_BLOCK,
   RECENT_EDITIONS,
   SIMILARITY_THRESHOLD,
+  SKELETON,
 } from "@sometimes/lint";
 import {
   CANVAS,
@@ -63,6 +64,9 @@ export const GUIDE_VALUES: Record<string, string> = {
   "CANVAS.h": String(CANVAS.h),
   "GRID.cell": String(GRID.cell),
   "LIMITS.layers": String(LIMITS.layers),
+  ...Object.fromEntries(
+    Object.entries(SKELETON).map(([k, v]) => [`SKELETON.${k}`, v < 1 ? pct(v) : String(v)]),
+  ),
 };
 
 const PLACEHOLDER = /\{([A-Z][A-Za-z_]*(?:\.[A-Za-z_]+)?)\}/g;

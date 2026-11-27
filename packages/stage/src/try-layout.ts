@@ -96,6 +96,7 @@ export function createSession(
         contrast,
         coverage: assembled.coverage,
         hasSentences: ds.headline.length > 0,
+        fonts: Object.keys(handle.fontUsage()),
         ...(opts.recent ? { recent: opts.recent } : {}),
       });
       const allowed = preview && previews < LIMITS.previews;

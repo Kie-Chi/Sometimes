@@ -65,6 +65,18 @@ export function recentEntry(date: string, comp: CompositionInput, preset?: strin
     ...(preset ? { preset } : {}),
     fingerprint: fingerprint(lintLayers(comp)),
     summary: describeComposition(comp),
+    ...used(comp),
+  };
+}
+
+/** The date style and arrangement a composition uses (defaults filled in). */
+function used(comp: CompositionInput) {
+  const date = comp.layers.find((l) => l.type === "date");
+  const field = comp.layers.find((l) => l.type === "field");
+  const p = (l: { props?: unknown } | undefined) => (l?.props ?? {}) as Record<string, unknown>;
+  return {
+    ...(date ? { dateStyle: (p(date).style as string | undefined) ?? DEFAULT_DATE_STYLE } : {}),
+    ...(field ? { arrangement: (p(field).arrangement as string | undefined) ?? DEFAULT_ARRANGEMENT } : {}),
   };
 }
 

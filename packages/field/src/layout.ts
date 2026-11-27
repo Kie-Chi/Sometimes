@@ -141,6 +141,7 @@ export function layoutField(input: FieldInput, opts: LayoutOptions): FieldResult
   const p = fieldProps.parse(opts.props);
   const font: FontId = p.font ?? DEFAULT_FONT.text;
   const inkTop = p.ink ?? 1;
+  const accent = p.accent ?? true;
   const { w, h } = opts;
   const measure = opts.measure ?? estimateWidth;
   const rnd = createRandom(opts.seed);
@@ -222,8 +223,8 @@ export function layoutField(input: FieldInput, opts: LayoutOptions): FieldResult
         op: LEVELS[level]!,
         font,
         weight,
-        fill: rank === 0 ? "accent" : "ink",
-        ...(rank < inkTop && wd.ink ? { ink: { char: wd.text, count: wd.ink } } : {}),
+        fill: rank === 0 && accent ? "accent" : "ink",
+        ...(accent && rank < inkTop && wd.ink ? { ink: { char: wd.text, count: wd.ink } } : {}),
         n: wd.count,
         src: wd.srcs,
       });

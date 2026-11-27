@@ -1,7 +1,10 @@
 import {
+  ARRANGEMENTS,
+  type ArrangementId,
   CANVAS,
   DATE_STYLES,
   type DateStyleId,
+  DEFAULT_ARRANGEMENT,
   DEFAULT_DATE_STYLE,
   LIMITS,
   MAX_TEXT_ROTATION,
@@ -28,17 +31,43 @@ export interface LintInput {
   canvas: { w: number; h: number };
   layers: LintLayer[];
   /** Rendered bounds and resolved fit sizes, from the stage. */
-  measured: Record<string, { box: Box; fs?: number; core?: Box }>;
+  measured: Record<
+    string,
+    { box: Box; fs?: number; core?: Box; accent?: boolean; digits?: number; words?: number }
+  >;
+  /** Font ids the page draws with, from the stage (L17). */
+  fonts?: string[];
   /** Worst sampled contrast against the background per text layer, from the stage. */
   contrast: Record<string, number>;
   coverage: { missingKinds: string[]; lostChars: string[]; uncoveredContributors: string[] };
   hasSentences: boolean;
   /** Recent editions to compare layouts with (L7). */
-  recent?: { name: string; fingerprint: string }[];
+  recent?: { name: string; fingerprint: string; arrangement?: string }[];
   similarityThreshold?: number;
 }
 
-export type Rule = "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7" | "L8" | "L9" | "L10" | "L11";
+export type Rule =
+  | "L1"
+  | "L2"
+  | "L3"
+  | "L4"
+  | "L5"
+  | "L6"
+  | "L7"
+  | "L8"
+  | "L9"
+  | "L10"
+  | "L11"
+  | "L12"
+  | "L13"
+  | "L14"
+  | "L15"
+  | "L16"
+  | "L17"
+  | "L18"
+  | "L19"
+  | "L20"
+  | "L21";
 export interface Issue {
   rule: Rule;
   layer: string;
@@ -57,6 +86,35 @@ export const DATE_MIN_FIGURE = 160;
 export const DATE_LEAD = 1.6;
 /** A date drawn as a shape (DATE_STYLES hero "area") covers at least this share of the canvas (L9). */
 export const DATE_MIN_AREA = 0.1;
+/**
+ * The fixed skeleton of a page (L12–L21; research section 七). Shares are of the canvas width.
+ * Furniture (mark) is not an element and keeps its own margin.
+ */
+export const SKELETON = {
+  /** L12: at most this many elements (date with its meta, headline, field, question, one extra). */
+  elements: 5,
+  /** L13: whitespace between any two heroes (date, headline, field). */
+  heroGap: 0.1,
+  /** L14: margin on every side. */
+  margin: 0.08,
+  /** L15: text sizes fall into at most this many levels... */
+  sizeLevels: 3,
+  /** ...each at least this many times the next; sizes closer than SIZE_SAME are one level. */
+  sizeStep: 1.6,
+  /** L16: places the accent color appears. */
+  accents: 1,
+  /** L17: font faces on a page. */
+  fonts: 2,
+  /** L18: width of a shape arrangement. */
+  shapeWidth: 0.55,
+  /** L19: words drawn as text in a field. */
+  fieldWords: 40,
+  /** L20: text layers besides the date that show a number (the people count). */
+  numbers: 1,
+} as const;
+const SIZE_SAME = 1.15;
+const HERO_TYPES = new Set(["date", "headline", "field"]);
+
 /** How many recent editions a layout is compared with (L7). */
 export const RECENT_EDITIONS = 7;
 
@@ -72,6 +130,16 @@ export const RULES: [Rule, string][] = [
   ["L9", "日期是全页最大的字（形状类日期样式：面积 ≥ 画布的 10%）"],
   ["L10", `留白：内容占画布 ≤ ${Math.round(MAX_OCCUPANCY * 100)}%，且留出一整块空白`],
   ["L11", "除日期外只有一个主角"],
+  ["L12", `元素 ≤ ${SKELETON.elements}`],
+  ["L13", `主角两两间距 ≥ 画布宽的 ${SKELETON.heroGap * 100}%`],
+  ["L14", `四边边距 ≥ 画布宽的 ${SKELETON.margin * 100}%`],
+  ["L15", `字号最多 ${SKELETON.sizeLevels} 级，相邻 ≥ ${SKELETON.sizeStep} 倍`],
+  ["L16", `强调色每页 ${SKELETON.accents} 处`],
+  ["L17", `字体 ≤ ${SKELETON.fonts} 种`],
+  ["L18", `形状类排法宽 ≥ 画布宽的 ${SKELETON.shapeWidth * 100}%`],
+  ["L19", `碎片场 ≤ ${SKELETON.fieldWords} 个词`],
+  ["L20", "全页只有一个数字（人数）"],
+  ["L21", "连续两期排法不同"],
 ];
 
 const TEXTY = new Set<string>(TEXT_TYPES);
@@ -327,6 +395,8 @@ export function lint(input: LintInput): LintResult {
       `主角太多：${heroes.map((l) => l.id).join("、")}。只留一个，其余缩小（集句字号 < ${HERO.headlineFs}、叠写边长 < ${HERO.inkSide}、碎片场减小 top）`,
     );
 
+  skeleton(input, add, mb, fsOf);
+
   return {
     ok: issues.length === 0,
     issues,
@@ -334,4 +404,98 @@ export function lint(input: LintInput): LintResult {
     maxSimilarity,
     similarTo,
   };
+}
+
+/** L12–L21: the fixed skeleton (SKELETON). */
+function skeleton(
+  input: LintInput,
+  add: (rule: Rule, layer: string, detail: string) => void,
+  mb: (l: LintLayer) => Box,
+  fsOf: (l: LintLayer) => number | undefined,
+) {
+  const { layers: L, measured, canvas } = input;
+  const W = canvas.w;
+  const els = L.filter((l) => l.type !== "mark");
+  if (els.length > SKELETON.elements)
+    add("L12", "-", `元素 ${els.length} 个 > ${SKELETON.elements}，删掉最不要紧的一个`);
+
+  const heroBox = (l: LintLayer) => (l.type === "field" ? (measured[l.id]?.core ?? mb(l)) : mb(l));
+  const heroes = L.filter((l) => HERO_TYPES.has(l.type));
+  for (let i = 0; i < heroes.length; i++)
+    for (let j = i + 1; j < heroes.length; j++) {
+      const [a, b] = [heroBox(heroes[i]!), heroBox(heroes[j]!)];
+      const gap = Math.max(b[0] - a[0] - a[2], a[0] - b[0] - b[2], b[1] - a[1] - a[3], a[1] - b[1] - b[3]);
+      if (gap < SKELETON.heroGap * W)
+        add(
+          "L13",
+          heroes[i]!.id,
+          `与 ${heroes[j]!.id} 只隔 ${r0(gap)}px < ${r0(SKELETON.heroGap * W)}，拉开它们`,
+        );
+    }
+
+  const m = SKELETON.margin * W;
+  for (const l of els) {
+    const [x, y, w, h] = mb(l);
+    const worst = Math.min(x, y, canvas.w - x - w, canvas.h - y - h);
+    if (worst < m - 1) add("L14", l.id, `离画布边只有 ${r0(worst)}px < ${r0(m)}`);
+  }
+
+  const sizes = [
+    ...new Set(
+      L.filter((l) => TEXTY.has(l.type) && l.type !== "ink" && l.type !== "mark")
+        .map(fsOf)
+        .filter((v): v is number => v !== undefined)
+        .map(r0),
+    ),
+  ].sort((a, b) => b - a);
+  let levels = sizes.length ? 1 : 0;
+  for (let i = 1; i < sizes.length; i++) {
+    const ratio = sizes[i - 1]! / sizes[i]!;
+    if (ratio < SIZE_SAME) continue;
+    levels++;
+    if (ratio < SKELETON.sizeStep)
+      add(
+        "L15",
+        "-",
+        `字号 ${sizes[i - 1]} 和 ${sizes[i]} 只差 ${ratio.toFixed(2)} 倍，并成一级或拉开到 ${SKELETON.sizeStep} 倍`,
+      );
+  }
+  if (levels > SKELETON.sizeLevels)
+    add("L15", "-", `字号有 ${levels} 级（${sizes.join("、")}）> ${SKELETON.sizeLevels}`);
+
+  const accents = L.filter((l) => measured[l.id]?.accent);
+  if (accents.length > SKELETON.accents)
+    add(
+      "L16",
+      accents.map((l) => l.id).join(","),
+      `强调色出现在 ${accents.map((l) => l.id).join("、")}，只留一处`,
+    );
+
+  if ((input.fonts?.length ?? 0) > SKELETON.fonts)
+    add("L17", "-", `用了 ${input.fonts!.length} 种字体（${input.fonts!.join("、")}）> ${SKELETON.fonts}`);
+
+  for (const l of L.filter((x) => x.type === "field")) {
+    const arr = ARRANGEMENTS[(l.props.arrangement as ArrangementId | undefined) ?? DEFAULT_ARRANGEMENT];
+    if (arr?.shape && l.box[2] < SKELETON.shapeWidth * W)
+      add("L18", l.id, `${arr.label}宽 ${r0(l.box[2])} < ${r0(SKELETON.shapeWidth * W)}，形状要画大`);
+    const n = measured[l.id]?.words ?? 0;
+    if (n > SKELETON.fieldWords) add("L19", l.id, `碎片场写了 ${n} 个词 > ${SKELETON.fieldWords}，减小 top`);
+  }
+
+  const numbered = L.filter(
+    (l) =>
+      TEXTY.has(l.type) && !["date", "mark", "field"].includes(l.type) && (measured[l.id]?.digits ?? 0) > 0,
+  );
+  if (numbered.length > SKELETON.numbers)
+    add(
+      "L20",
+      numbered.map((l) => l.id).join(","),
+      `${numbered.map((l) => l.id).join("、")} 都有数字，只留人数一处`,
+    );
+
+  const field = L.find((l) => l.type === "field");
+  const last = [...(input.recent ?? [])].sort((a, b) => b.name.localeCompare(a.name))[0];
+  const today = field ? ((field.props.arrangement as string | undefined) ?? DEFAULT_ARRANGEMENT) : undefined;
+  if (today && last?.arrangement === today)
+    add("L21", field!.id, `上一期（${last.name}）也用了排法 ${today}，换一种`);
 }

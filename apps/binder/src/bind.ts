@@ -87,7 +87,11 @@ export async function bindEdition(opts: {
     n,
     dataset: ds,
     headline: head.headline,
-    recent: recent.map((r) => ({ name: r.date, fingerprint: r.fingerprint })),
+    recent: recent.map((r) => ({
+      name: r.date,
+      fingerprint: r.fingerprint,
+      ...(r.arrangement ? { arrangement: r.arrangement } : {}),
+    })),
   });
   log(`compose (recent ${recent.length})…`);
   const res = await composeOrFallback({ model, brief, runner, presets: skill.presets });

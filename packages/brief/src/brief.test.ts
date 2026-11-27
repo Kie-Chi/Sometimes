@@ -1,5 +1,6 @@
 import { addDays } from "@sometimes/almanac";
 import { DATE, makeDataset } from "@sometimes/fixtures";
+import { RULES } from "@sometimes/lint";
 import { PRESETS, SKILL } from "@sometimes/presets/bundled";
 import { brief, toolDefinitions } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
@@ -27,7 +28,7 @@ describe("brief", () => {
     expect(b.hours.perHour.reduce((s, x) => s + x, 0)).toBe(300);
     expect(b.guide.required).toContain("headline");
     expect(b.guide).toMatchObject({ rounds: 4, previews: 3 });
-    expect(b.guide.rules).toHaveLength(11);
+    expect(b.guide.rules).toHaveLength(RULES.length);
     expect(b.guide.style).toBe(guide);
   });
 

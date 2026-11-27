@@ -32,13 +32,13 @@
         "box": [
           72,
           120,
-          440,
+          360,
           140
         ],
         "props": {
           "direction": "h",
           "font": "kai@1",
-          "size": 28,
+          "size": 24,
           "layout": "flow",
           "credit": "none"
         }
@@ -47,9 +47,9 @@
         "id": "date",
         "type": "date",
         "box": [
-          560,
+          540,
           100,
-          300,
+          288,
           420
         ],
         "props": {
@@ -81,7 +81,7 @@
         "id": "moon",
         "type": "custom",
         "box": [
-          720,
+          700,
           720,
           110,
           110
@@ -93,8 +93,8 @@
         "type": "question",
         "box": [
           72,
-          1392,
-          760,
+          1380,
+          756,
           44
         ],
         "props": {

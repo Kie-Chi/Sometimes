@@ -11,6 +11,8 @@ export const fieldProps = z
     font: fontId.optional(),
     /** Head words (most frequent first) also shown in handwriting by an ink layer: 0–3, default 1. */
     ink: z.number().int().min(0).max(3).optional(),
+    /** Head word in the accent color (the page's one accent, L16); default true. */
+    accent: z.boolean().optional(),
   })
   .superRefine((p, ctx) => {
     const r = ARRANGEMENTS[p.arrangement].params.strict().safeParse(p.params);

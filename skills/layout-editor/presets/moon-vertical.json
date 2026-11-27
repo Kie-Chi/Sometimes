@@ -33,9 +33,9 @@
         "id": "date",
         "type": "date",
         "box": [
-          64,
+          80,
           110,
-          620,
+          460,
           330
         ],
         "props": {
@@ -47,14 +47,14 @@
         "type": "headline",
         "box": [
           72,
-          790,
-          600,
-          280
+          540,
+          460,
+          200
         ],
         "props": {
           "direction": "h",
           "font": "kai@1",
-          "size": 44,
+          "size": 38,
           "layout": "stack",
           "credit": "count"
         }
@@ -63,10 +63,10 @@
         "id": "field",
         "type": "field",
         "box": [
-          520,
-          1080,
-          340,
-          240
+          320,
+          860,
+          500,
+          460
         ],
         "props": {
           "arrangement": "circle@1",
@@ -80,14 +80,14 @@
         "type": "question",
         "box": [
           72,
-          1392,
-          760,
+          1380,
+          756,
           44
         ],
         "props": {
           "text": "{{question}}",
           "style": "foot",
-          "size": 24
+          "size": 22
         }
       }
     ]

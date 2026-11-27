@@ -5,8 +5,8 @@ const layers: LintLayer[] = [
   { id: "mark", type: "mark", box: [72, 48, 400, 32], props: {} },
   { id: "date", type: "date", box: [72, 110, 470, 300], props: {} },
   { id: "head", type: "headline", box: [72, 820, 560, 200], props: { size: "fit" } },
-  { id: "field", type: "field", box: [520, 1060, 340, 220], props: {} },
-  { id: "q", type: "question", box: [72, 1380, 700, 50], props: {} },
+  { id: "field", type: "field", box: [480, 1060, 340, 220], props: {} },
+  { id: "q", type: "question", box: [72, 1360, 700, 50], props: {} },
 ];
 const head: LintLayer["box"] = [72, 820, 540, 180];
 const base: LintInput = {
@@ -14,13 +14,125 @@ const base: LintInput = {
   layers,
   measured: {
     head: { box: head, fs: 44 },
-    field: { box: [520, 1060, 340, 220], core: [560, 1100, 260, 120] },
+    field: { box: [480, 1060, 340, 220], core: [520, 1100, 260, 120] },
   },
   contrast: { head: 9, q: 8 },
   coverage: { missingKinds: [], lostChars: [], uncoveredContributors: [] },
   hasSentences: true,
 };
 const rules = (i: LintInput) => lint(i).issues.map((x) => x.rule);
+const withLayer = (id: string, patch: Partial<LintLayer>) =>
+  layers.map((l) => (l.id === id ? { ...l, ...patch } : l));
+
+describe("skeleton rules (L12–L21)", () => {
+  it("counts elements, not furniture (L12)", () => {
+    const extra = (n: number) =>
+      Array.from({ length: n }, (_, i) => ({
+        id: `t${i}`,
+        type: "text",
+        box: [600 + i * 60, 520, 40, 40] as LintLayer["box"],
+        props: { size: 28 },
+      }));
+    expect(rules({ ...base, layers: [...layers, ...extra(1)] })).not.toContain("L12");
+    expect(rules({ ...base, layers: [...layers, ...extra(2)] })).toContain("L12");
+  });
+
+  it("keeps heroes apart (L13)", () => {
+    const near = {
+      ...base,
+      measured: { ...base.measured, head: { box: [72, 460, 540, 180] as LintLayer["box"], fs: 44 } },
+    };
+    expect(rules(near)).toContain("L13");
+    expect(rules(base)).not.toContain("L13");
+  });
+
+  it("keeps a margin on every side, except the mark (L14)", () => {
+    expect(rules({ ...base, layers: withLayer("q", { box: [40, 1360, 700, 50] }) })).toContain("L14");
+    expect(rules({ ...base, layers: withLayer("mark", { box: [36, 36, 400, 32] }) })).not.toContain("L14");
+  });
+
+  it("asks for three size levels far apart (L15)", () => {
+    const sized = (q: number, extra?: number) => ({
+      ...base,
+      layers: [
+        ...withLayer("q", { props: { size: q } }),
+        ...(extra
+          ? [{ id: "t", type: "text", box: [600, 520, 100, 40] as LintLayer["box"], props: { size: extra } }]
+          : []),
+      ],
+    });
+    expect(rules(sized(26))).not.toContain("L15");
+    expect(rules(sized(32))).toContain("L15");
+    // 44, 26 and 20 are three levels, but 26 and 20 sit too close.
+    expect(rules(sized(26, 20))).toContain("L15");
+  });
+
+  it("allows one accent, two fonts (L16, L17)", () => {
+    const acc = (...ids: string[]) => ({
+      ...base,
+      measured: {
+        ...base.measured,
+        ...Object.fromEntries(
+          ids.map((id) => [id, { box: layers.find((l) => l.id === id)!.box, accent: true }]),
+        ),
+      },
+    });
+    expect(rules(acc("field"))).not.toContain("L16");
+    expect(rules(acc("field", "q"))).toContain("L16");
+    expect(rules({ ...base, fonts: ["songti@1", "kai@1"] })).not.toContain("L17");
+    expect(rules({ ...base, fonts: ["songti@1", "kai@1", "hei@1"] })).toContain("L17");
+  });
+
+  it("draws shapes large and fields sparse (L18, L19)", () => {
+    const shape = (w: number) => ({
+      ...base,
+      layers: withLayer("field", { box: [828 - w, 1060, w, 300], props: { arrangement: "circle@1" } }),
+      measured: { ...base.measured, field: { box: [828 - w, 1060, w, 300] as LintLayer["box"] } },
+    });
+    expect(rules(shape(500))).not.toContain("L18");
+    expect(rules(shape(400))).toContain("L18");
+    // A cloud may be narrow.
+    expect(
+      rules({ ...base, layers: withLayer("field", { props: { arrangement: "cloud@1" } }) }),
+    ).not.toContain("L18");
+    const words = (n: number) => ({
+      ...base,
+      measured: { ...base.measured, field: { ...base.measured.field!, words: n } },
+    });
+    expect(rules(words(40))).not.toContain("L19");
+    expect(rules(words(41))).toContain("L19");
+  });
+
+  it("shows one number besides the date (L20)", () => {
+    const num = (...ids: string[]) => ({
+      ...base,
+      measured: {
+        ...base.measured,
+        ...Object.fromEntries(
+          ids.map((id) => [
+            id,
+            { ...(base.measured[id] ?? { box: layers.find((l) => l.id === id)!.box }), digits: 1 },
+          ]),
+        ),
+      },
+    });
+    expect(rules(num("head", "date", "mark", "field"))).not.toContain("L20");
+    expect(rules(num("head", "q"))).toContain("L20");
+  });
+
+  it("changes the arrangement from the last edition (L21)", () => {
+    const recent = (arrangement: string) => ({
+      ...base,
+      layers: withLayer("field", { props: { arrangement: "grid@1" } }),
+      recent: [
+        { name: "2026-11-25", fingerprint: "", arrangement: "grid@1" },
+        { name: "2026-11-26", fingerprint: "", arrangement },
+      ],
+    });
+    expect(rules(recent("cloud@1"))).not.toContain("L21");
+    expect(rules(recent("grid@1"))).toContain("L21");
+  });
+});
 
 describe("lint", () => {
   it("passes a clean composition", () => {
@@ -61,7 +173,7 @@ describe("lint", () => {
       box: [700 + i * 30, 1300, 20, 20] as [number, number, number, number],
       props: {},
     }));
-    expect(rules({ ...base, layers: [...layers, ...many] })).toEqual(["L6"]);
+    expect(rules({ ...base, layers: [...layers, ...many] })).toContain("L6");
     expect(rules({ ...base, recent: [{ name: "昨天", fingerprint: fingerprint(layers) }] })).toEqual(["L7"]);
     expect(
       rules({
@@ -78,14 +190,14 @@ describe("lint", () => {
       box: [800, 1300 + i * 30, 20, 20] as LintLayer["box"],
       props: { kind: "circle" },
     }));
-    expect(rules({ ...base, layers: [...layers, ...pad] })).toEqual(["L6"]);
+    expect(rules({ ...base, layers: [...layers, ...pad] })).toContain("L6");
     const sized = (date: number, fs: number) => ({
       ...base,
       measured: { ...base.measured, date: { box: layers[1]!.box, fs: date }, head: { box: head, fs } },
     });
     expect(rules(sized(240, 64))).toEqual([]);
     expect(rules(sized(120, 40))).toEqual(["L9"]);
-    expect(rules(sized(240, 160))).toEqual(["L9"]);
+    expect(rules(sized(240, 160))).toContain("L9");
   });
 
   it("checks a shape-drawn date by its area (L9)", () => {
@@ -106,7 +218,7 @@ describe("lint", () => {
       ...base,
       measured: { ...base.measured, field: { box: [72, 440, 790, 360] as LintLayer["box"] } },
     };
-    expect(rules(loud)).toEqual(["L10", "L11"]);
+    expect(rules(loud).filter((r) => r === "L10" || r === "L11")).toEqual(["L10", "L11"]);
     const crowded = {
       ...base,
       layers: [
@@ -116,12 +228,12 @@ describe("lint", () => {
       ],
       measured: { ...base.measured, head: { box: head, fs: 30 } },
     };
-    expect(rules(crowded)).toEqual(["L10"]);
+    expect(rules(crowded).filter((r) => r === "L10" || r === "L11")).toEqual(["L10"]);
     const two = {
       ...base,
       layers: [
         ...layers,
-        { id: "ink", type: "ink", box: [600, 450, 260, 300] as LintLayer["box"], props: {} },
+        { id: "ink", type: "ink", box: [568, 450, 260, 300] as LintLayer["box"], props: {} },
       ],
     };
     expect(rules(two)).toEqual(["L11"]);
