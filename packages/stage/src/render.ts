@@ -8,6 +8,8 @@ export interface Measured {
   box: [number, number, number, number];
   /** Resolved font size for `fit` layers. */
   fs?: number;
+  /** Fields: bounds of the words and glyphs only (dots and micro text are texture). */
+  core?: [number, number, number, number];
 }
 
 export interface StageHandle {
@@ -216,12 +218,23 @@ export function render(
     measure() {
       const out: Record<string, Measured> = {};
       for (const el of stage.querySelectorAll<HTMLElement>(".sm-layer")) {
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const rects = [
-          ...range.getClientRects(),
-          ...[...el.querySelectorAll("svg,img")].map((e) => e.getBoundingClientRect()),
-        ].filter((r) => r.width > 0 && r.height > 0);
+        // Every descendant box and text run, except inside inline SVG: an SVG counts as its own
+        // box (its text runs report the font's full line box, far larger than the glyphs).
+        const found: DOMRect[] = [];
+        const walk = (n: Node) => {
+          for (const c of n.childNodes) {
+            if (c.nodeType === Node.TEXT_NODE) {
+              const r = document.createRange();
+              r.selectNodeContents(c);
+              found.push(...r.getClientRects());
+            } else if (c instanceof Element) {
+              found.push(...c.getClientRects());
+              if (c.localName !== "svg") walk(c);
+            }
+          }
+        };
+        walk(el);
+        const rects = found.filter((r) => r.width > 0 && r.height > 0);
         if (!rects.length) continue;
         const x0 = Math.min(...rects.map((r) => r.left));
         const y0 = Math.min(...rects.map((r) => r.top));
@@ -230,7 +243,20 @@ export function render(
         out[el.dataset.id!] = {
           box: toCanvas(new DOMRect(x0, y0, x1 - x0, y1 - y0)),
           ...(el.dataset.fs ? { fs: Number(el.dataset.fs) } : {}),
+          // The date draws its own figure; report that size so lint can rank it (L9).
+          ...(el.querySelector<HTMLElement>("[data-fig]")
+            ? { fs: Number(el.querySelector<HTMLElement>("[data-fig]")!.dataset.fig) }
+            : {}),
         };
+        const core = el.querySelector<HTMLElement>("[data-core]")?.dataset.core?.split(",").map(Number);
+        const lb = input.layers.find((l) => l.id === el.dataset.id)?.box;
+        if (core?.length === 4 && lb)
+          out[el.dataset.id!]!.core = [
+            lb[0] + core[0]!,
+            lb[1] + core[1]!,
+            core[2]! - core[0]!,
+            core[3]! - core[1]!,
+          ];
       }
       return out;
     },

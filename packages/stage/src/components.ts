@@ -1,5 +1,5 @@
 import type { SIZE_TOKENS, Theme } from "@sometimes/spec";
-import { decode, glyphPath, inkOpacity } from "@sometimes/strokes";
+import { decode, glyphPath, inkMedoid, normalize } from "@sometimes/strokes";
 import type { StageData, StageLayer } from "./types";
 
 export const SERIF = "Source Han Serif SC, Noto Serif CJK SC, Songti SC, STSong, serif";
@@ -38,24 +38,44 @@ export function glyphSvg(
   return `<path transform="${t}" d="${strokesPath(strokes)}" fill="${o.fill ?? "currentColor"}" opacity="${o.op ?? 0.9}"/>`;
 }
 
-/** Overlay of handwritten copies of one character, centered at (x, y). */
+/** Copies drawn behind the main stroke of an overlay. */
+export const INK_GHOSTS = 6;
+
+const inkCache = new WeakMap<readonly number[][][], { main: string; ghosts: string[] }>();
+
+/**
+ * Handwritten copies of one character, centered at (x, y): the most typical copy (medoid) drawn
+ * crisp, a few others aligned behind it, faint and blurred. Every copy is scaled to its own bounds
+ * first, so the strokes roughly coincide instead of smearing into a blot.
+ */
 export function inkSvg(
-  items: number[][][],
-  count: number,
+  items: readonly number[][][],
+  _count: number,
   x: number,
   y: number,
   size: number,
-  o: { fan?: number; fill?: string } = {},
+  o: { fill?: string } = {},
 ) {
-  const op = inkOpacity(count);
-  return items
-    .map((s, i) => {
-      const g = glyphSvg(s, x, y, size, { op, ...(o.fill ? { fill: o.fill } : {}) });
-      return o.fan
-        ? `<g transform="rotate(${((i - items.length / 2) * o.fan).toFixed(2)} ${x} ${y})">${g}</g>`
-        : g;
-    })
-    .join("");
+  let paths = inkCache.get(items);
+  if (!paths) {
+    const glyphs = items.map((s) => normalize(decode(s)));
+    const k = inkMedoid(glyphs);
+    paths = {
+      main: glyphPath(glyphs[k] ?? []),
+      ghosts: glyphs
+        .filter((_, i) => i !== k)
+        .slice(0, INK_GHOSTS)
+        .map((g) => glyphPath(g)),
+    };
+    inkCache.set(items, paths);
+  }
+  const fill = o.fill ?? "currentColor";
+  const t = `translate(${(x - size / 2).toFixed(1)} ${(y - size / 2).toFixed(1)}) scale(${(size / 256).toFixed(4)})`;
+  // The blur is in cell units (inside the scale), so it keeps its look at any size.
+  const ghosts = paths.ghosts.length
+    ? `<filter id="sm-ink-blur" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur stdDeviation="2.6"/></filter><g filter="url(#sm-ink-blur)" fill="${fill}" opacity=".16">${paths.ghosts.map((d) => `<path d="${d}"/>`).join("")}</g>`
+    : "";
+  return `<g transform="${t}">${ghosts}<path d="${paths.main}" fill="${fill}" opacity=".88"/></g>`;
 }
 
 export interface Ctx {
@@ -80,47 +100,85 @@ export const RENDERERS: Record<string, Renderer> = {
     if (s === "seal")
       return `<div style="width:100%;height:100%;background:${C.accent};color:${C.paper};border-radius:8px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font:700 ${Math.round(l.box[2] * 0.34)}px ${SERIF};letter-spacing:.1em">有时</div>`;
     if (s === "corner")
-      return `<div style="font:20px ${SERIF};letter-spacing:.3em;color:${C.muted}">有时　No.${no}</div>`;
+      return `<div style="font:20px ${SERIF};letter-spacing:.3em;color:${C.muted};white-space:nowrap">有时　No.${no}</div>`;
     if (s === "spine")
       return `<div style="height:100%;background:currentColor;display:flex;justify-content:center;padding-top:16px;box-sizing:border-box"><div style="writing-mode:vertical-rl;color:${C.paper};font:22px ${SERIF};letter-spacing:.4em">有时 · No.${no}</div></div>`;
-    return `<div style="display:flex;justify-content:space-between;align-items:flex-end;height:100%;box-sizing:border-box;font:22px ${SERIF};letter-spacing:.2em;padding-bottom:6px"><b>有时</b><span>No.${no}</span></div>`;
+    return `<div style="display:flex;justify-content:space-between;align-items:flex-end;height:100%;box-sizing:border-box;font:20px ${SERIF};letter-spacing:.3em;color:${C.muted};white-space:nowrap"><span>有时</span><span>No.${no}</span></div>`;
   },
   date(l, { theme: C, data }) {
     const p = l.props;
     const s = str(p, "style", "giant");
     const d = data.date;
+    const a = data.almanac;
     const [, , w, h] = l.box;
-    const cn = p.numerals === "cn";
+    const vertical = s === "vertical";
+    const cn = vertical || p.numerals === "cn";
     const day = cn ? d.dayCn : String(d.day);
-    if (s === "stack")
-      return `<div style="font:900 ${Math.round(Math.min(h * 0.45, w * 0.2))}px/1.5 ${SERIF};letter-spacing:-.02em">${d.month}<span style="color:${C.accent}">·</span>${d.day}</div><div style="font:26px ${SERIF};margin-top:8px;letter-spacing:.15em">${d.weekdayCn} · ${esc(data.almanac.jieqi.current)}</div>`;
-    if (s === "vertical")
-      return `<div style="writing-mode:vertical-rl;${FS};font-family:${KAI};line-height:1.3;letter-spacing:.12em;height:100%">${d.fullCn}<span style="font-size:.6em;color:${C.accent};margin-top:.6em">${d.weekdayCn}</span></div>`;
-    if (s === "ring") {
-      const D = Math.min(w, h);
-      return `<div style="width:${D}px;height:${D}px;box-sizing:border-box;border:3px solid currentColor;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:auto"><div style="font:900 ${Math.round(D * (cn ? 0.3 : 0.42))}px/1.3 ${SERIF}">${day}</div><div style="font:${Math.max(20, Math.round(D * 0.075))}px/1.5 ${SERIF};letter-spacing:.15em">${d.monthCn} · <span style="color:${C.accent}">${d.weekdayCn}</span></div></div>`;
+    const end = p.align === "end";
+    const center = s === "ring";
+    // The solar term is only worth printing on the day it begins.
+    const term = a.jieqi.dayIndex === 1 ? a.jieqi.current : "";
+    const info = [
+      `<b style="font-size:34px;font-weight:600">${d.monthCn}</b>`,
+      d.weekdayCn,
+      p.lunar
+        ? `<span style="font-size:22px;color:${C.muted}">农历${a.lunar.month}${a.lunar.day}</span>`
+        : "",
+      term ? `<span style="font-size:22px;color:${C.accent};letter-spacing:.3em">${term}</span>` : "",
+    ].filter(Boolean);
+    const n = [...day].length;
+    const em = cn ? 1 : 0.56;
+    // SVG text on an explicit baseline, so the box is the figure itself and not the font's tall
+    // line box (which would read as overflow under L2).
+    const fig = (fs: number) => {
+      const f = Math.max(20, Math.floor(fs));
+      const font = `font-family="${cn ? KAI : SERIF}" font-size="${f}" font-weight="${cn ? 400 : 300}" fill="currentColor"`;
+      if (vertical) {
+        const H = Math.ceil(f * n);
+        const chars = [...day]
+          .map(
+            (ch, i) =>
+              `<text x="${f / 2}" y="${((i + 0.86) * f).toFixed(1)}" text-anchor="middle" ${font}>${esc(ch)}</text>`,
+          )
+          .join("");
+        return `<svg data-fig="${f}" width="${f}" height="${H}" viewBox="0 0 ${f} ${H}" style="display:block;flex:none;overflow:visible">${chars}</svg>`;
+      }
+      const W = Math.ceil(f * n * em);
+      const H = Math.ceil(f * (cn ? 0.92 : 0.74));
+      return `<svg data-fig="${f}" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" style="display:block;flex:none;overflow:visible"><text x="${end ? W : 0}" y="${cn ? (f * 0.8).toFixed(1) : H}" text-anchor="${end ? "end" : "start"}" letter-spacing="${cn ? 0 : -0.03 * f}" ${font}>${esc(day)}</text></svg>`;
+    };
+    const side = (extra: string) =>
+      `<div style="font:26px/1.6 ${SERIF};letter-spacing:.12em;white-space:nowrap;text-align:${end ? "right" : center ? "center" : "left"};${extra}">${info.join("<br>")}</div>`;
+    if (vertical) {
+      const fs = Math.min(w - 82, (h * 0.97) / n);
+      const col = `<div style="writing-mode:vertical-rl;font:24px/1.6 ${SERIF};letter-spacing:.2em;white-space:nowrap">${info.join("　")}</div>`;
+      return `<div style="display:flex;flex-direction:${end ? "row-reverse" : "row"};gap:18px;height:100%">${fig(fs)}${col}</div>`;
     }
-    const big = Math.round(cn ? Math.min(h * 0.5, w * 0.3) : Math.min(h * 0.64, w * 0.4));
-    return `<div style="display:flex;align-items:flex-end;gap:24px;height:100%"><div style="font:900 ${big}px/1.5 ${SERIF};letter-spacing:-.05em">${day}</div><div style="font:26px/1.55 ${SERIF};padding-bottom:8px">${d.monthCn}<br><b style="color:${C.accent}">${d.weekdayCn}</b></div></div>`;
+    if (s === "giant") {
+      const fs = Math.min(h / 0.76, (w - 170) / (n * em));
+      return `<div style="display:flex;flex-direction:${end ? "row-reverse" : "row"};align-items:flex-start;gap:22px;height:100%">${fig(fs)}${side("")}</div>`;
+    }
+    // stack / ring: the figure with its lines below, ring centred.
+    const infoH = 60 + (info.length - 1) * 42;
+    const fs = Math.min((h - infoH) / 0.78, w / (n * em));
+    return `<div style="display:flex;flex-direction:column;align-items:${end ? "flex-end" : center ? "center" : "flex-start"};height:100%">${fig(fs)}${side("margin-top:14px")}</div>`;
   },
   almanac(l, { theme: C, data }) {
     const p = l.props;
     const a = data.almanac;
-    const boxed =
-      p.style === "boxed" ? "border:1.5px solid currentColor;padding:10px;box-sizing:border-box;" : "";
-    // "sun" is still accepted in old specs but no longer printed.
+    // "sun" is still accepted in old specs but no longer printed; the solar term only on its first day.
     const fields = Array.isArray(p.fields) ? (p.fields as string[]) : ["lunar", "jieqi"];
     const v = p.direction !== "h";
     const parts = [
       fields.includes("lunar") ? `农历${a.lunar.month}${a.lunar.day}` : "",
       fields.includes("ganzhi") ? `${a.lunar.yearGanzhi}${a.lunar.zodiac}年` : "",
-      fields.includes("jieqi")
-        ? `<span style="color:${C.accent}${v ? ";font-weight:700" : ""}">${a.jieqi.current}</span>`
+      fields.includes("jieqi") && a.jieqi.dayIndex === 1
+        ? `<span style="color:${C.accent}">${a.jieqi.current}</span>`
         : "",
     ].filter(Boolean);
     if (!v)
-      return `<div style="${boxed}font:20px/1.6 ${SERIF};color:${C.muted};letter-spacing:.1em">${parts.join(" · ")}</div>`;
-    return `<div style="${boxed}writing-mode:vertical-rl;height:100%;box-sizing:border-box;font:20px/1.5 ${SERIF};letter-spacing:.16em;${boxed ? "" : "padding-top:12px"}">${parts.join("　")}</div>`;
+      return `<div style="font:20px/1.6 ${SERIF};color:${C.muted};letter-spacing:.1em;white-space:nowrap">${parts.join(" · ")}</div>`;
+    return `<div style="writing-mode:vertical-rl;height:100%;box-sizing:border-box;font:20px/1.5 ${SERIF};letter-spacing:.16em;color:${C.muted}">${parts.join("　")}</div>`;
   },
   headline(l, { theme: C, data }) {
     const p = l.props;
@@ -138,10 +196,14 @@ export const RENDERERS: Record<string, Renderer> = {
         : "";
     const cap =
       credit === "count"
-        ? `<span style="display:block;font:20px ${SERIF};color:${C.muted};letter-spacing:.15em;${v ? "margin-top:1.2em" : "margin-top:.6em"}">集自 ${n} 位读者</span>`
+        ? `<span style="display:block;font:20px ${SERIF};color:${C.muted};letter-spacing:.15em;white-space:nowrap;${v ? "margin-top:1.2em" : "margin-top:.6em"}">集自 ${n} 位读者</span>`
         : "";
-    const piece = (x: { text: string; src: string }, i: number, extra: string) =>
-      `<span data-src="${esc(x.src)}" style="${em(i)}${extra}">${esc(x.text)}${i < n - 1 ? "，" : "。"}${dot}</span>`;
+    // The last two characters, the punctuation and the credit dot never break apart (no orphans).
+    const piece = (x: { text: string; src: string }, i: number, extra: string) => {
+      const cs = [...x.text];
+      const tail = `<span style="white-space:nowrap">${esc(cs.splice(-2).join(""))}${i < n - 1 ? "，" : "。"}${dot}</span>`;
+      return `<span data-src="${esc(x.src)}" style="${em(i)}${extra}">${esc(cs.join(""))}${tail}</span>`;
+    };
     if (lay === "scatter")
       return `<div style="position:relative;width:100%;height:100%;${FS};font-family:${f};line-height:1.3">${pieces
         .map((x, i) =>
@@ -155,27 +217,53 @@ export const RENDERERS: Record<string, Renderer> = {
     const body = pieces.map((x, i) => piece(x, i, lay === "stack" ? "display:block;" : "")).join("");
     return `<div style="${v ? "writing-mode:vertical-rl;height:100%;" : ""}${FS};font-family:${f};line-height:1.3;letter-spacing:.06em">${body}${cap}</div>`;
   },
-  field(l, { theme: C, data, uid }) {
+  field(l, { theme: C, uid }) {
     const [, , w, h] = l.box;
     const items = l.field?.items ?? [];
     let defs = "";
     let body = "";
     const fillOf = (f?: string) => (f === "accent" ? C.accent : f === "muted" ? C.muted : "currentColor");
+    // Bounds of the words and glyphs (dots and micro text read as texture, not as content): lint
+    // uses them to measure whitespace (L10) and how loud the field is (L11).
+    let core = [
+      Number.POSITIVE_INFINITY,
+      Number.POSITIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+      Number.NEGATIVE_INFINITY,
+    ];
+    const grow = (x: number, y: number, hw: number, hh: number) => {
+      core = [
+        Math.min(core[0]!, x - hw),
+        Math.min(core[1]!, y - hh),
+        Math.max(core[2]!, x + hw),
+        Math.max(core[3]!, y + hh),
+      ];
+    };
     items.forEach((it, i) => {
-      if (it.k === "micro") {
+      if (it.k === "dust") {
+        // Radius and opacity vary by index only, so the same data always draws the same dust.
+        for (let j = 0; j < it.src.length; j++) {
+          const r = 1.3 + ((j * 37) % 13) / 10;
+          const op = 0.2 + ((j * 53) % 25) / 100;
+          body += `<circle data-src="${esc(it.src[j]!)}" cx="${it.p[2 * j]}" cy="${it.p[2 * j + 1]}" r="${r.toFixed(1)}" fill="currentColor" opacity="${op.toFixed(2)}"/>`;
+        }
+      } else if (it.k === "micro") {
         const id = `${uid}-${l.id}-m${i}`;
         defs += `<path id="${id}" d="${esc(it.d)}"/>`;
-        body += `<text font-size="11" fill="${C.muted}" opacity=".45" font-family="${KAI}" data-src="${esc(it.src.join(" "))}"><textPath href="#${id}">${esc(it.t)}</textPath></text>`;
+        body += `<text font-size="14" fill="${C.muted}" opacity=".5" font-family="${KAI}" data-src="${esc(it.src.join(" "))}"><textPath href="#${id}">${esc(it.t)}</textPath></text>`;
       } else if (it.k === "glyph") {
         if (typeof it.strokes === "string") return;
+        grow(it.x, it.y, it.size / 2, it.size / 2);
         body += `<g data-src="${esc(it.src.join(" "))}">${glyphSvg(it.strokes, it.x, it.y, it.size, { rot: it.rot, op: it.op })}</g>`;
-      } else if (it.ink && typeof it.ink === "object" && data.inks[it.ink.char]) {
-        const ink = data.inks[it.ink.char]!;
-        body += `<g data-src="${esc((it.src ?? []).join(" "))}">${inkSvg(ink.items, ink.count, it.x, it.y, it.size, { fill: fillOf(it.fill) })}</g>`;
       } else {
-        const attr = `font-size="${it.size}" fill="${fillOf(it.fill)}" opacity="${it.op}" font-family="${FONTS[it.font ?? "serif"]}" font-weight="${it.weight ?? 400}" text-anchor="middle" dominant-baseline="central"`;
+        // A word people also wrote by hand prints like the others, marked only by the accent color;
+        // the handwriting itself belongs to the ink layer.
+        const attr = `font-size="${it.size}" fill="${fillOf(it.ink ? "accent" : it.fill)}" opacity="${it.op}" font-family="${FONTS[it.font ?? "serif"]}" font-weight="${it.weight ?? 400}" text-anchor="middle" dominant-baseline="central"`;
         const src = esc((it.src ?? []).join(" "));
         const chars = [...it.t];
+        const len = chars.length * it.size * 0.52;
+        if (it.vertical) grow(it.x, it.y, it.size * 0.52, len);
+        else grow(it.x, it.y, len, it.size * 0.54);
         if (it.vertical) {
           const y0 = it.y - (it.size * 1.04 * chars.length) / 2;
           body += `<g data-src="${src}">${chars.map((ch, j) => `<text x="${it.x}" y="${(y0 + it.size * (j * 1.04 + 0.52)).toFixed(1)}" ${attr}>${esc(ch)}</text>`).join("")}</g>`;
@@ -183,7 +271,10 @@ export const RENDERERS: Record<string, Renderer> = {
           body += `<text data-src="${src}" x="${it.x}" y="${it.y}" ${attr}${it.rot ? ` transform="rotate(${it.rot} ${it.x} ${it.y})"` : ""}>${esc(it.t)}</text>`;
       }
     });
-    return svg(w, h, body, defs);
+    const tag = Number.isFinite(core[0])
+      ? `<i data-core="${core.map((v, k) => Math.round(Math.max(0, Math.min(k % 2 ? h : w, v!)))).join(",")}" style="display:none"></i>`
+      : "";
+    return tag + svg(w, h, body, defs);
   },
   ink(l, { theme: C, data }) {
     const p = l.props;
@@ -195,11 +286,12 @@ export const RENDERERS: Record<string, Renderer> = {
     const s = Math.min(w, h - capH);
     let body = "";
     if (p.layout === "grid") {
-      const n = ink.items.length;
+      const items = ink.items.slice(0, 9);
+      const n = items.length;
       const cols = Math.ceil(Math.sqrt((n * w) / (h - capH)));
       const rows = Math.ceil(n / cols);
       const cs = Math.min(w / cols, (h - capH) / rows);
-      ink.items.forEach((st, i) => {
+      items.forEach((st, i) => {
         body += glyphSvg(
           st,
           (w - cols * cs) / 2 + (i % cols) * cs + cs / 2,
@@ -208,9 +300,9 @@ export const RENDERERS: Record<string, Renderer> = {
           { op: 0.85 },
         );
       });
-    } else body = inkSvg(ink.items, ink.count, w / 2, s / 2, s, p.layout === "fan" ? { fan: 1.4 } : {});
+    } else body = inkSvg(ink.items, ink.count, w / 2, s / 2, s); // "fan" is kept for old specs, drawn as overlay
     const caption = capH
-      ? `<div style="position:absolute;left:0;right:0;bottom:0;text-align:center;font:28px ${SERIF};letter-spacing:.2em"><b style="color:${C.accent}">${ink.people}</b> 人写了这个字</div>`
+      ? `<div style="position:absolute;left:0;right:0;bottom:0;text-align:center;font:24px ${SERIF};letter-spacing:.15em;white-space:nowrap;color:${C.muted}"><b style="color:${C.accent}">${ink.people}</b> 人写了这个字</div>`
       : "";
     return `<div data-src="${esc(ink.srcs.join(" "))}" style="position:absolute;inset:0">${svg(w, h, body)}</div>${caption}`;
   },
@@ -219,12 +311,13 @@ export const RENDERERS: Record<string, Renderer> = {
     const role = str(p, "role", "note");
     const b = str(p, "badge", role === "yi" || role === "ji" ? "circle" : "none");
     const v = p.direction === "v";
+    // Badges render as a plain character: no filled shapes on the page.
     const badge =
-      b === "none"
+      b === "none" || (role !== "yi" && role !== "ji")
         ? ""
-        : `<span style="display:inline-block;width:1.5em;height:1.5em;line-height:1.5em;text-align:center;border-radius:${b === "circle" ? "50%" : "3px"};color:${C.paper};background:${role === "ji" ? C.ink : C.accent};font-size:.8em;margin-${v ? "bottom" : "right"}:.5em;vertical-align:.1em"><span style="color:${C.paper}">${role === "ji" ? "忌" : "宜"}</span></span>`;
+        : `<span style="color:${role === "ji" ? C.muted : C.accent};margin-${v ? "bottom" : "right"}:.35em">${role === "ji" ? "忌" : "宜"}</span>`;
     const font = FONTS[str(p, "font", role === "note" ? "serif" : "kai")];
-    return `<div style="${FS};line-height:1.5;font-family:${font};${role === "note" ? `color:${C.muted};` : ""}${v ? "writing-mode:vertical-rl;height:100%;" : ""}">${badge}${esc(p.text)}</div>`;
+    return `<div style="${FS};line-height:1.5;font-family:${font};${role === "note" ? `color:${C.muted};` : ""}${v ? "writing-mode:vertical-rl;height:100%;letter-spacing:.12em;" : ""}${v && badge ? "white-space:nowrap;" : ""}">${badge}${esc(p.text)}</div>`;
   },
   stat(l, { theme: C, data }) {
     const p = l.props;
@@ -304,7 +397,11 @@ export const RENDERERS: Record<string, Renderer> = {
   question(l, { theme: C, data }) {
     const p = l.props;
     const st = str(p, "style", "bar");
-    const q = esc(p.text);
+    // Keep the last three characters together so the question never ends on an orphan.
+    const qt = [...String(p.text ?? "")];
+    const q = `${esc(qt.slice(0, -3).join(""))}<span style="white-space:nowrap">${esc(qt.slice(-3).join(""))}</span>`;
+    if (st === "foot")
+      return `<div style="${FS};line-height:1.5;font-family:${KAI};color:${C.muted};letter-spacing:.06em">${q}</div>`;
     const lab = `<div style="font:20px ${SERIF};color:${C.muted};letter-spacing:.3em">明日一问</div>`;
     const s = data.stats;
     const stats =
@@ -312,12 +409,10 @@ export const RENDERERS: Record<string, Renderer> = {
         ? ""
         : `<div style="font:20px ${SERIF};color:${C.muted};margin-top:8px">${s.fragments.toLocaleString("en-US")} 片碎片 · ${s.contributors} 位作者 · ${s.sites} 个站点</div>`;
     const body = `<div style="${FS};line-height:1.4;font-family:${KAI};margin-top:6px">${q}</div>`;
-    if (st === "card")
-      return `<div style="height:100%;box-sizing:border-box;border:2px solid currentColor;border-radius:4px;padding:14px 20px;background:${rgba(C.ink, 0.04)}">${lab}${body}${stats}</div>`;
+    // card and stamp are kept for old specs but drawn without frames.
     if (st === "vertical")
       return `<div style="writing-mode:vertical-rl;height:100%">${lab}<div style="${FS};line-height:1.4;font-family:${KAI};margin-right:6px">${q}</div></div>`;
-    if (st === "stamp")
-      return `<div style="height:100%;box-sizing:border-box;border:3px double ${C.accent};color:${C.accent};padding:10px 18px;display:flex;flex-direction:column;justify-content:center"><div style="font:20px ${SERIF};letter-spacing:.3em">明日一问</div><div style="${FS};line-height:1.4;font-family:${KAI}">${q}</div></div>`;
+    if (st === "stamp") return `<div style="color:${C.accent}">${lab}${body}</div>`;
     return `<div>${lab}${body}${stats}</div>`;
   },
 };
