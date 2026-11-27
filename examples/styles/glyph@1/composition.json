@@ -1,0 +1,68 @@
+{
+  "source": "preset",
+  "preset": "yi-glyph-day",
+  "n": 100,
+  "doc": {
+    "theme": {
+      "preset": "night"
+    },
+    "background": {
+      "generator": "stars@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [72, 56, 400, 30],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [72, 110, 756, 260],
+        "props": {
+          "style": "masthead@1",
+          "params": {
+            "weight": "regular"
+          },
+          "font": "songti@1"
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [170, 520, 560, 520],
+        "props": {
+          "arrangement": "glyph@1",
+          "params": {
+            "top": 10
+          }
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [72, 1200, 640, 60],
+        "props": {
+          "direction": "h",
+          "layout": "flow",
+          "credit": "none",
+          "font": "kai@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [72, 1384, 756, 44],
+        "props": {
+          "text": "明天想听你说：今年最想撤回的一句话？",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}

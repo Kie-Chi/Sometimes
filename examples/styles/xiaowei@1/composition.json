@@ -1,0 +1,69 @@
+{
+  "source": "preset",
+  "preset": "jia-xiaowei-circle",
+  "n": 100,
+  "doc": {
+    "theme": {
+      "preset": "paper"
+    },
+    "background": {
+      "generator": "inkflow@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [72, 56, 400, 30],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [520, 110, 308, 340],
+        "props": {
+          "style": "numeral@1",
+          "params": {
+            "info": "below"
+          },
+          "font": "xiaowei@1",
+          "align": "end"
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [72, 150, 340, 260],
+        "props": {
+          "direction": "h",
+          "layout": "stack",
+          "credit": "count",
+          "font": "songti@1",
+          "size": 36
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [72, 660, 520, 540],
+        "props": {
+          "arrangement": "circle@1",
+          "params": {
+            "top": 9
+          }
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [72, 1384, 756, 44],
+        "props": {
+          "text": "明天想听你说：今年最想撤回的一句话？",
+          "style": "foot",
+          "size": 22
+        }
+      }
+    ]
+  }
+}

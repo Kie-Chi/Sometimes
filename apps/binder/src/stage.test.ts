@@ -141,6 +141,21 @@ describe("stage runner", () => {
     expect(r.issues.filter((i) => i.rule === "L5").length).toBeGreaterThan(3);
   }, 90_000);
 
+  it.each(["2026-11-27", "2026-12-09"])(
+    "every preset passes lint with its real fonts on %s",
+    async (date) => {
+      const d = makeDataset(300, { date });
+      const runner = stageRunner(stage, { date, n: 300, dataset: d, headline: d.headline, recent: [] });
+      const failed: string[] = [];
+      for (const p of PRESETS) {
+        const res = await runner.run(p.build(d.editor), { preview: false, customSrc: {} });
+        for (const i of res.issues) failed.push(`${p.id} ${i.rule} ${i.detail}`);
+      }
+      expect(failed).toEqual([]);
+    },
+    120_000,
+  );
+
   it("renders a layout the same whatever the page drew before (NFR-4)", async () => {
     // GPU rasterization made text edges depend on earlier frames (seen with a vertical date).
     const fresh = await openStage();

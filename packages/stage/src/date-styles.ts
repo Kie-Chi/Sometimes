@@ -47,7 +47,7 @@ function infoLines(l: StageLayer, { theme: C, data }: Ctx) {
     l.props.lunar
       ? `<span style="font-size:22px;color:${C.muted}">农历${a.lunar.month}${a.lunar.day}</span>`
       : "",
-    term ? `<span style="font-size:22px;color:${C.accent};letter-spacing:.3em">${term}</span>` : "",
+    term ? `<span style="font-size:22px;color:${C.muted};letter-spacing:.3em">${term}</span>` : "",
   ].filter(Boolean);
 }
 

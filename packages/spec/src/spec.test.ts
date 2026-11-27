@@ -213,6 +213,11 @@ describe("fonts", () => {
       expect(f.roles.length).toBeGreaterThan(0);
     }
     for (const role of FONT_ROLES) expect(FONTS[DEFAULT_FONT[role]].roles).toContain(role);
+    // Fallbacks go unquoted into style attributes: a word starting with a digit ("Bodoni 72")
+    // would void the whole font-family and silently draw the inherited font instead.
+    for (const f of FONT_DEFS)
+      for (const name of f.fallback.split(","))
+        expect(name.trim()).toMatch(/^[A-Za-z][\w-]*( [A-Za-z][\w-]*)*$/);
     expect(Object.keys(listComponents().fonts)).toEqual(FONT_DEFS.map((f) => f.id));
   });
 

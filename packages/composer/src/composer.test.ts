@@ -5,6 +5,7 @@ import { PRESETS, SKILL } from "@sometimes/presets/bundled";
 import type { CompositionInput } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
 import {
+  arrangementOf,
   call,
   compose,
   composeOrFallback,
@@ -227,6 +228,10 @@ describe("fallback", () => {
     const all = PRESETS.map((p, i) => recentEntry(`d${i}`, p.build(ds.editor), p.id));
     const forced = pickFallback(["jia-numeral-cloud", "yi-month-circle"].map(preset), all, "s1", ds.editor);
     expect(forced.similarity).toBe(1);
+    // Never the last edition's arrangement while another is fresh (L21).
+    const last = recentEntry("2026-11-26", preset("jia-numeral-cloud").build(ds.editor));
+    for (const seed of ["a", "b", "c", "d", "e"])
+      expect(arrangementOf(pickFallback(PRESETS, [last], seed, ds.editor).doc)).not.toBe("cloud@1");
     expect(DATE).toBe(ds.date);
   });
 });

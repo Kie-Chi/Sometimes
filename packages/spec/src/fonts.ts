@@ -94,7 +94,7 @@ export const FONT_DEFS = [
     label: "波多尼（Bodoni Moda）",
     purpose: "粗细对比强烈的西文衬线，只用于阿拉伯数字的大日数，像杂志封面",
     roles: ["day"],
-    fallback: "Didot, Bodoni 72, serif",
+    fallback: "Didot, serif",
     weights: [400, 900],
     license: "OFL-1.1",
     home: "https://github.com/indestructible-type/Bodoni",

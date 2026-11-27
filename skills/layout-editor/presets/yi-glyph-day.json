@@ -45,9 +45,9 @@
         "type": "field",
         "box": [
           170,
-          500,
+          520,
           560,
-          600
+          520
         ],
         "props": {
           "arrangement": "glyph@1",

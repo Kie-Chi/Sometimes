@@ -2,17 +2,19 @@
   "source": "agent",
   "doc": {
     "theme": {
-      "preset": "paper",
-      "accent": "#98412d"
+      "preset": "kraft"
     },
     "background": {
-      "generator": "plain@1"
+      "generator": "grain@1",
+      "params": {
+        "grid": 60
+      }
     },
     "layers": [
       {
         "id": "mark",
         "type": "mark",
-        "box": [64, 56, 400, 32],
+        "box": [428, 56, 400, 30],
         "props": {
           "style": "corner"
         }
@@ -20,44 +22,44 @@
       {
         "id": "date",
         "type": "date",
-        "box": [420, 135, 416, 340],
+        "box": [72, 110, 268, 900],
         "props": {
-          "style": "numeral@1",
-          "align": "end",
-          "size": 320
+          "style": "vertical@1",
+          "font": "songti@1"
         }
       },
       {
         "id": "head",
         "type": "headline",
-        "box": [72, 660, 520, 240],
+        "box": [448, 150, 380, 240],
         "props": {
-          "layout": "stack",
           "direction": "h",
-          "credit": "none",
-          "font": "kai@1",
-          "size": 46
+          "layout": "stack",
+          "credit": "count",
+          "font": "songti@1",
+          "size": 36
         }
       },
       {
         "id": "field",
         "type": "field",
-        "box": [510, 1040, 310, 240],
+        "box": [428, 860, 400, 420],
         "props": {
-          "arrangement": "circle@1",
+          "arrangement": "grid@1",
           "params": {
-            "top": 6
+            "top": 12,
+            "cols": 3
           }
         }
       },
       {
         "id": "q",
         "type": "question",
-        "box": [72, 1392, 760, 44],
+        "box": [72, 1384, 756, 44],
         "props": {
           "text": "明天想听你说：你在等什么？",
           "style": "foot",
-          "size": 24
+          "size": 22
         }
       }
     ]
