@@ -1,7 +1,7 @@
 import type { Api, Model } from "@earendil-works/pi-ai";
 import { type ChatMessage, call } from "@sometimes/composer";
 import { describe, expect, it } from "vitest";
-import { fromPi, toPiContext } from "./pi-model";
+import { fromPi, pickModel, toPiContext } from "./pi-model";
 
 const model = { id: "m", provider: "p", api: "openai-responses" } as Model<Api>;
 const tc = call("try_layout", { doc: { a: 1 } });
@@ -45,5 +45,18 @@ describe("pi relay adapter", () => {
       content: null,
       tool_calls: [{ id: "c1", type: "function", function: { name: "submit", arguments: "{}" } }],
     });
+  });
+  it("picks listed models and reuses a provider's endpoint for unlisted ones", () => {
+    const m = (provider: string, id: string) => ({ provider, id, name: id, baseUrl: `https://${provider}` });
+    const all = [m("relay", "gpt-6-astra"), m("openai", "gpt-6-astra"), m("openai", "gpt-5.6-sol")];
+    expect(pickModel(all, "openai/gpt-5.6-sol")).toBe(all[2]);
+    expect(pickModel(all, "gpt-5.6-sol")).toBe(all[2]);
+    expect(() => pickModel(all, "gpt-6-astra")).toThrow(/several/);
+    expect(pickModel(all, "relay/gpt-5.6-sol")).toEqual({
+      ...all[0],
+      id: "gpt-5.6-sol",
+      name: "gpt-5.6-sol",
+    });
+    expect(() => pickModel(all, "nobody/x")).toThrow(/no available/);
   });
 });

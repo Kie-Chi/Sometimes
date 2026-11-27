@@ -100,9 +100,37 @@ export function fromPi(msg: PiAssistant): AssistantMessage {
 }
 
 /**
+ * Choose the pi model for "provider/model" or a bare id offered by one provider. A relay may serve
+ * models its pi config doesn't list, so an unlisted "provider/model" reuses a sibling's endpoint and
+ * protocol with the requested id.
+ */
+export function pickModel<M extends { provider: string; id: string; name: string }>(
+  available: readonly M[],
+  wanted: string,
+): M {
+  const matches = available.filter((m) => `${m.provider}/${m.id}` === wanted || m.id === wanted);
+  const exact = matches.filter((m) => `${m.provider}/${m.id}` === wanted);
+  const [provider, id] = wanted.includes("/")
+    ? [wanted.slice(0, wanted.indexOf("/")), wanted.slice(wanted.indexOf("/") + 1)]
+    : [];
+  const sibling = available.find((m) => m.provider === provider);
+  const model =
+    exact[0] ??
+    (matches.length === 1 ? matches[0] : undefined) ??
+    (!matches.length && sibling && id ? { ...sibling, id, name: id } : undefined);
+  if (!model)
+    throw new Error(
+      matches.length
+        ? `"${wanted}" is offered by several pi providers; use one of: ${matches.map((m) => `${m.provider}/${m.id}`).join(", ")}`
+        : `no available pi model "${wanted}"`,
+    );
+  return model;
+}
+
+/**
  * Relay through pi's model runtime: reuses the providers, endpoints and credentials already set up for
  * pi (~/.pi/agent), so models that need a harness-specific protocol work without project keys.
- * SOMETIMES_LLM_MODEL is "provider/model" or a model id that only one available provider offers;
+ * SOMETIMES_LLM_MODEL is picked by `pickModel`;
  * SOMETIMES_LLM_REASONING sets the thinking level (reasoning models default to low).
  */
 export async function piModel(env: Env = process.env, onUsage?: (u: ModelUsage) => void): Promise<ChatModel> {
@@ -110,15 +138,7 @@ export async function piModel(env: Env = process.env, onUsage?: (u: ModelUsage) 
   if (!wanted) throw new Error("SOMETIMES_LLM_MODEL is required");
   const runtime = await ModelRuntime.create({});
   const available = await runtime.getAvailable();
-  const matches = available.filter((m) => `${m.provider}/${m.id}` === wanted || m.id === wanted);
-  const exact = matches.filter((m) => `${m.provider}/${m.id}` === wanted);
-  const model = exact[0] ?? (matches.length === 1 ? matches[0] : undefined);
-  if (!model)
-    throw new Error(
-      matches.length
-        ? `"${wanted}" is offered by several pi providers; use one of: ${matches.map((m) => `${m.provider}/${m.id}`).join(", ")}`
-        : `no available pi model "${wanted}"`,
-    );
+  const model = pickModel(available, wanted);
   const temperature = temperatureOf(env);
   // Some reasoning models reject "no reasoning", so reasoning models default to "low".
   const reasoning = (env.SOMETIMES_LLM_REASONING || (model.reasoning ? "low" : undefined)) as
