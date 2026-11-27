@@ -103,7 +103,7 @@ export function systemPrompt(brief: Brief, examples: Preset[]): string {
     `版式守则：${brief.guide.style}`,
     `必需组件：${brief.guide.required.join("、")}。校验规则：${brief.guide.rules.join("；")}。`,
     `流程：先 get_brief、list_components；然后 try_layout（最多 ${brief.guide.rounds} 轮，其中最多 ${brief.guide.previews} 轮可设 preview 看图）；根据 issues 修改；ok 之后调用 submit。`,
-    "custom 只能是不含文字的 SVG 图形（不能有 text、image、use、foreignObject、脚本、外链）。box 可以用像素 [x,y,w,h] 或网格 {grid:[c,r,w,h]}（每格 30px）。",
+    'custom 只能是不含文字的 SVG 图形（不能有 text、image、use、foreignObject、脚本、外链）。field 的 irregularity 只对 mask "blob" 有效，其他 mask 不要写这个参数。box 可以用像素 [x,y,w,h] 或网格 {grid:[c,r,w,h]}（每格 30px）。',
     "示例：",
     ...examples.map((p) => `- ${p.name}：${p.note}\n${JSON.stringify(p.build(placeholder))}`),
   ].join("\n");

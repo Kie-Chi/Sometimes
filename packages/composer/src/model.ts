@@ -1,5 +1,9 @@
 import OpenAI from "openai";
 
+/** Optional sampling temperature from SOMETIMES_LLM_TEMPERATURE; unset or empty means the provider default. */
+export const temperatureOf = (env: Record<string, string | undefined>) =>
+  env.SOMETIMES_LLM_TEMPERATURE ? Number(env.SOMETIMES_LLM_TEMPERATURE) : undefined;
+
 /** Minimal OpenAI-compatible chat types; the loop only needs this subset. */
 export interface ToolCall {
   id: string;
@@ -25,7 +29,7 @@ export interface ChatRequest {
 export type ChatModel = (req: ChatRequest) => Promise<AssistantMessage>;
 
 /**
- * Model behind an OpenAI-compatible endpoint. Configured by SOMETIMES_LLM_BASE_URL,
+ * Model behind an OpenAI-compatible Chat Completions endpoint. Configured by SOMETIMES_LLM_BASE_URL,
  * SOMETIMES_LLM_API_KEY and SOMETIMES_LLM_MODEL so models can be swapped without code changes.
  */
 export interface ModelUsage {
@@ -46,7 +50,7 @@ export function openaiModel(
     const t0 = Date.now();
     const res = await client.chat.completions.create({
       model,
-      temperature: 0.2,
+      ...(temperatureOf(env) === undefined ? {} : { temperature: temperatureOf(env) }),
       messages: req.messages as never,
       ...(req.tools ? { tools: req.tools as never } : {}),
       ...(req.json ? { response_format: { type: "json_object" as const } } : {}),
