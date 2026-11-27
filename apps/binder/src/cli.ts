@@ -1,16 +1,18 @@
 import { writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { addDays } from "@sometimes/almanac";
-import { type ChatModel, type ModelUsage, openaiModel } from "@sometimes/composer";
+import { type ChatModel, createModel, type ModelUsage } from "@sometimes/composer";
 import { DATE } from "@sometimes/fixtures";
 import { SIMILARITY_THRESHOLD } from "@sometimes/lint";
 import { type BindSummary, bindEdition, EDITIONS } from "./bind";
 import { fakeEditor } from "./fake";
 import { allPresets, promote } from "./library";
+import { piModel } from "./pi-model";
 import { openStage } from "./stage";
 
 /**
- * Simulated binder (M2). The real model is configured by SOMETIMES_LLM_* (read from .env); --fake
+ * Simulated binder (M2). The real model is configured by SOMETIMES_LLM_* (read from .env);
+ * SOMETIMES_LLM_API=pi relays through pi's configured providers and keys. --fake
  * uses the scripted editor instead.
  *   bind     [--date 2026-11-27] [--n 300] [--fake] [--dir out/editions]
  *   simulate [--days 14] [--from 2026-11-27] [--n 300] [--fake] [--dir out/editions]
@@ -40,7 +42,11 @@ try {
 const presets = allPresets();
 const usage: ModelUsage[] = [];
 const fake = flag("fake");
-const model: ChatModel = fake ? fakeEditor(presets) : openaiModel(process.env, (u) => usage.push(u));
+const model: ChatModel = fake
+  ? fakeEditor(presets)
+  : process.env.SOMETIMES_LLM_API === "pi"
+    ? await piModel(process.env, (u) => usage.push(u))
+    : createModel(process.env, (u) => usage.push(u));
 const n = Number(arg("n", "300"));
 const dates =
   cmd === "simulate"
@@ -80,6 +86,7 @@ if (cmd === "simulate") {
   const l7 = results.filter((r) => r.maxSimilarity > SIMILARITY_THRESHOLD).map((r) => r.date);
   const report = {
     model: fake ? "fake" : (process.env.SOMETIMES_LLM_MODEL ?? ""),
+    api: fake ? "fake" : process.env.SOMETIMES_LLM_API || "chat",
     from: dates[0],
     days: results.length,
     agent,

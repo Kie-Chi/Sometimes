@@ -11,6 +11,8 @@
     "promote": "tsx src/cli.ts promote"
   },
   "dependencies": {
+    "@earendil-works/pi-ai": "^1.6.1",
+    "@earendil-works/pi-coding-agent": "^1.6.1",
     "@playwright/test": "1.65.1",
     "@sometimes/almanac": "workspace:*",
     "@sometimes/brief": "workspace:*",
@@ -18,9 +20,9 @@
     "@sometimes/fixtures": "workspace:*",
     "@sometimes/lint": "workspace:*",
     "@sometimes/presets": "workspace:*",
+    "@sometimes/seed": "workspace:*",
     "@sometimes/spec": "workspace:*",
-    "vite": "^8.4.0",
-    "@sometimes/seed": "workspace:*"
+    "vite": "^8.4.0"
   },
   "devDependencies": {
     "tsx": "^4.23.15"
