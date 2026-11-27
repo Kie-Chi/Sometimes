@@ -295,10 +295,11 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 | 方法 | 路径                                              | 说明                                                                                       |
 | ---- | ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
 | GET  | `/spaces/public/today`                            | 返回 `{ date, state, sun, nextTransitionAt, latestPublished: {date, spec}, acceptingFor }` |
-| GET  | `/spaces/public/live`                             | 活页快照：`{ question, closesAt, counts, hotWords, recentGlyphs }`                         |
+| GET  | `/spaces/public/live?date=`                       | 活页快照：`{ question, closesAt, counts, hotWords, recentGlyphs }`；日落后可传明天的日期   |
 | GET  | `/spaces/public/editions/{date}`                  | 302 跳转到当前修订版的 spec.json                                                           |
 | GET  | `/spaces/public/editions?month=2026-11`           | 往期列表                                                                                   |
-| GET  | `/spaces/public/today.png?size=story\|og\|readme` | 302 跳转到 PNG                                                                             |
+| GET  | `/spaces/public/today.png?size=story\|og\|readme` | 302 跳转到 PNG（M3 只实现 story；跳过休刊页）                                              |
+| GET  | `/fragments/{id}/source`                          | 已出版页面上碎片的来源：`{ at, site }`，站点未同意时 `site` 为 null（FR-RC-2）             |
 
 ### 4.2 投稿
 
@@ -344,7 +345,7 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 
 ### 4.4 举报
 
-`POST /reports`，请求体为 `{ edition, layer?, fragmentId?, reason }`。
+`POST /reports`，请求体为 `{ edition, layer?, fragmentId?, reason }`，`reason` 不超过 200 字。和投稿一样需要 `X-Site-Key`、`X-Device-Id` 并受限流约束，返回 `202 { reportId }`。待处理列表和关闭由运营 CLI 完成（`pnpm --filter @sometimes/server ops reports`）。
 
 ## 5. 嵌入代码
 

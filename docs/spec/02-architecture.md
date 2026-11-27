@@ -40,7 +40,9 @@ sometimes/
 │  ├─ backgrounds/  # 主题预设与派生（culori OKLCH）、程序化背景生成器（inkflow、ripple、grain、stars）
 │  ├─ stage/        # 舞台渲染：组件注册表、图层渲染、缩放、找到你
 │  └─ elements/     # Lit 组件：<sometimes-page>、<sometimes-submit>
-├─ apps/server/     # Hono API + worker（含 composer、lint、renderer）
+│  （另有 seed、lint、sanitize、brief、composer、presets、fixtures 等共享包）
+├─ apps/binder/     # 装订：Playwright 舞台、bindEdition、假编辑部、pi 中转（M2 CLI，M3 由 worker 复用）
+├─ apps/server/     # Hono API + worker；ops、sim 两个 CLI
 └─ docs/
 ```
 
@@ -66,20 +68,25 @@ sometimes/
 | `receipts`   | 查询回执状态和碎片位置                                                                                  | —                                        |
 | `ops`        | 管理 site key、撤稿（重新排布并生成新修订版）、处理举报（第一期可以先用 CLI）                           | —                                        |
 
+M3 的落地情况：云审核、OCR、对象存储都先实现为接口 + 本地实现（Q6 未定）。本地敏感词用 mint-filter；云审核接口默认放行；手写 OCR 默认返回空，按「无名墨迹」处理（BR-5）；存储是本地目录，由 Hono 以 `/cdn/*` 提供并带 `immutable` 缓存头。`tally` 暂未做句子关键词抽取。
+
 ## 4. 数据模型（示意）
 
 ```
-editions    (space_id, date, PK, no, state, sunrise_at, sunset_at, revision, seed,
-             question_text, spec_path, composition_source enum(agent,preset,closed))
+editions    (date PK, no, state enum(pending,live,binding,published), sunrise_at, sunset_at,
+             hard_deadline_at, revision, seed, question_text, spec_path,
+             composition_source enum(agent,preset,closed), published_at)
 sites       (id, key_public, name, allowed_origins[], show_name, status)
-fragments   (id, space_id, edition_date, type enum(word,sentence,handwriting),
+fragments   (id, edition_date, type enum(word,sentence,handwriting),
              text,                  -- 词/句；手写为各格 OCR 字拼接
-             cells jsonb,           -- 手写：[{strokesPath, ocrChar, confidence}]
+             cells jsonb,           -- 手写：[{strokes, durationMs, ocrChar, confidence}]，ocrChar 为空即无名墨迹
              device_id, site_id, moderation enum(pending,pass,reject), received_at, deleted_at)
-placements  (space_id, edition_date, revision, fragment_id, layer_id, bbox int4[4])  -- 找到你
-compositions(space_id, edition_date, attempt, doc jsonb, lint jsonb, fingerprint, chosen bool)
-binding_runs(space_id, edition_date, step, status, input jsonb, output jsonb, model, tokens, at)
-reports / ops_actions
+placements  (edition_date, revision, fragment_id, layer_id, bbox int4[4])  -- 找到你；bbox 为 [x, y, w, h]
+compositions(edition_date, revision, doc jsonb, lint jsonb, fingerprint, chosen bool)
+binding_runs(edition_date, step, status, input jsonb, output jsonb, model, tokens, at)
+reports     (id, edition_date, layer, fragment_id, reason, device_id, status enum(open,closed), at)
+ops_actions (kind, target jsonb, note, at)   -- site key 发放/吊销、撤稿、举报处理
+rate_limits                                  -- rate-limiter-flexible 的 Drizzle 存储
 ```
 
 ## 5. 装订流程与编排回路
