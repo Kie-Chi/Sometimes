@@ -56,7 +56,7 @@ describe("presets", () => {
   });
 
   it("promoted templates drop the day's text and refill it", () => {
-    const doc = presets.find((p) => p.build(day).layers.some((l) => l.type === "text"))!.build(day);
+    const doc = presets[0]!.build(day);
     doc.layers.push({
       id: "lab",
       type: "text",

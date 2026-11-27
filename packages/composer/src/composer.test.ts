@@ -19,12 +19,12 @@ import {
 const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 
 const ds = makeDataset(300);
-const good = preset("moon-vertical").build(ds.editor);
+const good = preset("jia-numeral-cloud").build(ds.editor);
 const bad: CompositionInput = {
   ...good,
   layers: [...good.layers, { ...good.layers.find((l) => l.id === "q")!, id: "bad" }],
 };
-const recent = ["ink-overlay", "ripple-cat", "night-cloud"]
+const recent = ["yi-month-circle", "yi-postmark-arch", "yi-glyph-day"]
   .map(preset)
   .map((p, i) => recentEntry(`2026-11-2${6 - i}`, p.build(ds.editor), p.id));
 const brief = buildBrief(ds, { guide: SKILL.guide, recent });
@@ -225,7 +225,7 @@ describe("fallback", () => {
     const a = pickFallback(PRESETS, recent, "s1", ds.editor);
     expect(pickFallback(PRESETS, recent, "s1", ds.editor).preset.id).toBe(a.preset.id);
     const all = PRESETS.map((p, i) => recentEntry(`d${i}`, p.build(ds.editor), p.id));
-    const forced = pickFallback(["moon-vertical", "ink-overlay"].map(preset), all, "s1", ds.editor);
+    const forced = pickFallback(["jia-numeral-cloud", "yi-month-circle"].map(preset), all, "s1", ds.editor);
     expect(forced.similarity).toBe(1);
     expect(DATE).toBe(ds.date);
   });

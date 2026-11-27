@@ -1,18 +1,13 @@
 {
-  "id": "ed-2026-12-01",
-  "name": "2026-12-01 期",
-  "note": "夜主题，星空，集句为主角：日期 giant 在左上，集句竖排在右侧；词和墨点一小团在左下",
-  "from": "2026-12-01",
+  "id": "jia-numeral-cloud",
+  "name": "甲 · 宋体大数 · 字场",
+  "note": "日期·一句·字场：宋体大数在左上，集句两行在左中，词团在右下，右上一整块留白。",
   "doc": {
     "theme": {
-      "preset": "night",
-      "accent": "#d89b3c"
+      "preset": "paper"
     },
     "background": {
-      "generator": "stars@1",
-      "params": {
-        "tint": "#39414d"
-      }
+      "generator": "plain@1"
     },
     "layers": [
       {
@@ -32,45 +27,50 @@
         "id": "date",
         "type": "date",
         "box": [
-          64,
+          72,
           110,
-          620,
+          440,
           330
         ],
         "props": {
-          "style": "numeral@1"
+          "style": "numeral@1",
+          "params": {
+            "weight": "regular",
+            "info": "below"
+          },
+          "font": "songti@1"
         }
       },
       {
         "id": "head",
         "type": "headline",
         "box": [
-          670,
-          480,
-          190,
-          760
+          72,
+          560,
+          460,
+          180
         ],
         "props": {
+          "direction": "h",
           "layout": "stack",
-          "direction": "v",
-          "credit": "none",
+          "credit": "count",
           "font": "kai@1",
-          "size": 44
+          "size": 36
         }
       },
       {
         "id": "field",
         "type": "field",
         "box": [
-          102,
-          885,
-          361,
-          310
+          400,
+          880,
+          428,
+          400
         ],
         "props": {
-          "arrangement": "arch@1",
+          "arrangement": "cloud@1",
           "params": {
-            "top": 10
+            "top": 24
           }
         }
       },
@@ -79,14 +79,14 @@
         "type": "question",
         "box": [
           72,
-          1392,
-          760,
+          1384,
+          756,
           44
         ],
         "props": {
           "text": "{{question}}",
           "style": "foot",
-          "size": 24
+          "size": 22
         }
       }
     ]

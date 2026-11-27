@@ -1,5 +1,4 @@
 ---
-
 name: sometimes-contrib
 description: 给「有时」仓库加内容或改版式守则时使用：新增背景、主题、字体、日期样式、碎片场排法、预设，修改编辑部的 layout-editor skill。说明每类改动要改哪些文件、不能改什么、改完跑哪些检查。
 ---
@@ -39,26 +38,27 @@ description: 给「有时」仓库加内容或改版式守则时使用：新增�
 2. 在 `packages/stage/src/date-styles.ts` 的 `DATE_DRAWERS` 里写同名画法；漏写会编译报错。需要栅格化或按投稿人布点的，写 `prepare`（在 assemble 里执行一次，结果存在图层上；放进去的碎片 id 计入 L8 覆盖）。
 3. `cd packages/stage && UPDATE_GOLDEN=1 npx vitest run src/date-styles.test.ts` 记录画法哈希；出版后冻结的规则同背景。
 
-不要在 lint、brief、编辑器或 playground 里写样式名，它们都读注册表。
+不要在 lint、brief、编辑器或 playground 里写样式名，它们都读注册表。新样式要在 `skills/layout-editor/SKILL.md` 的「日期样式怎么选」里写一句什么时候用。
 
 ## 新增碎片场排法
 
 1. 在 `packages/spec/src/arrangements.ts` 的 `ARRANGEMENT_DEFS` 里加一条：`id`（`xxx@1`）、`label`、`purpose`（什么样、适合哪种日子）、`shape`（是否由点阵描出形状；形状类必须画得大）、`params`（zod，只放这种排法自己需要的少量选项，全部可选）、`example`。
 2. 在 `packages/field/src/arrangements.ts` 的 `ARRANGERS` 里写同名布局函数，用 `Kit` 提供的工具：`pack`（螺旋密排进遮罩）、`word`（放一个词）、`dots`（每位投稿人一个点，L8 靠它保证）、`freeCells`、`axis`。漏写会编译失败。新的几何形状加在 `packages/field/src/mask.ts` 的 `SHAPES`。
 3. `cd packages/field && UPDATE_GOLDEN=1 npx vitest run` 记录布局哈希；测试会检查确定性和 30/300/3000 下每位作者都有位置。出版后冻结的规则同背景。
+4. 在 `skills/layout-editor/SKILL.md` 的「排法怎么选」里写一句什么时候用。
 
 ## 预设
 
-预设是 `skills/layout-editor/presets/<id>.json`，格式 `{ id, name, note, from?, doc }`。doc 是一份完整的 composition，当天的文字写成 `{{question}}`、`{{yi}}`、`{{ji}}`、`{{rareNote}}`。列表按 id 排序，id 不能重复。
+预设是 `skills/layout-editor/presets/<id>.json`，格式 `{ id, name, note, from?, doc }`。doc 是一份完整的 composition，当天的文字写成 `{{question}}`、`{{yi}}`、`{{ji}}`、`{{rareNote}}`。列表按 id 排序，id 不能重复。id 写成「方向-日期样式-排法」（如 `jia-numeral-cloud`、`yi-month-circle`、`bing-dots-timeline`；甲乙丙见守则）。预设要守骨架（L12–L21），一页不超过两种字体。
 
 - 把某期收录为预设：`pnpm preset:promote <date> [--dir out/editions] [--skill skills/layout-editor]`，它会去掉当天文字后写进 skill 的 presets 目录。
 - 新预设要在 30、300、3000 片时都通过 lint：`pnpm test:e2e`（`apps/playground/e2e/presets.spec.ts` 逐个预设检查）；`packages/stage` 的测试检查每种碎片都有位置。
 
 ## 修改编辑部守则
 
-守则只在 `skills/layout-editor/SKILL.md`。正文按节写：总原则、第二主角、常用组件与参数、lint 不通过时怎么改。
+守则只在 `skills/layout-editor/SKILL.md`。正文按节写：骨架、按当天信号选方向、日期样式怎么选、排法怎么选、字体怎么选、手写、lint 不通过时怎么改。
 
-- 凡是 lint 或 spec 里已有的数字，都写成占位符，例如 `{MAX_OCCUPANCY}`、`{HERO.headlineFs}`、`{SAFE_MARGIN}`。可用的名字列在 `packages/presets/src/skill.ts` 的 `GUIDE_VALUES`；需要新的就加在那里，从常量取值，不要手写数字。写错名字时加载直接报错。
+- 凡是 lint 或 spec 里已有的数字，都写成占位符，例如 `{MAX_OCCUPANCY}`、`{HERO.headlineFs}`、`{SAFE_MARGIN}`、`{SKELETON.margin}`。可用的名字列在 `packages/presets/src/skill.ts` 的 `GUIDE_VALUES`；需要新的就加在那里，从常量取值，不要手写数字。写错名字时加载直接报错。
 - 只是建议的范围（如「26–30 字号」）直接写文字。
 - 服务端通过 `LAYOUT_SKILL_DIR` 指向 skill 目录，binder CLI 用 `--skill`。改守则会改变编辑部的行为，改完至少跑一次假模型 7 天；真实模型验证要先征得用户同意。
 

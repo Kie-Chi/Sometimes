@@ -26,7 +26,9 @@ describe("assemble", () => {
 
   it("samples dense overlays and keeps every source", () => {
     const big = makeDataset(3000);
-    const a = assemble(preset("ink-overlay").build(big.editor), big, { raster });
+    const doc = preset("jia-numeral-cloud").build(big.editor);
+    doc.layers.push({ id: "ink", type: "ink", box: [500, 120, 300, 300], props: { char: "困" } });
+    const a = assemble(doc, big, { raster });
     const kun = a.input.data.inks.困!;
     expect(kun.items).toHaveLength(MAX_INK_COPIES);
     expect(kun.srcs).toHaveLength(kun.count);

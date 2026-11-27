@@ -24,19 +24,17 @@ async function open(page: Page, preset: string, n: number): Promise<Result> {
 
 for (const p of PRESETS)
   for (const n of SCALES)
-    test(`${p.id} @ ${n} passes L1–L6, L8 and renders a PNG`, async ({ page }) => {
+    test(`${p.id} @ ${n} passes lint and renders a PNG`, async ({ page }) => {
       const res = await open(page, p.id, n);
-      // L7 compares with recent editions, which the fixtures do not have. The skeleton rules
-      // (L12–L21) are left out until the presets are rebuilt for them.
-      const skeleton = /^L(1[2-9]|2[01])$/;
-      expect(res.issues.filter((i) => i.rule !== "L7" && !skeleton.test(i.rule))).toEqual([]);
+      // L7 compares with recent editions, which the fixtures do not have.
+      expect(res.issues.filter((i) => i.rule !== "L7")).toEqual([]);
       await page.locator(".sm-wrap").screenshot({ path: resolve(OUT, `${p.id}-${n}.png`) });
     });
 
 test("renders identically for the same seed", async ({ page }) => {
-  await open(page, preset("moon-vertical").id, 300);
+  await open(page, preset("jia-numeral-cloud").id, 300);
   const a = await page.locator(".sm-wrap").screenshot();
-  await open(page, preset("moon-vertical").id, 300);
+  await open(page, preset("jia-numeral-cloud").id, 300);
   const b = await page.locator(".sm-wrap").screenshot();
   expect(b.equals(a)).toBe(true);
 });

@@ -188,7 +188,7 @@ describe("presets from LAYOUT_SKILL_DIR", () => {
     const dir = await mkdtemp(join(tmpdir(), "skill-"));
     await mkdir(join(dir, "presets"));
     for (const f of ["SKILL.md", "editor.json"]) await copyFile(join(shipped, f), join(dir, f));
-    const any = JSON.parse(await readFile(join(shipped, "presets", "moon-vertical.json"), "utf8"));
+    const any = JSON.parse(await readFile(join(shipped, "presets", "jia-numeral-cloud.json"), "utf8"));
     await writeFile(join(dir, "presets", "only-here.json"), JSON.stringify({ ...any, id: "only-here" }));
     const date = "2026-11-30";
     await seedEdition(t.db, date, "p");

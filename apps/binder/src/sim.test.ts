@@ -46,11 +46,12 @@ describe("fake editor", () => {
   });
 
   it("avoids layouts like recent editions", () => {
-    const recent = PRESETS.map((p, i) => recentEntry(`2026-11-2${i}`, p.build(ds.editor), p.id));
+    const recent = PRESETS.map((p, i) => recentEntry(`2026-11-2${i}`, p.build(ds.editor), p.id)).reverse();
     const brief = buildBrief(ds, { guide, headline: null, recent });
-    const first = candidates(PRESETS, brief)[0]!;
-    const fp = recentEntry("x", first).fingerprint;
-    expect(recent.some((r) => r.fingerprint === fp)).toBe(false);
+    const first = recentEntry("x", candidates(PRESETS, brief)[0]!);
+    expect(brief.recent.some((r) => r.fingerprint === first.fingerprint)).toBe(false);
+    // ...and never repeats the last edition's arrangement (L21).
+    expect(first.arrangement).not.toBe(brief.recent[0]!.arrangement);
   });
 
   it("gives up after the round budget", async () => {
@@ -66,7 +67,7 @@ describe("preset:promote", () => {
     const root = mkdtempSync(join(tmpdir(), "promote-"));
     const editions = join(root, "editions");
     const skill = join(root, "skill");
-    const doc = mirror(preset("moon-vertical").build(ds.editor));
+    const doc = mirror(preset("jia-numeral-cloud").build(ds.editor));
     mkdirSync(join(editions, "2026-12-31"), { recursive: true });
     writeFileSync(join(editions, "2026-12-31", "composition.json"), JSON.stringify({ source: "agent", doc }));
     const t = promote("2026-12-31", { editions, skill });

@@ -1,0 +1,93 @@
+{
+  "id": "yi-glyph-day",
+  "name": "乙 · 报头行 · 字中字（日数）",
+  "note": "日期·字场：今天的日数被词和点画出来占满中部，报头行在顶，集句一行在底部之上。",
+  "doc": {
+    "theme": {
+      "preset": "night"
+    },
+    "background": {
+      "generator": "stars@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [
+          72,
+          56,
+          400,
+          30
+        ],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [
+          72,
+          110,
+          756,
+          260
+        ],
+        "props": {
+          "style": "masthead@1",
+          "params": {
+            "weight": "regular"
+          },
+          "font": "songti@1"
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          170,
+          500,
+          560,
+          600
+        ],
+        "props": {
+          "arrangement": "glyph@1",
+          "params": {
+            "top": 10
+          }
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [
+          72,
+          1200,
+          640,
+          60
+        ],
+        "props": {
+          "direction": "h",
+          "layout": "flow",
+          "credit": "none",
+          "font": "kai@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [
+          72,
+          1384,
+          756,
+          44
+        ],
+        "props": {
+          "text": "{{question}}",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}

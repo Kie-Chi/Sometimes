@@ -2,7 +2,7 @@ import { type AssistantMessage, type ChatModel, call, maxSimilarity, say } from 
 import { SIMILARITY_THRESHOLD } from "@sometimes/lint";
 import type { Preset } from "@sometimes/presets";
 import { createRandom } from "@sometimes/seed";
-import type { Brief, CompositionInput } from "@sometimes/spec";
+import { type Brief, type CompositionInput, DEFAULT_ARRANGEMENT } from "@sometimes/spec";
 
 type Box = [number, number, number, number] | { grid: [number, number, number, number] };
 
@@ -31,7 +31,15 @@ export function candidates(presets: Preset[], brief: Brief): CompositionInput[] 
     const d = adapt(p.build(brief.editor), brief);
     return [d, mirror(d)];
   });
-  const scored = docs.map((doc) => ({ doc, sim: maxSimilarity(doc, brief.recent).value }));
+  // The last edition's arrangement counts as stale too (L21).
+  const last = brief.signals.recentArrangements[0];
+  const arrangement = (d: CompositionInput) =>
+    (d.layers.find((l) => l.type === "field")?.props as { arrangement?: string } | undefined)?.arrangement ??
+    DEFAULT_ARRANGEMENT;
+  const scored = docs.map((doc) => ({
+    doc,
+    sim: arrangement(doc) === last ? 1 : maxSimilarity(doc, brief.recent).value,
+  }));
   const fresh = scored.filter((s) => s.sim <= SIMILARITY_THRESHOLD).map((s) => s.doc);
   const stale = scored
     .filter((s) => s.sim > SIMILARITY_THRESHOLD)

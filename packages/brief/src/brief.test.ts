@@ -52,12 +52,12 @@ describe("brief", () => {
   });
 
   it("lists the date styles and arrangements of recent editions, newest first", () => {
-    const recent = ["moon-vertical", "night-cloud"]
+    const recent = ["jia-numeral-cloud", "yi-glyph-day"]
       .map(preset)
       .map((p, i) => recentEntry(addDays(DATE, -1 - i), p.build(ds.editor), p.id));
     const s = buildBrief(ds, { guide, recent }).signals;
-    expect(s.recentDateStyles).toEqual(["numeral@1", "numeral@1"]);
-    expect(s.recentArrangements).toEqual(["circle@1", "glyph@1"]);
+    expect(s.recentDateStyles).toEqual(["numeral@1", "masthead@1"]);
+    expect(s.recentArrangements).toEqual(["cloud@1", "glyph@1"]);
   });
 
   it("is deterministic per date and differs across dates", () => {
@@ -69,15 +69,15 @@ describe("brief", () => {
   });
 
   it("describes recent layouts with fingerprints", () => {
-    const recent = ["moon-vertical", "ink-overlay", "ripple-cat"]
+    const recent = ["jia-numeral-cloud", "yi-month-circle", "yi-postmark-arch"]
       .map(preset)
       .map((p, i) => recentEntry(addDays(DATE, -1 - i), p.build(ds.editor), p.id));
     const b = buildBrief(ds, { guide, recent, headline: null });
     expect(b.recent).toHaveLength(3);
     expect(b.recent[0]!.fingerprint).toHaveLength(60);
-    expect(b.recent[0]!.summary).toMatch(/宣纸主题，墨流，.*碎片场圆/);
+    expect(b.recent[0]!.summary).toMatch(/宣纸主题，素底，日期大数.*碎片场字场/);
     expect(b.headline).toBeNull();
-    expect(describeComposition(preset("night-cloud").build(ds.editor))).toMatch(/^夜主题，星空/);
+    expect(describeComposition(preset("yi-glyph-day").build(ds.editor))).toMatch(/^夜主题，星空/);
   });
 
   it("exports tool definitions as JSON Schema", () => {

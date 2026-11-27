@@ -1,19 +1,13 @@
 {
-  "id": "moon-vertical",
-  "name": "月亮 · 一句话",
-  "note": "集句为主角：大日期左上，集句一段在中部偏左；碎片场缩成右下一撮词和墨点，右上整块留白。",
+  "id": "bing-bodoni-cloud",
+  "name": "丙 · 大数（Bodoni）",
+  "note": "大日期：Bodoni 细体日数占去上半页，集句一行、词一小团压在右下。",
   "doc": {
     "theme": {
       "preset": "paper"
     },
     "background": {
-      "generator": "inkflow@1",
-      "params": {
-        "tint": "#3a4a5c",
-        "density": 0.35,
-        "flow": 30,
-        "inkFrom": "困"
-      }
+      "generator": "plain@1"
     },
     "layers": [
       {
@@ -33,13 +27,18 @@
         "id": "date",
         "type": "date",
         "box": [
-          80,
+          72,
           110,
-          460,
-          330
+          600,
+          640
         ],
         "props": {
-          "style": "numeral@1"
+          "style": "numeral@1",
+          "params": {
+            "weight": "light",
+            "info": "below"
+          },
+          "font": "bodoni@1"
         }
       },
       {
@@ -47,29 +46,29 @@
         "type": "headline",
         "box": [
           72,
-          540,
-          460,
-          200
+          1000,
+          400,
+          120
         ],
         "props": {
           "direction": "h",
-          "font": "kai@1",
-          "size": 38,
           "layout": "stack",
-          "credit": "count"
+          "credit": "none",
+          "font": "songti@1",
+          "size": 24
         }
       },
       {
         "id": "field",
         "type": "field",
         "box": [
-          320,
-          860,
-          500,
-          460
+          590,
+          1000,
+          238,
+          260
         ],
         "props": {
-          "arrangement": "circle@1",
+          "arrangement": "cloud@1",
           "params": {
             "top": 8
           }
@@ -80,14 +79,14 @@
         "type": "question",
         "box": [
           72,
-          1380,
+          1384,
           756,
           44
         ],
         "props": {
           "text": "{{question}}",
           "style": "foot",
-          "size": 22
+          "size": 24
         }
       }
     ]

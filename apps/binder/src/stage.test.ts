@@ -13,7 +13,7 @@ const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 
 const ds = makeDataset(300);
 const cfg: EditionConfig = { date: ds.date, n: 300, dataset: ds, headline: ds.headline, recent: [] };
-const good = preset("moon-vertical").build(ds.editor);
+const good = preset("jia-numeral-cloud").build(ds.editor);
 let stage: Stage;
 
 beforeAll(async () => {
@@ -116,7 +116,10 @@ describe("stage runner", () => {
     );
     const same = await runner.run(good, { preview: false, customSrc: {} });
     expect(same.issues.map((i) => i.rule)).toEqual(["L7"]);
-    const other = await runner.run(preset("night-cloud").build(ds.editor), { preview: false, customSrc: {} });
+    const other = await runner.run(preset("yi-glyph-day").build(ds.editor), {
+      preview: false,
+      customSrc: {},
+    });
     expect(other.ok).toBe(true);
   }, 90_000);
 
@@ -139,17 +142,17 @@ describe("stage runner", () => {
   }, 90_000);
 
   it("renders a layout the same whatever the page drew before (NFR-4)", async () => {
-    // GPU rasterization made text edges depend on earlier frames (ripple-cat's vertical date).
+    // GPU rasterization made text edges depend on earlier frames (seen with a vertical date).
     const fresh = await openStage();
     const d = makeDataset(30);
     const runner = stageRunner(fresh, { date: d.date, n: 30, dataset: d, headline: d.headline, recent: [] });
-    const doc = preset("ripple-cat").build(d.editor);
+    const doc = preset("jia-vertical-grid").build(d.editor);
     await runner.run(doc, { preview: false, customSrc: {} });
     const first = await runner.screenshot();
     // Draw the presets before it in a second fresh page, then it.
     const other = await openStage();
     const second = stageRunner(other, { date: d.date, n: 30, dataset: d, headline: d.headline, recent: [] });
-    for (const p of PRESETS.slice(0, PRESETS.indexOf(preset("ripple-cat"))))
+    for (const p of PRESETS.slice(0, PRESETS.indexOf(preset("jia-vertical-grid"))))
       await second.run(p.build(d.editor), { preview: false, customSrc: {} });
     await second.run(doc, { preview: false, customSrc: {} });
     const again = await second.screenshot();

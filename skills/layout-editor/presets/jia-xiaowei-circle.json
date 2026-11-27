@@ -1,13 +1,13 @@
 {
-  "id": "rose-ledger",
-  "name": "粉 · 日期落底",
-  "note": "集句为主角：集句在上部，词和墨点缩在左侧中部；大日期落在右下角，上下之间一整块留白。",
+  "id": "jia-xiaowei-circle",
+  "name": "甲 · 小薇大数 · 圆",
+  "note": "日期·一句·字场：小薇体日数偏右上，集句两行在左上，词和每人一点围成一个大圆落在左下。",
   "doc": {
     "theme": {
-      "base": "#f4e1e1"
+      "preset": "paper"
     },
     "background": {
-      "generator": "plain@1"
+      "generator": "inkflow@1"
     },
     "layers": [
       {
@@ -24,20 +24,38 @@
         }
       },
       {
+        "id": "date",
+        "type": "date",
+        "box": [
+          520,
+          110,
+          308,
+          340
+        ],
+        "props": {
+          "style": "numeral@1",
+          "params": {
+            "info": "below"
+          },
+          "font": "xiaowei@1",
+          "align": "end"
+        }
+      },
+      {
         "id": "head",
         "type": "headline",
         "box": [
           72,
-          130,
-          720,
-          300
+          150,
+          340,
+          260
         ],
         "props": {
           "direction": "h",
+          "layout": "stack",
+          "credit": "count",
           "font": "kai@1",
-          "size": 44,
-          "layout": "flow",
-          "credit": "count"
+          "size": 36
         }
       },
       {
@@ -45,29 +63,15 @@
         "type": "field",
         "box": [
           72,
-          560,
-          360,
-          280
+          660,
+          520,
+          540
         ],
         "props": {
           "arrangement": "circle@1",
           "params": {
-            "top": 8
+            "top": 9
           }
-        }
-      },
-      {
-        "id": "date",
-        "type": "date",
-        "box": [
-          300,
-          1000,
-          560,
-          300
-        ],
-        "props": {
-          "style": "numeral@1",
-          "align": "end"
         }
       },
       {
@@ -75,14 +79,14 @@
         "type": "question",
         "box": [
           72,
-          1392,
-          760,
+          1384,
+          756,
           44
         ],
         "props": {
           "text": "{{question}}",
           "style": "foot",
-          "size": 24
+          "size": 22
         }
       }
     ]

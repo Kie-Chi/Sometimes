@@ -1,0 +1,93 @@
+{
+  "id": "bing-dots-timeline",
+  "name": "丙 · 点成日 · 时间轴",
+  "note": "大日期：每人一点聚成日数；下方一条时间轴记下今天什么时候有人来过。",
+  "doc": {
+    "theme": {
+      "preset": "night"
+    },
+    "background": {
+      "generator": "plain@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [
+          72,
+          56,
+          400,
+          30
+        ],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [
+          72,
+          110,
+          580,
+          560
+        ],
+        "props": {
+          "style": "dots@1",
+          "params": {
+            "info": true
+          },
+          "font": "songti@1"
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [
+          72,
+          860,
+          600,
+          60
+        ],
+        "props": {
+          "direction": "h",
+          "layout": "flow",
+          "credit": "none",
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          72,
+          1120,
+          660,
+          160
+        ],
+        "props": {
+          "arrangement": "timeline@1",
+          "params": {
+            "top": 6
+          }
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [
+          72,
+          1384,
+          756,
+          44
+        ],
+        "props": {
+          "text": "{{question}}",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}

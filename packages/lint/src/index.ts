@@ -476,7 +476,7 @@ function skeleton(
 
   for (const l of L.filter((x) => x.type === "field")) {
     const arr = ARRANGEMENTS[(l.props.arrangement as ArrangementId | undefined) ?? DEFAULT_ARRANGEMENT];
-    if (arr?.shape && l.box[2] < SKELETON.shapeWidth * W)
+    if (arr?.shape && l.box[2] < r0(SKELETON.shapeWidth * W))
       add("L18", l.id, `${arr.label}宽 ${r0(l.box[2])} < ${r0(SKELETON.shapeWidth * W)}，形状要画大`);
     const n = measured[l.id]?.words ?? 0;
     if (n > SKELETON.fieldWords) add("L19", l.id, `碎片场写了 ${n} 个词 > ${SKELETON.fieldWords}，减小 top`);
