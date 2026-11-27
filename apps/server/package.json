@@ -1,0 +1,40 @@
+{
+  "name": "@sometimes/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "api": "tsx src/api.ts",
+    "worker": "tsx src/worker.ts",
+    "db:generate": "drizzle-kit generate",
+    "ops": "tsx src/ops-cli.ts",
+    "sim": "tsx src/sim-cli.ts"
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.11",
+    "@sometimes/almanac": "workspace:*",
+    "@sometimes/binder": "workspace:*",
+    "@sometimes/composer": "workspace:*",
+    "@sometimes/fixtures": "workspace:*",
+    "@sometimes/sanitize": "workspace:*",
+    "@sometimes/seed": "workspace:*",
+    "@sometimes/spec": "workspace:*",
+    "@sometimes/strokes": "workspace:*",
+    "drizzle-orm": "^0.45.4",
+    "hono": "^4.13.22",
+    "mint-filter": "^4.0.3",
+    "nanoid": "^6.0.2",
+    "pg-boss": "^12.40.0",
+    "pino": "^10.4.0",
+    "postgres": "^4.1.1",
+    "rate-limiter-flexible": "^11.6.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.1",
+    "drizzle-kit": "^0.31.11",
+    "tsx": "^4.23.15"
+  }
+}
