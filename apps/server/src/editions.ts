@@ -1,5 +1,6 @@
+import { localDate } from "@sometimes/almanac";
 import { and, desc, eq, like } from "drizzle-orm";
-import type { Hono } from "hono";
+import type { Context, Hono } from "hono";
 import type { Deps } from "./app";
 import { editions } from "./db/schema";
 import { ApiError } from "./errors";
@@ -46,18 +47,43 @@ export function editionRoutes(api: Hono, app: Hono, deps: Deps) {
     return c.redirect(storage.url(e.specPath), 302);
   });
 
-  api.get("/spaces/public/today.png", async (c) => {
+  /** Image key of one day: its story page, or today's live leaf before binding finishes. */
+  const imageOf = async (date: string) => {
+    const e = await db.query.editions.findFirst({ where: eq(editions.date, date) });
+    if (e?.state === "published") return e.compositionSource !== "closed" ? storyOf(e.specPath!) : null;
+    if (date === localDate(deps.clock.now()) && (e?.state === "live" || e?.state === "binding"))
+      return e.livePng;
+    return null;
+  };
+
+  const today = async (c: Context) => {
     if ((c.req.query("size") ?? "story") !== "story")
       throw new ApiError("INVALID_INPUT", "only size=story is available");
-    const rows = await db.query.editions.findMany({
-      where: eq(editions.state, "published"),
-      orderBy: desc(editions.date),
-      limit: 10,
-    });
-    const e = rows.find((r) => r.compositionSource !== "closed" && r.specPath);
-    if (!e) throw new ApiError("NOT_FOUND", "nothing published yet");
+    let key = await imageOf(localDate(deps.clock.now()));
+    if (!key) {
+      // Before sunrise, on a closed day or before the first live shot: the latest composed page.
+      const rows = await db.query.editions.findMany({
+        where: eq(editions.state, "published"),
+        orderBy: desc(editions.date),
+        limit: 10,
+      });
+      const e = rows.find((r) => r.compositionSource !== "closed" && r.specPath);
+      if (!e) throw new ApiError("NOT_FOUND", "nothing published yet");
+      key = storyOf(e.specPath!);
+    }
     c.header("Cache-Control", "public, max-age=300");
-    return c.redirect(storage.url(storyOf(e.specPath!)), 302);
+    return c.redirect(storage.url(key), 302);
+  };
+  api.get("/spaces/public/today.png", today);
+  // Short image links at the root: /today.png and /<date>.png.
+  app.get("/today.png", today);
+  app.get("/:file{[0-9]{4}-[0-9]{2}-[0-9]{2}\\.png}", async (c) => {
+    const date = c.req.param("file").slice(0, 10);
+    const key = await imageOf(date);
+    if (!key) throw new ApiError("NOT_FOUND", "no image for this day");
+    const past = date < localDate(deps.clock.now());
+    c.header("Cache-Control", `public, max-age=${past ? 86400 : 300}`);
+    return c.redirect(storage.url(key), 302);
   });
 
   // Local stand-in for the CDN: stored artifacts are immutable (02 §7).

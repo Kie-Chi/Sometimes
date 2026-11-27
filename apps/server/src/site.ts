@@ -48,11 +48,23 @@ const page = (key: string) => `<!doctype html>
 </html>
 `;
 
+/** Bare live leaf at 900px wide; the worker screenshots it for /today.png (not linked anywhere). */
+const leafPage = (date: string) => `<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8" />
+<style>body { margin: 0; width: 900px }</style>
+<script type="module" src="/sometimes.js"></script></head>
+<body><sometimes-page api="/" date="${date}"></sometimes-page></body></html>
+`;
+
 /** The server's own site page (02 §1): the calendar with submission, at the root path. */
 export function siteRoutes(app: Hono, opts: SiteOptions) {
   app.get("/", (c) => {
     c.header("Cache-Control", "public, max-age=300");
     return c.html(page(opts.key));
+  });
+  app.get("/_leaf/:date{[0-9]{4}-[0-9]{2}-[0-9]{2}}", (c) => {
+    c.header("Cache-Control", "no-store");
+    return c.html(leafPage(c.req.param("date")));
   });
   const script = (file: string) => async (c: Context) => {
     const body = await readFile(file).catch(() => null);

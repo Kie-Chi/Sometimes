@@ -1,10 +1,12 @@
 import { openStage, type Stage } from "@sometimes/binder";
 import { PgBoss } from "pg-boss";
+import { createApp } from "./app";
 import { systemClock } from "./clock";
 import { loadConfig, loadDotEnv } from "./config";
 import { migrateDb, openDb } from "./db";
 import { bossJobs, QUEUES } from "./jobs";
 import { planDay, tick } from "./lifecycle";
+import { leafShooter, shootLive } from "./live";
 import { createLogger } from "./log";
 import { editorModel } from "./model";
 import { moderateFragment } from "./moderate-job";
@@ -55,8 +57,25 @@ await boss.work(QUEUES.tick, async () => {
   const changes = await tick(db, systemClock, jobs);
   if (changes.length) log.info({ changes }, "editions changed");
 });
+// The live leaf for /today.png, rendered by an in-process copy of the api (no network).
+const shoot = leafShooter(
+  createApp({
+    db,
+    clock: systemClock,
+    storage,
+    log,
+    jobs,
+    moderation,
+    site: { key: config.HOME_SITE_KEY, js: config.ELEMENTS_JS },
+  }),
+);
+await boss.work(QUEUES.liveShot, async () => {
+  const shot = await shootLive({ db, storage, clock: systemClock, shoot });
+  if (shot) log.info(shot, "live leaf shot");
+});
 // FR-LC-1: plan at 00:05 Beijing; the per-minute tick is a safety net for missed one-off ticks.
 await boss.schedule(QUEUES.planDay, "5 0 * * *", null, { tz: "Asia/Shanghai" });
 await boss.schedule(QUEUES.tick, "* * * * *");
+await boss.schedule(QUEUES.liveShot, "*/10 * * * *");
 await planDay(db, systemClock, jobs);
 log.info({ now: systemClock.now() }, "worker started");

@@ -36,6 +36,9 @@ export const editions = pgTable("editions", {
   specPath: text("spec_path"),
   compositionSource: compositionSource("composition_source"),
   publishedAt: ts("published_at"),
+  /** Latest live leaf image (storage key) and the fragment count it shows. */
+  livePng: text("live_png"),
+  liveCount: integer("live_count"),
 });
 
 export const sites = pgTable("sites", {

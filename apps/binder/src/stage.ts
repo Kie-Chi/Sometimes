@@ -104,6 +104,46 @@ async function flipJpeg(page: Page, png: Buffer): Promise<Buffer> {
   return Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
 }
 
+/**
+ * Screenshot one element of a page served by `handle` (no network: every request goes through it).
+ * Used for the live leaf image, which the server renders with its own elements bundle.
+ */
+export async function shootElement(opts: {
+  url: string;
+  handle: (req: Request) => Promise<Response>;
+  selector: string;
+  /** JS expression that becomes truthy once the element is ready. */
+  ready: string;
+  width: number;
+}): Promise<Buffer> {
+  const browser = await chromium.launch({ channel: "chrome" });
+  try {
+    const page = await browser.newPage({ viewport: { width: opts.width, height: 800 } });
+    await page.route("**/*", async (route) => {
+      const r = route.request();
+      const body = r.postDataBuffer();
+      const res = await opts.handle(
+        new Request(r.url(), {
+          method: r.method(),
+          headers: r.headers(),
+          ...(body ? { body: new Uint8Array(body) } : {}),
+        }),
+      );
+      await route.fulfill({
+        status: res.status,
+        headers: Object.fromEntries(res.headers),
+        body: Buffer.from(await res.arrayBuffer()),
+      });
+    });
+    await page.goto(opts.url);
+    await page.waitForFunction(opts.ready, null, { timeout: 15_000 });
+    await page.evaluate("document.fonts.ready");
+    return await page.locator(opts.selector).screenshot({ type: "png" });
+  } finally {
+    await browser.close();
+  }
+}
+
 /** Make flip.jpg images for already stored story.png files (backfill), in one headless Chrome. */
 export async function flipImages(pngs: Buffer[]): Promise<Buffer[]> {
   const browser = await chromium.launch({ channel: "chrome" });

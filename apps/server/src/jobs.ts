@@ -6,6 +6,7 @@ export const QUEUES = {
   planDay: "plan-day",
   bind: "bind",
   closed: "closed",
+  liveShot: "live-shot",
 } as const;
 
 /** Background job sink; the api enqueues and the worker runs them. */

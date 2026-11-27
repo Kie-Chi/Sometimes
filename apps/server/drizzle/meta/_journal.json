@@ -8,6 +8,13 @@
       "when": 1795754792612,
       "tag": "0000_loud_genesis",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795777557878,
+      "tag": "0001_live_image",
+      "breakpoints": true
     }
   ]
 }
