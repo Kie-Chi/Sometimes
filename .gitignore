@@ -3,7 +3,7 @@ dist/
 coverage/
 *.tsbuildinfo
 .DS_Store
-/out/
+out/
 test-results/
 playwright-report/
 .pi/
