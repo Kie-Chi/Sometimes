@@ -13,6 +13,11 @@ export interface BackgroundDef<Id extends string = string, P extends z.ZodType =
   /** What it looks like and when to use it, shown to the editor in list_components. */
   purpose: string;
   params: P;
+  /**
+   * Set once an edition using it is published: its drawing is then locked by the golden test and a
+   * change must be added as a new version. Unpublished ids may still change (re-record the golden).
+   */
+  frozen?: boolean;
   /** A typical use: drawn in the catalog and pinned by the drawing golden test. */
   example: { theme: ThemePresetName; params: z.input<P> };
 }

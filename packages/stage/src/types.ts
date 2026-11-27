@@ -45,6 +45,8 @@ export interface StageLayer {
 }
 
 export interface StageInput {
+  /** Spec version it was written with (SPEC_VERSION); readers fall back to the image above their major. */
+  specVersion?: string;
   canvas: { w: number; h: number };
   theme: Theme;
   background: Background;

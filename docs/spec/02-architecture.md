@@ -150,7 +150,8 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
   - 主题：`packages/spec/src/themes.ts` 的 `THEMES`（名字、中文名、四色）。
   - 背景：`packages/spec/src/backgrounds/<名>.ts` 定义 id、中文名、用途、参数 schema 和示例，`packages/backgrounds/src/generators/<名>.ts` 写画法；漏写画法时编译报错。
   - 碎片场形状：`packages/spec/src/masks.ts` 的 `MASKS`，点判定在 `packages/field/src/mask.ts`，同样由类型保证一一对应。
-- **画法冻结**：已出版的页面由读者浏览器用当前代码重画，所以一个生成器 id（如 `inkflow@1`）的画法发布后不能再变；要改画法就新增 `inkflow@2`。`packages/backgrounds/src/golden.json` 记录每个 id 示例图的像素哈希，画法变化时测试失败；新增生成器用 `UPDATE_GOLDEN=1` 记录一次。
+- **画法冻结**：已出版的页面由读者浏览器用当前代码重画，所以一个生成器 id（如 `inkflow@1`）的画法出版后不能再变；要改画法就新增 `inkflow@2`。`packages/backgrounds/src/golden.json` 记录每个 id 示例图的像素哈希。还没出版的 id 可以改画法，用 `UPDATE_GOLDEN=1` 重新记录；出版后在定义里标 `frozen: true`，此后哈希锁定、不能删除也不能取消冻结（`packages/fixtures/src/golden.ts`）。
+- **主版本回退**：spec 带 `specVersion`（`packages/spec/src/version.ts`）。读者端只画主版本不高于自己的 spec，更高的主版本改为显示同目录的 `story.png`。
 - **守则中的数字**：版式守则（以占位符写，见 5.4）和编辑部提示词里的阈值（占用率、最大空白块、主角字号、对比期数、画布与网格尺寸、可变形的形状）从 lint 与 spec 的常量填入，不手抄。
 - L5 在 renderer 输出的位图上取样：对每个文字框覆盖的背景区域（文字层隐藏后渲染一次）取若干点，按最不利值计算对比度。
 - 编辑部生成的主题、背景参数和 custom 图形都存入 `compositions`；运营人工挑选效果好的收进预设库。

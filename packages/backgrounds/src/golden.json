@@ -1,8 +1,26 @@
 {
-  "plain@1": "2511460943191a8d",
-  "inkflow@1": "e2fff2efb887e734",
-  "ripple@1": "51d8a15d9e2b4e3e",
-  "grain@1": "771e955a92ba6b90",
-  "stars@1": "532460cee0046906",
-  "recipe@1": "fd9f4e6c47f239e4"
+  "grain@1": {
+    "hash": "771e955a92ba6b90",
+    "frozen": false
+  },
+  "inkflow@1": {
+    "hash": "e2fff2efb887e734",
+    "frozen": false
+  },
+  "plain@1": {
+    "hash": "2511460943191a8d",
+    "frozen": false
+  },
+  "recipe@1": {
+    "hash": "fd9f4e6c47f239e4",
+    "frozen": false
+  },
+  "ripple@1": {
+    "hash": "51d8a15d9e2b4e3e",
+    "frozen": false
+  },
+  "stars@1": {
+    "hash": "532460cee0046906",
+    "frozen": false
+  }
 }

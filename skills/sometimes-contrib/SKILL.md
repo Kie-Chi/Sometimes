@@ -16,7 +16,9 @@ description: 给「有时」仓库加内容或改版式守则时使用：新增�
 4. 加进 `packages/backgrounds/src/generators/index.ts` 的 `DRAWERS`。漏了这一步会编译失败并报出缺少的 id。
 5. 在 `packages/backgrounds` 下运行 `UPDATE_GOLDEN=1 npx vitest run src/golden.test.ts`，记录新画法的哈希到 `packages/backgrounds/src/golden.json`。
 
-**已出版的画法不可改。** `xxx@1` 一旦出版，旧版面要能原样重绘；golden 测试会拦住任何改动。要改画法，就新增 `xxx@2`（新的定义和画法文件），旧的保留。不要为了让测试通过去更新已有条目的哈希。
+**出版后冻结。** 还没有出版过的条目可以改画法，改完用 `UPDATE_GOLDEN=1` 重新记录。一旦有一期用它出版，就在定义里写 `frozen: true`：从此 golden 测试锁定它的哈希，`UPDATE_GOLDEN=1` 也不会覆盖，条目不能删除，也不能再取消冻结。要改已冻结的画法，就新增 `xxx@2`（新的定义和画法文件），旧的保留。工具函数是 `packages/fixtures/src/golden.ts` 的 `goldenCheck`，日期样式和排法的画法测试也用它。
+
+读者端只画主版本不高于 `SPEC_MAJOR`（`packages/spec/src/version.ts`）的 spec；遇到更高的主版本就显示同目录的 `story.png`。spec 有不兼容的改动时，把 `SPEC_MAJOR` 加一。
 
 ## 新增主题
 

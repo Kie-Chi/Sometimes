@@ -1,20 +1,17 @@
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createCanvas } from "@napi-rs/canvas";
+import { goldenCheck } from "@sometimes/fixtures/golden";
 import { BACKGROUND_DEFS, background } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
 import { type Ctx, drawBackground, presetColors } from "./index";
 
 /**
- * Published pages are redrawn by clients with the current code, so a generator id must keep drawing
- * exactly the same picture. Each id's example is pinned by its pixel hash in golden.json.
- * A new generator: run with UPDATE_GOLDEN=1 once to record it. A changed drawing: add a new
- * version (e.g. "inkflow@2") instead of editing the published one.
+ * Readers redraw published pages with the current code, so a published generator id must keep
+ * drawing exactly the same picture. Each id's example is pinned by its pixel hash in golden.json:
+ * unpublished ids may be re-recorded (UPDATE_GOLDEN=1), frozen ones never (add "xxx@2" instead).
  */
 const FILE = resolve(import.meta.dirname, "golden.json");
-const golden: Record<string, string> = JSON.parse(readFileSync(FILE, "utf8"));
-const update = process.env.UPDATE_GOLDEN === "1";
 
 function hash(d: (typeof BACKGROUND_DEFS)[number]) {
   const [w, h] = [180, 300];
@@ -33,22 +30,9 @@ function hash(d: (typeof BACKGROUND_DEFS)[number]) {
     .slice(0, 16);
 }
 
-describe("published drawings stay the same", () => {
-  it.each(BACKGROUND_DEFS.map((d) => [d.id, d] as const))("%s", (id, d) => {
-    const got = hash(d);
-    if (update) golden[id] = got;
-    else
-      expect(
-        got,
-        golden[id]
-          ? `${id} draws differently: publish the change as a new version`
-          : `record ${id}: UPDATE_GOLDEN=1`,
-      ).toBe(golden[id]);
-  });
-
-  it("lists no removed generator", () => {
-    if (update) writeFileSync(FILE, `${JSON.stringify(golden, null, 2)}\n`);
-    const ids = new Set<string>(BACKGROUND_DEFS.map((d) => d.id));
-    expect(Object.keys(golden).filter((k) => !ids.has(k))).toEqual([]);
+describe("background drawings", () => {
+  it("match golden.json (frozen ones locked)", () => {
+    const entries = BACKGROUND_DEFS.map((d) => ({ id: d.id, frozen: d.frozen, hash: hash(d) }));
+    expect(goldenCheck(FILE, entries)).toEqual([]);
   });
 });

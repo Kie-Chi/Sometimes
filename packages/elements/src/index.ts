@@ -1,14 +1,14 @@
 import { inkSvg, KAI, render, SERIF, type StageHandle, type StageInput } from "@sometimes/stage";
 import { css, html, LitElement, nothing, type PropertyValues, unsafeCSS } from "lit";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
-import { Api } from "./client";
+import { Api, storyFallback } from "./client";
 import { type Closed, type Leaf, type Live, leafStyles, leafView } from "./leaf";
 import "./submit";
 
 export { SometimesSubmit } from "./submit";
 
 type Today = { date: string; state: string; nextTransitionAt: string; acceptingFor: string };
-type View = { kind: "stage" } | Leaf;
+type View = { kind: "stage" } | { kind: "image"; src: string } | Leaf;
 
 const shift = (date: string, days: number) =>
   new Date(Date.parse(`${date}T00:00:00Z`) + days * 86_400_000).toISOString().slice(0, 10);
@@ -110,8 +110,12 @@ export class SometimesPage extends LitElement {
       if (!r.ok) this.view = { kind: "missing", date };
       else {
         const body = (await r.json()) as StageInput | Closed;
+        const image = "closed" in body ? null : storyFallback(r.url, body.specVersion);
         if ("closed" in body) this.view = { kind: "closed", closed: body };
-        else {
+        else if (image) {
+          this.view = { kind: "image", src: image };
+          this.input = undefined;
+        } else {
           this.view = { kind: "stage" };
           this.input = body;
         }
@@ -296,6 +300,7 @@ export class SometimesPage extends LitElement {
   private body() {
     const v = this.view;
     if (!v) return leafView({ kind: "loading", date: this.date ?? this.today?.date ?? "" }, this.today?.date);
+    if (v.kind === "image") return html`<img class="stage" alt="" src=${v.src} />`;
     if (v.kind !== "stage") return leafView(v, this.today?.date);
     return html`<div class="stage" @click=${(e: MouseEvent) => void this.showSource(e)}></div>
       ${this.source ? html`<div class="pop" style="left:${this.source.x}px;top:${this.source.y}px" @click=${() => (this.source = null)}>${this.source.text}</div>` : nothing}`;

@@ -1,3 +1,5 @@
+import { readableSpec } from "@sometimes/spec";
+
 /** Minimal API client shared by the elements (03 §4); state lives in the host page's localStorage. */
 export interface Placement {
   layer: string;
@@ -36,6 +38,14 @@ export function saveReceipt(r: { id: string; edition: string; label: string }) {
 }
 export function dropReceipt(id: string) {
   localStorage.setItem(`${KEY}receipts`, JSON.stringify(savedReceipts().filter((r) => r.id !== id)));
+}
+
+/**
+ * The stored story image beside a spec this reader cannot draw (a higher major version), or null
+ * when it can draw it. `specUrl` is where the spec was finally fetched from.
+ */
+export function storyFallback(specUrl: string, version: string | undefined): string | null {
+  return readableSpec(version) ? null : specUrl.replace(/spec\.json(?=$|\?)/, "story.png");
 }
 
 export class Api {

@@ -4,6 +4,7 @@ import { canvasSchema, singleChar, text } from "./common";
 import { specLayer } from "./components";
 import { theme } from "./theme";
 import { LIMITS } from "./tokens";
+import { SPEC_MAJOR } from "./version";
 
 const isoDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 const isoInstant = z.iso.datetime({ offset: true });
@@ -19,7 +20,7 @@ export type AlmanacData = z.infer<typeof almanacData>;
 export const headlinePiece = z.object({ text: z.string().min(1), src: z.string().min(1) });
 
 export const pageSpec = z.object({
-  specVersion: z.string().regex(/^2\.\d+$/),
+  specVersion: z.string().regex(new RegExp(`^${SPEC_MAJOR}\\.\\d+$`)),
   edition: z.object({
     space: z.string().min(1),
     date: isoDate,
