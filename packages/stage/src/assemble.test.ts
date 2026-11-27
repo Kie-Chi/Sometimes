@@ -1,9 +1,12 @@
 import { createCanvas, Path2D } from "@napi-rs/canvas";
 import { canvasRasterizer } from "@sometimes/field";
-import { makeDataset, SCALES } from "@sometimes/fixtures";
-import { FAILING_ROUND, PRESETS } from "@sometimes/presets";
+import { FAILING_ROUND, makeDataset, SCALES } from "@sometimes/fixtures";
+import { PRESETS } from "@sometimes/presets/bundled";
 import { describe, expect, it } from "vitest";
 import { assemble, MAX_INK_COPIES } from "./index";
+
+/** A preset by id (the list is sorted by id, so tests name the one they mean). */
+const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 
 const raster = canvasRasterizer(createCanvas, Path2D, "PingFang SC, Songti SC, sans-serif");
 const ds = makeDataset(300);
@@ -23,7 +26,7 @@ describe("assemble", () => {
 
   it("samples dense overlays and keeps every source", () => {
     const big = makeDataset(3000);
-    const a = assemble(PRESETS[1]!.build(big.editor), big, { raster });
+    const a = assemble(preset("ink-overlay").build(big.editor), big, { raster });
     const kun = a.input.data.inks.困!;
     expect(kun.items).toHaveLength(MAX_INK_COPIES);
     expect(kun.srcs).toHaveLength(kun.count);

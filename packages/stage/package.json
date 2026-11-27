@@ -12,17 +12,17 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@sometimes/spec": "workspace:*",
     "@sometimes/almanac": "workspace:*",
-    "@sometimes/strokes": "workspace:*",
     "@sometimes/backgrounds": "workspace:*",
     "@sometimes/field": "workspace:*",
-    "@sometimes/fixtures": "workspace:*",
+    "@sometimes/lint": "workspace:*",
     "@sometimes/seed": "workspace:*",
-    "@sometimes/lint": "workspace:*"
+    "@sometimes/spec": "workspace:*",
+    "@sometimes/strokes": "workspace:*"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",
+    "@sometimes/fixtures": "workspace:*",
     "@sometimes/presets": "workspace:*"
   }
 }

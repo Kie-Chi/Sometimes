@@ -1,5 +1,5 @@
-import type { Dataset } from "@sometimes/fixtures";
 import { type LintInput, type LintLayer, type LintResult, lint } from "@sometimes/lint";
+import type { Dataset } from "@sometimes/spec";
 import { LIMITS } from "@sometimes/spec";
 import { type Assembled, assemble } from "./assemble";
 import { domEnv } from "./dom-env";

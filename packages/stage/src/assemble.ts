@@ -1,7 +1,7 @@
 import { resolveTheme } from "@sometimes/backgrounds";
 import { layoutField, type Measure, type Placement, type Rasterizer } from "@sometimes/field";
-import type { Dataset } from "@sometimes/fixtures";
 import { createRandom } from "@sometimes/seed";
+import type { Dataset } from "@sometimes/spec";
 import { type Background, CANVAS, type CompositionInput, composition, resolveBox } from "@sometimes/spec";
 import { sampleInk } from "@sometimes/strokes";
 import type { InkData, StageInput, StageLayer } from "./types";

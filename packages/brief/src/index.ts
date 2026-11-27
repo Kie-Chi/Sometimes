@@ -1,8 +1,17 @@
-import type { Dataset } from "@sometimes/fixtures";
-import { fingerprint, type LintLayer, RULES } from "@sometimes/lint";
+import {
+  fingerprint,
+  HERO,
+  type LintLayer,
+  MAX_OCCUPANCY,
+  MIN_EMPTY_BLOCK,
+  RECENT_EDITIONS,
+  RULES,
+} from "@sometimes/lint";
 import { createRandom } from "@sometimes/seed";
+import type { Dataset } from "@sometimes/spec";
 import {
   type Brief,
+  backgroundLabel,
   brief as briefSchema,
   type CompositionInput,
   composition,
@@ -10,22 +19,14 @@ import {
   REQUIRED_TYPES,
   type RecentEdition,
   resolveBox,
+  THEMES,
 } from "@sometimes/spec";
 
-/** House style given to the composer (02 §5.1). */
-export const STYLE_GUIDE =
-  "像一页好看的日历，留白占一半以上。每页只有三样：最大的日期（L9），一个第二主角，一行小字的明日一问（question style foot）。第二主角三选一（L11）：集句为主角——句子打动人时，集句 40–48 字号排两三行，碎片场缩成一小撮（field dust:true, top 6–10）；词为主角——词很集中时，碎片场 dust:true、top 15–25，面积约四分之一页，集句退成一行 26–30 字号；叠写为主角——很多人手写了同一个字时，ink 边长 360–480，碎片场一小撮，集句一行或竖排小字。dust 会把没显示成字的碎片画成淡墨点，每片都还在页上。不要居中对称：日期和主角偏向不同的一侧，留出一整块空白（L10：内容占画布不超过 45%，最大空白块不小于 12%）。不画分隔线和边框。宜、农历、干支、统计、小时分布、忌、冷词都是可选，一页最多加一样。黑白加一个强调色。每天换主角或换位置，和近 7 期明显不同（L7）。文字不要压在碎片场上。";
+const pct = (v: number) => `${Math.round(v * 100)}%`;
 
-const THEME_NAME: Record<string, string> = { paper: "宣纸", kraft: "牛皮", celadon: "青瓷", night: "夜" };
-const BG_NAME: Record<string, string> = {
-  "plain@1": "素底",
-  "inkflow@1": "墨流",
-  "ripple@1": "水纹",
-  "grain@1": "稿纸格",
-  "stars@1": "星空",
-  "recipe@1": "配方背景",
-  custom: "自定义背景",
-};
+/** House style given to the composer (02 §5.1); numbers come from the lint rules they describe. */
+export const STYLE_GUIDE = `像一页好看的日历，留白占一半以上。每页只有三样：最大的日期（L9），一个第二主角，一行小字的明日一问（question style foot）。第二主角三选一（L11）：集句为主角——句子打动人时，集句 ${HERO.headlineFs}–48 字号排两三行，碎片场缩成一小撮（field dust:true, top 6–10）；词为主角——词很集中时，碎片场 dust:true、top 15–25，面积约四分之一页，集句退成一行 26–30 字号；叠写为主角——很多人手写了同一个字时，ink 边长 360–480，碎片场一小撮，集句一行或竖排小字。dust 会把没显示成字的碎片画成淡墨点，每片都还在页上。不要居中对称：日期和主角偏向不同的一侧，留出一整块空白（L10：内容占画布不超过 ${pct(MAX_OCCUPANCY)}，最大空白块不小于 ${pct(MIN_EMPTY_BLOCK)}）。不画分隔线和边框。宜、农历、干支、统计、小时分布、忌、冷词都是可选，一页最多加一样。黑白加一个强调色。每天换主角或换位置，和近 ${RECENT_EDITIONS} 期明显不同（L7）。文字不要压在碎片场上。`;
+
 const where = ([x, y, w, h]: number[]) => {
   const cx = x! + w! / 2;
   const cy = y! + h! / 2;
@@ -45,9 +46,8 @@ export function lintLayers(comp: CompositionInput): LintLayer[] {
 /** One-line description of a layout, for the composer's view of recent editions. */
 export function describeComposition(comp: CompositionInput): string {
   const c = composition.parse(comp);
-  const theme =
-    "preset" in c.theme ? (THEME_NAME[c.theme.preset] ?? c.theme.preset) : `派生色 ${c.theme.base}`;
-  const parts = [`${theme}主题`, BG_NAME[c.background.generator] ?? c.background.generator];
+  const theme = "preset" in c.theme ? THEMES[c.theme.preset].label : `派生色 ${c.theme.base}`;
+  const parts = [`${theme}主题`, backgroundLabel(c.background.generator)];
   for (const l of c.layers) {
     const box = resolveBox(l.box);
     const p = ("props" in l ? l.props : {}) as Record<string, unknown>;
@@ -124,7 +124,7 @@ export function buildBrief(ds: Dataset, opts: BriefOptions = {}): Brief {
     hours: { perHour: ds.hours, peak },
     headline: opts.headline === undefined ? ds.headline : opts.headline,
     editor: ds.editor,
-    recent: (opts.recent ?? []).slice(0, 7),
+    recent: (opts.recent ?? []).slice(0, RECENT_EDITIONS),
     guide: {
       style: STYLE_GUIDE,
       required: [...REQUIRED_TYPES, ...(sentences.length ? ["headline"] : [])],

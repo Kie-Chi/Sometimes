@@ -3,8 +3,11 @@ import { allowAllImages, type ImageModerator, processCustom } from "@sometimes/s
 import { createRandom } from "@sometimes/seed";
 import {
   type Brief,
+  CANVAS,
   type CompositionInput,
   composition,
+  GRID,
+  IRREGULAR_MASKS,
   LIMITS,
   listComponents,
   resolveBox,
@@ -47,7 +50,7 @@ export async function prepareCustoms(doc: CompositionInput, moderate: ImageModer
     l.type === "custom" && "svg" in l ? [{ id: l.id, svg: l.svg, width: resolveBox(l.box)[2] * 2 }] : [],
   );
   if (c.background.generator === "custom")
-    jobs.push({ id: "background", svg: c.background.svg, width: 900 * 2 });
+    jobs.push({ id: "background", svg: c.background.svg, width: CANVAS.w * 2 });
   for (const j of jobs) {
     const res = await processCustom(j.svg, Math.min(1800, j.width), moderate);
     if (res.ok) customSrc[j.id] = res.dataUrl;
@@ -99,11 +102,11 @@ export function examplePresets(presets: Preset[], brief: Brief): Preset[] {
 
 export function systemPrompt(brief: Brief, examples: Preset[]): string {
   return [
-    "你是「有时」编辑部的美编。每天用组件目录里的组件，为当天的集体日历编排一页 900×1500 的版面。",
+    `你是「有时」编辑部的美编。每天用组件目录里的组件，为当天的集体日历编排一页 ${CANVAS.w}×${CANVAS.h} 的版面。`,
     `版式守则：${brief.guide.style}`,
     `必需组件：${brief.guide.required.join("、")}。校验规则：${brief.guide.rules.join("；")}。`,
     `流程：先 get_brief、list_components；然后 try_layout（最多 ${brief.guide.rounds} 轮，其中最多 ${brief.guide.previews} 轮可设 preview 看图）；根据 issues 修改；ok 之后调用 submit。`,
-    'custom 只能是不含文字的 SVG 图形（不能有 text、image、use、foreignObject、脚本、外链）。field 的 irregularity 只对 mask "blob" 有效，其他 mask 不要写这个参数。box 可以用像素 [x,y,w,h] 或网格 {grid:[c,r,w,h]}（每格 30px）。',
+    `custom 只能是不含文字的 SVG 图形（不能有 text、image、use、foreignObject、脚本、外链）。field 的 irregularity 只对 mask ${IRREGULAR_MASKS.map((m) => `"${m}"`).join("、")} 有效，其他 mask 不要写这个参数。box 可以用像素 [x,y,w,h] 或网格 {grid:[c,r,w,h]}（每格 ${GRID.cell}px）。`,
     "示例：",
     ...examples.map((p) => `- ${p.name}：${p.note}\n${JSON.stringify(p.build(placeholder))}`),
   ].join("\n");

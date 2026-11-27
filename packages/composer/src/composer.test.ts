@@ -1,7 +1,7 @@
 import { buildBrief, recentEntry } from "@sometimes/brief";
 import { DATE, makeDataset } from "@sometimes/fixtures";
 import { SIMILARITY_THRESHOLD } from "@sometimes/lint";
-import { PRESETS } from "@sometimes/presets";
+import { PRESETS } from "@sometimes/presets/bundled";
 import type { CompositionInput } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
 import {
@@ -15,13 +15,18 @@ import {
   scriptedModel,
 } from "./index";
 
+/** A preset by id (the list is sorted by id, so tests name the one they mean). */
+const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
+
 const ds = makeDataset(300);
-const good = PRESETS[0]!.build(ds.editor);
+const good = preset("moon-vertical").build(ds.editor);
 const bad: CompositionInput = {
   ...good,
   layers: [...good.layers, { ...good.layers.find((l) => l.id === "q")!, id: "bad" }],
 };
-const recent = PRESETS.slice(1, 4).map((p, i) => recentEntry(`2026-11-2${6 - i}`, p.build(ds.editor), p.id));
+const recent = ["ink-overlay", "ripple-cat", "night-cloud"]
+  .map(preset)
+  .map((p, i) => recentEntry(`2026-11-2${6 - i}`, p.build(ds.editor), p.id));
 const brief = buildBrief(ds, { recent });
 
 function stubRunner() {
@@ -220,7 +225,7 @@ describe("fallback", () => {
     const a = pickFallback(PRESETS, recent, "s1", ds.editor);
     expect(pickFallback(PRESETS, recent, "s1", ds.editor).preset.id).toBe(a.preset.id);
     const all = PRESETS.map((p, i) => recentEntry(`d${i}`, p.build(ds.editor), p.id));
-    const forced = pickFallback(PRESETS.slice(0, 2), all, "s1", ds.editor);
+    const forced = pickFallback(["moon-vertical", "ink-overlay"].map(preset), all, "s1", ds.editor);
     expect(forced.similarity).toBe(1);
     expect(DATE).toBe(ds.date);
   });

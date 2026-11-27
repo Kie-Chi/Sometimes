@@ -1,9 +1,12 @@
 import { addDays } from "@sometimes/almanac";
 import { DATE, makeDataset } from "@sometimes/fixtures";
-import { PRESETS } from "@sometimes/presets";
+import { PRESETS } from "@sometimes/presets/bundled";
 import { brief, toolDefinitions } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
 import { buildBrief, describeComposition, recentEntry } from "./index";
+
+/** A preset by id (the list is sorted by id, so tests name the one they mean). */
+const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 
 const ds = makeDataset(300);
 
@@ -35,15 +38,15 @@ describe("brief", () => {
   });
 
   it("describes recent layouts with fingerprints", () => {
-    const recent = PRESETS.slice(0, 3).map((p, i) =>
-      recentEntry(addDays(DATE, -1 - i), p.build(ds.editor), p.id),
-    );
+    const recent = ["moon-vertical", "ink-overlay", "ripple-cat"]
+      .map(preset)
+      .map((p, i) => recentEntry(addDays(DATE, -1 - i), p.build(ds.editor), p.id));
     const b = buildBrief(ds, { recent, headline: null });
     expect(b.recent).toHaveLength(3);
     expect(b.recent[0]!.fingerprint).toHaveLength(60);
     expect(b.recent[0]!.summary).toMatch(/宣纸主题，墨流，.*碎片场 mixed\/blob/);
     expect(b.headline).toBeNull();
-    expect(describeComposition(PRESETS[3]!.build(ds.editor))).toMatch(/^夜主题，星空/);
+    expect(describeComposition(preset("night-cloud").build(ds.editor))).toMatch(/^夜主题，星空/);
   });
 
   it("exports tool definitions as JSON Schema", () => {
