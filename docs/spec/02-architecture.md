@@ -39,7 +39,7 @@ sometimes/
 │  ├─ field/        # 碎片场排布引擎（纯函数，输入素材+遮罩+种子 → 位置）
 │  ├─ backgrounds/  # 主题预设与派生（culori OKLCH）、程序化背景生成器（inkflow、ripple、grain、stars）
 │  ├─ stage/        # 舞台渲染：组件注册表、图层渲染、缩放、找到你
-│  └─ elements/     # Lit 组件：<sometimes-page>、<sometimes-submit>
+│  └─ elements/     # Lit 组件：<sometimes-page>、<sometimes-submit>（嵌入包 sometimes.js）；站点页挂历 <sometimes-calendar>（calendar.js）
 │  （另有 seed、lint、sanitize、brief、composer、presets、fixtures 等共享包）
 ├─ apps/binder/     # 装订：Playwright 舞台、bindEdition、假编辑部、pi 中转（M2 CLI，M3 由 worker 复用）
 ├─ apps/server/     # Hono API + worker；ops、sim 两个 CLI
@@ -91,17 +91,17 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
 
 ## 5. 装订流程与编排回路
 
-| #   | 步骤           | 产出                                                        | 失败时的处理                             |
-| --- | -------------- | ----------------------------------------------------------- | ---------------------------------------- |
-| 1   | 收口           | 冻结当期已通过审核的碎片集合                                | —                                        |
-| 2   | 统计           | 词频、冷词、时段分布、主题候选                              | —                                        |
-| 3   | 叠写素材       | 每个字的叠写数据（strokes bundle）                          | —                                        |
-| 4   | 集句           | 2–4 段原话及其来源，经过校验和文本审核                      | 按种子随机选一整句                       |
-| 5   | **编排回路**   | 通过校验的 composition                                      | 改用预设版式                             |
-| 6   | 编辑部文字审核 | 明日一问和短句通过文本审核                                  | 改用题库中的问题，删除短句               |
-| 7   | 组装           | Page Spec v2、字体子集、碎片场数据、栅格化后的 custom 图片  | custom 审核不通过时删掉该图层，重新 Lint |
-| 8   | 渲染           | story PNG（当天编排）；og、readme PNG（横版摘录卡）         | 只发布 Spec，PNG 稍后重试                |
-| 9   | 出版           | 上传到 `editions/<date>/r<rev>/`，写入 placements，更新指针 | 重试                                     |
+| #   | 步骤           | 产出                                                                                                 | 失败时的处理                             |
+| --- | -------------- | ---------------------------------------------------------------------------------------------------- | ---------------------------------------- |
+| 1   | 收口           | 冻结当期已通过审核的碎片集合                                                                         | —                                        |
+| 2   | 统计           | 词频、冷词、时段分布、主题候选                                                                       | —                                        |
+| 3   | 叠写素材       | 每个字的叠写数据（strokes bundle）                                                                   | —                                        |
+| 4   | 集句           | 2–4 段原话及其来源，经过校验和文本审核                                                               | 按种子随机选一整句                       |
+| 5   | **编排回路**   | 通过校验的 composition                                                                               | 改用预设版式                             |
+| 6   | 编辑部文字审核 | 明日一问和短句通过文本审核                                                                           | 改用题库中的问题，删除短句               |
+| 7   | 组装           | Page Spec v2、字体子集、碎片场数据、栅格化后的 custom 图片                                           | custom 审核不通过时删掉该图层，重新 Lint |
+| 8   | 渲染           | story PNG（当天编排）；og、readme PNG（横版摘录卡）                                                  | 只发布 Spec，PNG 稍后重试                |
+| 9   | 出版           | 上传到 `editions/<date>/r<rev>/`（spec.json、story.png、翻页图 flip.jpg），写入 placements，更新指针 | 重试                                     |
 
 ### 5.1 编排回路
 

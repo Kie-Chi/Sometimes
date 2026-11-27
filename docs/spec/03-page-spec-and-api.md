@@ -292,14 +292,15 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 
 ### 4.1 读取
 
-| 方法 | 路径                                              | 说明                                                                                       |
-| ---- | ------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| GET  | `/spaces/public/today`                            | 返回 `{ date, state, sun, nextTransitionAt, latestPublished: {date, spec}, acceptingFor }` |
-| GET  | `/spaces/public/live?date=`                       | 活页快照：`{ question, closesAt, counts, hotWords, recentGlyphs }`；日落后可传明天的日期   |
-| GET  | `/spaces/public/editions/{date}`                  | 302 跳转到当前修订版的 spec.json                                                           |
-| GET  | `/spaces/public/editions?month=2026-11`           | 往期列表                                                                                   |
-| GET  | `/spaces/public/today.png?size=story\|og\|readme` | 302 跳转到 PNG（M3 只实现 story；跳过休刊页）                                              |
-| GET  | `/fragments/{id}/source`                          | 已出版页面上碎片的来源：`{ at, site }`，站点未同意时 `site` 为 null（FR-RC-2）             |
+| 方法 | 路径                                              | 说明                                                                                                                                                               |
+| ---- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET  | `/spaces/public/today`                            | 返回 `{ date, first, state, sun, nextTransitionAt, latestPublished: {date, spec}, acceptingFor }`；`first` 是第一期的日期（挂历从这一天翻起），还没有出版时为 null |
+| GET  | `/spaces/public/live?date=`                       | 活页快照：`{ question, closesAt, counts, hotWords, recentGlyphs }`；日落后可传明天的日期                                                                           |
+| GET  | `/spaces/public/editions/{date}`                  | 302 跳转到当前修订版的 spec.json                                                                                                                                   |
+| GET  | `/spaces/public/editions?month=2026-11`           | 往期列表：`[{ date, no, source, revision, spec, thumb, flip }]`；`flip` 是站点挂历翻页用的 JPEG（长边 1000），休刊页的 `thumb` 和 `flip` 为 null                   |
+| GET  | `/spaces/public/today.png?size=story\|og\|readme` | 302 跳转到今天这一页的图（M3 只实现 story）：已出版时是成品页；活页和装订中是最近一张活页图；日出前、休刊或还没有活页图时，退回最新一期成品页                      |
+| GET  | `/today.png`、`/{date}.png`（站点根路径）         | 短地址。`/today.png` 同上；`/{date}.png` 跳到这一天的成品页（今天未出版时为活页图），休刊、未出版或格式不对返回 404。往期缓存 1 天，今天缓存 5 分钟                |
+| GET  | `/fragments/{id}/source`                          | 已出版页面上碎片的来源：`{ at, site }`，站点未同意时 `site` 为 null（FR-RC-2）                                                                                     |
 
 ### 4.2 投稿
 
