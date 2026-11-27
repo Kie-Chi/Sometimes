@@ -135,7 +135,7 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
 
 - **兜底选择**：从预设库中选一个与近 7 期指纹相似度都低于 L7 阈值的版式，按种子在候选中挑选；全部雷同时选相似度最低的。
 - **收录**：`preset:promote <date>` 把某期的 composition 去掉当天文字（明日一问、宜、忌、冷词注改为 `{{question}}` 等占位；自由标签删除；stat 的 label 删除），存为 `packages/presets/library/ed-<date>.json`；人工挑选后执行。收录的预设和内置预设一起进入兜底候选和给模型的示例。
-- **M2 模拟**：服务端到 M3 才有，M2 用 CLI 跑通装订第 2–8 步，产物见 03 第 3 节：`pnpm bind --date <date>` 装订一期，`pnpm simulate --days 14` 连续装订并写出报告。默认调用 `.env` 里配置的真实模型（`SOMETIMES_LLM_API` 选协议：`chat` 为 OpenAI Chat Completions，`responses` 为 OpenAI Responses，`anthropic` 为 Anthropic Messages，`pi` 经 pi 的模型运行时中转、复用 pi 已配置的供应商与密钥，此时 `SOMETIMES_LLM_MODEL` 写 `供应商/模型`，`SOMETIMES_LLM_REASONING` 可设推理档位；`SOMETIMES_LLM_TEMPERATURE` 留空表示不传温度）；加 `--fake` 用脚本化假编辑（按种子挑与近 7 期不雷同的预设或其镜像，逐轮试排，通过即提交），不消耗模型调用。
+- **M2 模拟**：服务端到 M3 才有，M2 用 CLI 跑通装订第 2–8 步，产物见 03 第 3 节：`pnpm bind --date <date>` 装订一期，`pnpm simulate --days 14` 连续装订并写出报告。默认调用 `.env` 里配置的真实模型（`SOMETIMES_LLM_API` 选协议：`chat` 为 OpenAI Chat Completions，`responses` 为 OpenAI Responses，`anthropic` 为 Anthropic Messages，`pi` 经 pi 的模型运行时中转、复用 pi 已配置的供应商与密钥，此时 `SOMETIMES_LLM_MODEL` 写 `供应商/模型`（模型不在 pi 配置列表里时，沿用同一供应商的地址和协议，只换模型名），`SOMETIMES_LLM_REASONING` 可设推理档位；`SOMETIMES_LLM_TEMPERATURE` 留空表示不传温度）；加 `--fake` 用脚本化假编辑（按种子挑与近 7 期不雷同的预设或其镜像，逐轮试排，通过即提交），不消耗模型调用。
 
 ### 5.3 主题与背景
 
