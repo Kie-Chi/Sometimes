@@ -1,5 +1,8 @@
-import { CAT_PATH } from "@sometimes/presets";
-import type { CompositionInput } from "@sometimes/spec";
+/** Cat head outline in unit coordinates, to demo the path mask. */
+const CAT_PATH =
+  "M0.14 0.36 L0.2 0.04 L0.4 0.24 Q0.5 0.2 0.6 0.24 L0.8 0.04 L0.86 0.36 Q0.99 0.62 0.84 0.84 Q0.5 1.04 0.16 0.84 Q0.01 0.62 0.14 0.36 Z";
+
+import { BACKGROUND_DEFS, type CompositionInput, DEFAULT_BACKGROUND } from "@sometimes/spec";
 
 type Layer = Omit<CompositionInput["layers"][number], "id" | "box">;
 interface Item {
@@ -128,14 +131,16 @@ export const CATALOG: { title: string; items: Item[] }[] = [
   },
   {
     title: "主题 · 背景",
+    // Every registered background with its example theme, plus two derived themes.
     items: (
       [
-        [{ preset: "paper" }, { generator: "inkflow@1", params: { density: 0.6 } }, "paper · inkflow"],
-        [{ preset: "kraft" }, { generator: "grain@1" }, "kraft · grain"],
-        [{ preset: "celadon" }, { generator: "ripple@1" }, "celadon · ripple"],
-        [{ preset: "night" }, { generator: "stars@1" }, "night · stars"],
-        [{ base: "#dfe8f0", accent: "#1f6fd1" }, { generator: "plain@1" }, "派生 base #dfe8f0"],
-        [{ base: "#2b1d2f" }, { generator: "inkflow@1" }, "派生 base #2b1d2f"],
+        ...BACKGROUND_DEFS.map((d) => [
+          { preset: d.example.theme },
+          { generator: d.id, params: d.example.params },
+          `${d.example.theme} · ${d.id}`,
+        ]),
+        [{ base: "#dfe8f0", accent: "#1f6fd1" }, DEFAULT_BACKGROUND, "派生 base #dfe8f0"],
+        [{ base: "#2b1d2f" }, DEFAULT_BACKGROUND, "派生 base #2b1d2f"],
       ] as [CompositionInput["theme"], CompositionInput["background"], string][]
     ).map(([theme, background, label]) => ({
       label,

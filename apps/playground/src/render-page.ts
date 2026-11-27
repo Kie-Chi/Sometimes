@@ -1,5 +1,5 @@
-import { makeDataset } from "@sometimes/fixtures";
-import { FAILING_ROUND, PRESETS } from "@sometimes/presets";
+import { FAILING_ROUND, makeDataset } from "@sometimes/fixtures";
+import { PRESETS } from "@sometimes/presets/bundled";
 import { createSession } from "@sometimes/stage";
 
 /**

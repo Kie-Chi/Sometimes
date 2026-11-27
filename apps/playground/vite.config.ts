@@ -7,7 +7,6 @@ export default defineConfig({
       input: {
         main: resolve(import.meta.dirname, "index.html"),
         render: resolve(import.meta.dirname, "render.html"),
-        bind: resolve(import.meta.dirname, "bind.html"),
       },
     },
   },

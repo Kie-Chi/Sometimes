@@ -2,7 +2,11 @@ import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
 import { SCALES } from "@sometimes/fixtures";
-import { PRESETS } from "@sometimes/presets";
+import { loadPresets } from "@sometimes/presets/node";
+
+const PRESETS = loadPresets();
+/** A preset by id (the list is sorted by id, so tests name the one they mean). */
+const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 
 const OUT = resolve(import.meta.dirname, "../../../out/png");
 mkdirSync(OUT, { recursive: true });
@@ -28,9 +32,9 @@ for (const p of PRESETS)
     });
 
 test("renders identically for the same seed", async ({ page }) => {
-  await open(page, PRESETS[0]!.id, 300);
+  await open(page, preset("moon-vertical").id, 300);
   const a = await page.locator(".sm-wrap").screenshot();
-  await open(page, PRESETS[0]!.id, 300);
+  await open(page, preset("moon-vertical").id, 300);
   const b = await page.locator(".sm-wrap").screenshot();
   expect(b.equals(a)).toBe(true);
 });

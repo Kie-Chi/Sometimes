@@ -1,7 +1,7 @@
 import "@sometimes/elements";
-import { makeDataset, SCALES } from "@sometimes/fixtures";
-import { FAILING_ROUND, PRESETS } from "@sometimes/presets";
-import type { CompositionInput } from "@sometimes/spec";
+import { FAILING_ROUND, makeDataset, SCALES } from "@sometimes/fixtures";
+import { PRESETS } from "@sometimes/presets/bundled";
+import { type CompositionInput, DEFAULT_BACKGROUND, THEME_PRESETS } from "@sometimes/spec";
 import { assemble, createSession, domEnv, render, type TryLayoutResult } from "@sometimes/stage";
 import { CATALOG } from "./catalog";
 
@@ -127,8 +127,8 @@ function drawCatalog() {
       el.querySelector(".cat-items")!.appendChild(cell);
       try {
         const comp: CompositionInput = {
-          theme: it.theme ?? { preset: "paper" },
-          background: it.background ?? { generator: "plain@1" },
+          theme: it.theme ?? { preset: THEME_PRESETS[0] },
+          background: it.background ?? DEFAULT_BACKGROUND,
           layers: [
             {
               id: "x",
