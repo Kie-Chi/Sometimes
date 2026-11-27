@@ -5,6 +5,7 @@ import {
   decode,
   encode,
   glyphPath,
+  inkMedoid,
   inkOpacity,
   normalize,
   outlinePath,
@@ -75,6 +76,17 @@ describe("normalize and outline", () => {
     expect(inkOpacity(1)).toBe(0.6);
     expect(inkOpacity(37)).toBeCloseTo(0.07, 2);
     expect(inkOpacity(1000)).toBe(0.06);
+  });
+
+  it("picks the most typical copy as the medoid", () => {
+    const row = (y: number): Stroke[] => [
+      [
+        { x: 20, y, t: 0, p: 128 },
+        { x: 230, y, t: 50, p: 128 },
+      ],
+    ];
+    expect(inkMedoid([row(10), row(120), row(128), row(136), row(250)])).toBe(2);
+    expect(inkMedoid([row(10)])).toBe(0);
     expect(sampleInk([1, 2, 3], 60, (a) => [...a].reverse())).toEqual([1, 2, 3]);
     expect(sampleInk([1, 2, 3, 4], 2, (a) => [...a].reverse())).toEqual([4, 3]);
   });

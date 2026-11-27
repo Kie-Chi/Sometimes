@@ -129,6 +129,47 @@ export function inkOpacity(count: number): number {
   return Math.min(0.6, Math.max(0.06, 2.6 / Math.max(1, count)));
 }
 
+/** Evenly spaced points of a glyph, for comparing two copies. */
+function samplePoints(strokes: readonly Stroke[], n = 32): [number, number][] {
+  const pts = strokes.flat();
+  if (!pts.length) return [];
+  if (pts.length <= n) return pts.map((p) => [p.x, p.y]);
+  return Array.from({ length: n }, (_, i) => {
+    const p = pts[Math.floor((i * (pts.length - 1)) / (n - 1))]!;
+    return [p.x, p.y];
+  });
+}
+
+/** Symmetric mean nearest-point distance between two point sets. */
+function chamfer(a: [number, number][], b: [number, number][]): number {
+  const one = (u: [number, number][], v: [number, number][]) => {
+    let s = 0;
+    for (const [x, y] of u) {
+      let m = Number.POSITIVE_INFINITY;
+      for (const [x2, y2] of v) m = Math.min(m, (x - x2) ** 2 + (y - y2) ** 2);
+      s += Math.sqrt(m);
+    }
+    return s / Math.max(1, u.length);
+  };
+  return one(a, b) + one(b, a);
+}
+
+/**
+ * Index of the most typical copy (medoid) of normalized glyphs: the one closest to all others.
+ * Pure and order-independent apart from ties (first wins), so rendering stays deterministic.
+ */
+export function inkMedoid(glyphs: readonly (readonly Stroke[])[]): number {
+  const pts = glyphs.map((g) => samplePoints(g));
+  let best = 0;
+  let bestSum = Number.POSITIVE_INFINITY;
+  for (let i = 0; i < pts.length; i++) {
+    let sum = 0;
+    for (let j = 0; j < pts.length && sum < bestSum; j++) if (i !== j) sum += chamfer(pts[i]!, pts[j]!);
+    if (sum < bestSum) [best, bestSum] = [i, sum];
+  }
+  return best;
+}
+
 /** At most `max` copies for an overlay, chosen by the caller's seeded shuffle. */
 export function sampleInk<T>(items: readonly T[], max: number, shuffle: (a: readonly T[]) => T[]): T[] {
   return items.length <= max ? [...items] : shuffle(items).slice(0, max);
