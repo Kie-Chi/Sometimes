@@ -1,6 +1,6 @@
 import { type Dataset, makeDataset } from "@sometimes/fixtures";
 import type { LintInput } from "@sometimes/lint";
-import { createSession } from "@sometimes/stage";
+import { createSession, render, type StageInput } from "@sometimes/stage";
 
 /** Edition settings the binder passes with every run. */
 export interface BindConfig {
@@ -94,6 +94,12 @@ const container = document.querySelector<HTMLElement>("#stage")!;
       stage: res.assembled.input,
       placements: placements(stage),
     };
+  },
+  /** Draw a stored page spec as readers see it, without linting (examples, re-checks). */
+  async render(spec: StageInput) {
+    await document.fonts.ready;
+    render(container, spec, { width: 900 });
+    await Promise.all([...container.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
   },
 };
 document.body.dataset.ready = "1";

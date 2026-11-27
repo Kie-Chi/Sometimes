@@ -1,0 +1,79 @@
+{
+  "source": "agent",
+  "doc": {
+    "theme": {
+      "preset": "paper",
+      "accent": "#944331"
+    },
+    "background": {
+      "generator": "plain@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [64, 52, 400, 32],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [64, 140, 520, 340],
+        "props": {
+          "style": "giant",
+          "size": 360,
+          "align": "start"
+        }
+      },
+      {
+        "id": "ink",
+        "type": "ink",
+        "box": [414, 680, 400, 400],
+        "props": {
+          "char": "困",
+          "layout": "overlay",
+          "caption": false
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [80, 820, 270, 220],
+        "props": {
+          "variant": "mixed",
+          "mask": "ellipse",
+          "dust": true,
+          "top": 6,
+          "sizeRange": [20, 30],
+          "palette": "mono",
+          "content": ["words", "glyphs", "micro"],
+          "inkMode": "off"
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [180, 1130, 640, 70],
+        "props": {
+          "size": 26,
+          "font": "kai",
+          "layout": "flow",
+          "direction": "h",
+          "credit": "none"
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [64, 1390, 770, 48],
+        "props": {
+          "text": "明天想听你说：手机里最近的一张照片？",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}

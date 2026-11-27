@@ -11,7 +11,8 @@
     "test": "vitest run",
     "bind": "tsx src/cli.ts bind",
     "simulate": "tsx src/cli.ts simulate",
-    "promote": "tsx src/cli.ts promote"
+    "promote": "tsx src/cli.ts promote",
+    "render": "tsx src/cli.ts render"
   },
   "dependencies": {
     "@earendil-works/pi-ai": "^1.6.1",

@@ -1,0 +1,77 @@
+{
+  "source": "agent",
+  "doc": {
+    "theme": {
+      "preset": "paper",
+      "accent": "#98412d"
+    },
+    "background": {
+      "generator": "plain@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [64, 56, 400, 32],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [420, 135, 416, 340],
+        "props": {
+          "style": "giant",
+          "align": "end",
+          "size": 320,
+          "numerals": "arabic"
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [72, 660, 520, 240],
+        "props": {
+          "layout": "stack",
+          "direction": "h",
+          "credit": "none",
+          "emphasis": "last",
+          "font": "kai",
+          "size": 46
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [510, 1040, 310, 240],
+        "props": {
+          "variant": "mixed",
+          "content": ["words", "glyphs", "micro"],
+          "mask": "ellipse",
+          "edge": "soft",
+          "packing": "loose",
+          "angles": [0],
+          "scale": "sqrt",
+          "sizeRange": [20, 32],
+          "font": "mixed",
+          "weight": "regular",
+          "palette": "mono",
+          "inkMode": "overlay",
+          "dust": true,
+          "top": 6
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [72, 1392, 760, 44],
+        "props": {
+          "text": "明天想听你说：你在等什么？",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}

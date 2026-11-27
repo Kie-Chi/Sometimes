@@ -96,6 +96,15 @@ export function stageRunner(
   };
 }
 
+/** Screenshot a stored page spec (spec.json) on the stage. */
+export async function renderSpec(stage: Stage, spec: unknown): Promise<Buffer> {
+  await stage.page.evaluate(
+    (s) => (window as unknown as { __bind: { render(s: unknown): Promise<void> } }).__bind.render(s),
+    spec,
+  );
+  return stage.page.locator(".sm-wrap").screenshot({ type: "png" });
+}
+
 /** Long side of flip.jpg, the image the site calendar turns while flipping (FR-AR-2). */
 export const FLIP_LONG_SIDE = 1000;
 

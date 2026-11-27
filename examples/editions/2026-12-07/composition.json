@@ -1,0 +1,81 @@
+{
+  "source": "agent",
+  "doc": {
+    "theme": {
+      "preset": "paper",
+      "accent": "#8a4235"
+    },
+    "background": {
+      "generator": "plain@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [64, 56, 400, 32],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "moon",
+        "type": "ink",
+        "box": [72, 154, 400, 400],
+        "props": {
+          "char": "月",
+          "layout": "overlay",
+          "caption": false,
+          "color": "ink"
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [72, 602, 750, 60],
+        "props": {
+          "direction": "h",
+          "font": "kai",
+          "size": 28,
+          "layout": "flow",
+          "credit": "none"
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [72, 760, 280, 220],
+        "props": {
+          "variant": "mixed",
+          "content": ["words", "glyphs", "micro"],
+          "mask": "ellipse",
+          "edge": "soft",
+          "dust": true,
+          "top": 6,
+          "sizeRange": [20, 30],
+          "palette": "mono",
+          "inkMode": "off"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [330, 1030, 510, 300],
+        "props": {
+          "style": "giant",
+          "align": "end",
+          "size": 320
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [72, 1392, 760, 44],
+        "props": {
+          "text": "明天想听你说：小时候的一个怕？",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}

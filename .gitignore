@@ -10,3 +10,7 @@ playwright-report/
 .env
 .env.*
 *.log
+
+# examples are reproduced from spec.json, never stored as images
+examples/**/*.png
+examples/**/*.jpg

@@ -1,5 +1,5 @@
-import { writeFileSync } from "node:fs";
-import { resolve } from "node:path";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { basename, dirname, resolve } from "node:path";
 import { addDays } from "@sometimes/almanac";
 import { type ChatModel, createModel, type ModelUsage } from "@sometimes/composer";
 import { DATE } from "@sometimes/fixtures";
@@ -8,7 +8,7 @@ import { type BindSummary, bindEdition, EDITIONS } from "./bind";
 import { fakeEditor } from "./fake";
 import { allPresets, promote } from "./library";
 import { piModel } from "./pi-model";
-import { openStage } from "./stage";
+import { openStage, renderSpec } from "./stage";
 
 /**
  * Simulated binder (M2). The real model is configured by SOMETIMES_LLM_* (read from .env);
@@ -17,6 +17,8 @@ import { openStage } from "./stage";
  *   bind     [--date 2026-11-27] [--n 300] [--fake] [--dir out/editions]
  *   simulate [--days 14] [--from 2026-11-27] [--n 300] [--fake] [--dir out/editions]
  *   promote  <date> [--dir out/editions]
+ *   render   <spec.json> [--out out/render/<dir>.png]
+ * `render` redraws a stored page spec, e.g. examples/editions/<date>/spec.json, with no model.
  */
 const [cmd = "bind", ...rest] = process.argv.slice(2);
 const arg = (name: string, d: string) => {
@@ -31,6 +33,24 @@ if (cmd === "promote") {
   if (!date) throw new Error("usage: promote <date>");
   const t = promote(date, { editions: dir });
   console.log(`promoted ${date} as preset ${t.id}: ${t.note}`);
+  process.exit(0);
+}
+
+if (cmd === "render") {
+  const file = rest.find((a) => a.endsWith(".json"));
+  if (!file) throw new Error("usage: render <spec.json> [--out file.png]");
+  const cwd = process.env.INIT_CWD ?? process.cwd();
+  const src = resolve(cwd, file);
+  const out = resolve(cwd, arg("out", `out/render/${basename(dirname(src))}.png`));
+  const stage = await openStage();
+  try {
+    const png = await renderSpec(stage, JSON.parse(readFileSync(src, "utf8")));
+    mkdirSync(dirname(out), { recursive: true });
+    writeFileSync(out, png);
+    console.log(`rendered ${out}`);
+  } finally {
+    await stage.close();
+  }
   process.exit(0);
 }
 
