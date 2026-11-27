@@ -58,8 +58,7 @@
           "style": "plain",
           "fields": [
             "lunar",
-            "jieqi",
-            "sun"
+            "jieqi"
           ],
           "font": "sans",
           "size": "xs"
@@ -117,22 +116,6 @@
           "density": 0.9,
           "flow": -90,
           "glyphSize": 0.8
-        }
-      },
-      {
-        "id": "rule",
-        "type": "shape",
-        "box": [
-          36,
-          1020,
-          828,
-          18
-        ],
-        "props": {
-          "kind": "line",
-          "stroke": "accent",
-          "width": 2,
-          "opacity": 0.85
         }
       },
       {
@@ -215,7 +198,7 @@
         "props": {
           "text": "{{question}}",
           "style": "bar",
-          "stats": true,
+          "stats": false,
           "font": "serif",
           "size": "m"
         }

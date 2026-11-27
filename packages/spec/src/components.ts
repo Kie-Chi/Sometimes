@@ -77,7 +77,7 @@ export const COMPONENT_TYPES = Object.keys(componentProps) as ComponentType[];
 export const COMPONENT_PURPOSE: Record<ComponentType, string> = {
   mark: "Masthead mark of the publication",
   date: "Edition date",
-  almanac: "Lunar date, solar term, sunrise and sunset",
+  almanac: "Lunar date and solar term",
   headline: "Collected headline: verbatim pieces from different contributors",
   field: "Fragment field (the word cloud is its 'cloud' variant): every approved fragment has a place",
   ink: "Overlay of every handwritten copy of one character",

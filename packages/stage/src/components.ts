@@ -80,10 +80,10 @@ export const RENDERERS: Record<string, Renderer> = {
     if (s === "seal")
       return `<div style="width:100%;height:100%;background:${C.accent};color:${C.paper};border-radius:8px;display:flex;align-items:center;justify-content:center;writing-mode:vertical-rl;font:700 ${Math.round(l.box[2] * 0.34)}px ${SERIF};letter-spacing:.1em">有时</div>`;
     if (s === "corner")
-      return `<div style="font:20px ${SERIF};letter-spacing:.3em;color:${C.muted}">有时 · SOMETIMES　No.${no}</div>`;
+      return `<div style="font:20px ${SERIF};letter-spacing:.3em;color:${C.muted}">有时　No.${no}</div>`;
     if (s === "spine")
-      return `<div style="height:100%;background:currentColor;display:flex;justify-content:center;padding-top:16px;box-sizing:border-box"><div style="writing-mode:vertical-rl;color:${C.paper};font:22px ${SERIF};letter-spacing:.4em">有时 · SOMETIMES · No.${no}</div></div>`;
-    return `<div style="display:flex;justify-content:space-between;align-items:flex-end;height:100%;box-sizing:border-box;border-bottom:2px solid currentColor;font:22px ${SERIF};letter-spacing:.2em;padding-bottom:6px"><b>有时 · SOMETIMES</b><span>公共刊</span><span>No.${no}</span></div>`;
+      return `<div style="height:100%;background:currentColor;display:flex;justify-content:center;padding-top:16px;box-sizing:border-box"><div style="writing-mode:vertical-rl;color:${C.paper};font:22px ${SERIF};letter-spacing:.4em">有时 · No.${no}</div></div>`;
+    return `<div style="display:flex;justify-content:space-between;align-items:flex-end;height:100%;box-sizing:border-box;font:22px ${SERIF};letter-spacing:.2em;padding-bottom:6px"><b>有时</b><span>No.${no}</span></div>`;
   },
   date(l, { theme: C, data }) {
     const p = l.props;
@@ -93,7 +93,7 @@ export const RENDERERS: Record<string, Renderer> = {
     const cn = p.numerals === "cn";
     const day = cn ? d.dayCn : String(d.day);
     if (s === "stack")
-      return `<div style="font:900 ${Math.round(Math.min(h * 0.45, w * 0.2))}px/1.5 ${SERIF};letter-spacing:-.02em">${d.month}<span style="color:${C.accent}">·</span>${d.day}</div><div style="font:26px ${SERIF};margin-top:8px;letter-spacing:.15em">${d.weekdayCn} · ${esc(data.almanac.jieqi.current)} · 第${d.dayCn.length > 1 ? "" : ""}${data.almanac.jieqi.dayIndex}日</div>`;
+      return `<div style="font:900 ${Math.round(Math.min(h * 0.45, w * 0.2))}px/1.5 ${SERIF};letter-spacing:-.02em">${d.month}<span style="color:${C.accent}">·</span>${d.day}</div><div style="font:26px ${SERIF};margin-top:8px;letter-spacing:.15em">${d.weekdayCn} · ${esc(data.almanac.jieqi.current)}</div>`;
     if (s === "vertical")
       return `<div style="writing-mode:vertical-rl;${FS};font-family:${KAI};line-height:1.3;letter-spacing:.12em;height:100%">${d.fullCn}<span style="font-size:.6em;color:${C.accent};margin-top:.6em">${d.weekdayCn}</span></div>`;
     if (s === "ring") {
@@ -101,20 +101,26 @@ export const RENDERERS: Record<string, Renderer> = {
       return `<div style="width:${D}px;height:${D}px;box-sizing:border-box;border:3px solid currentColor;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:auto"><div style="font:900 ${Math.round(D * (cn ? 0.3 : 0.42))}px/1.3 ${SERIF}">${day}</div><div style="font:${Math.max(20, Math.round(D * 0.075))}px/1.5 ${SERIF};letter-spacing:.15em">${d.monthCn} · <span style="color:${C.accent}">${d.weekdayCn}</span></div></div>`;
     }
     const big = Math.round(cn ? Math.min(h * 0.5, w * 0.3) : Math.min(h * 0.64, w * 0.4));
-    return `<div style="display:flex;align-items:flex-end;gap:24px;height:100%"><div style="font:900 ${big}px/1.5 ${SERIF};letter-spacing:-.05em">${day}</div><div style="font:26px/1.55 ${SERIF};padding-bottom:8px">${d.monthCn} · ${d.monthEn}<br><b style="color:${C.accent}">${d.weekdayCn}</b> · ${d.weekdayEn}<br>${d.year}</div></div>`;
+    return `<div style="display:flex;align-items:flex-end;gap:24px;height:100%"><div style="font:900 ${big}px/1.5 ${SERIF};letter-spacing:-.05em">${day}</div><div style="font:26px/1.55 ${SERIF};padding-bottom:8px">${d.monthCn}<br><b style="color:${C.accent}">${d.weekdayCn}</b></div></div>`;
   },
   almanac(l, { theme: C, data }) {
     const p = l.props;
     const a = data.almanac;
-    const t = (iso: string) => iso.slice(11, 16);
     const boxed =
       p.style === "boxed" ? "border:1.5px solid currentColor;padding:10px;box-sizing:border-box;" : "";
-    const lunar = `农历${a.lunar.month}${a.lunar.day}`;
-    const gz = `${a.lunar.yearGanzhi}${a.lunar.zodiac}年`;
-    const jq = `${a.jieqi.current} · 第${a.jieqi.dayIndex}日`;
-    if (p.direction === "h")
-      return `<div style="${boxed}font:20px/1.6 ${SERIF};color:${C.muted};letter-spacing:.1em">${lunar} · ${gz} · <span style="color:${C.accent}">${jq}</span> · 日出 ${t(a.sun.rise)} · 日落 ${t(a.sun.set)}</div>`;
-    return `<div style="${boxed}writing-mode:vertical-rl;height:100%;box-sizing:border-box;font:20px/1.5 ${SERIF};letter-spacing:.16em;${boxed ? "" : `border-left:1px solid ${rgba(C.muted, 0.35)};padding-top:12px`}"><div>${lunar}　${gz}　<span style="color:${C.accent};font-weight:700">${jq}</span></div><div style="color:${C.muted}">日出 ${t(a.sun.rise)}　日落 ${t(a.sun.set)}</div></div>`;
+    // "sun" is still accepted in old specs but no longer printed.
+    const fields = Array.isArray(p.fields) ? (p.fields as string[]) : ["lunar", "jieqi"];
+    const v = p.direction !== "h";
+    const parts = [
+      fields.includes("lunar") ? `农历${a.lunar.month}${a.lunar.day}` : "",
+      fields.includes("ganzhi") ? `${a.lunar.yearGanzhi}${a.lunar.zodiac}年` : "",
+      fields.includes("jieqi")
+        ? `<span style="color:${C.accent}${v ? ";font-weight:700" : ""}">${a.jieqi.current}</span>`
+        : "",
+    ].filter(Boolean);
+    if (!v)
+      return `<div style="${boxed}font:20px/1.6 ${SERIF};color:${C.muted};letter-spacing:.1em">${parts.join(" · ")}</div>`;
+    return `<div style="${boxed}writing-mode:vertical-rl;height:100%;box-sizing:border-box;font:20px/1.5 ${SERIF};letter-spacing:.16em;${boxed ? "" : "padding-top:12px"}">${parts.join("　")}</div>`;
   },
   headline(l, { theme: C, data }) {
     const p = l.props;
@@ -132,7 +138,7 @@ export const RENDERERS: Record<string, Renderer> = {
         : "";
     const cap =
       credit === "count"
-        ? `<span style="display:block;font:20px ${SERIF};color:${C.muted};letter-spacing:.15em;${v ? "margin-top:1.2em" : "margin-top:.6em"}">集自 ${n} 位读者的句子</span>`
+        ? `<span style="display:block;font:20px ${SERIF};color:${C.muted};letter-spacing:.15em;${v ? "margin-top:1.2em" : "margin-top:.6em"}">集自 ${n} 位读者</span>`
         : "";
     const piece = (x: { text: string; src: string }, i: number, extra: string) =>
       `<span data-src="${esc(x.src)}" style="${em(i)}${extra}">${esc(x.text)}${i < n - 1 ? "，" : "。"}${dot}</span>`;
@@ -204,7 +210,7 @@ export const RENDERERS: Record<string, Renderer> = {
       });
     } else body = inkSvg(ink.items, ink.count, w / 2, s / 2, s, p.layout === "fan" ? { fan: 1.4 } : {});
     const caption = capH
-      ? `<div style="position:absolute;left:0;right:0;bottom:0;text-align:center;font:28px ${SERIF};letter-spacing:.2em">今天 <b style="color:${C.accent}">${ink.people}</b> 个人写了这个字</div>`
+      ? `<div style="position:absolute;left:0;right:0;bottom:0;text-align:center;font:28px ${SERIF};letter-spacing:.2em"><b style="color:${C.accent}">${ink.people}</b> 人写了这个字</div>`
       : "";
     return `<div data-src="${esc(ink.srcs.join(" "))}" style="position:absolute;inset:0">${svg(w, h, body)}</div>${caption}`;
   },
@@ -227,7 +233,7 @@ export const RENDERERS: Record<string, Renderer> = {
     const label = str(
       p,
       "label",
-      { fragments: "片碎片在这一页", contributors: "位作者", sites: "个站点", glyphs: "个手写字" }[which],
+      { fragments: "片碎片", contributors: "位作者", sites: "个站点", glyphs: "个手写字" }[which],
     );
     let v = n.toLocaleString("en-US");
     if (p.style === "tally") {
@@ -265,12 +271,7 @@ export const RENDERERS: Record<string, Renderer> = {
         s += `<rect x="${(i * bw + bw * 0.15).toFixed(1)}" y="${(h - 34 - bh).toFixed(1)}" width="${(bw * 0.7).toFixed(1)}" height="${bh.toFixed(1)}" fill="${day(i) ? C.accent : "currentColor"}" opacity=".85"/>`;
       });
     }
-    const mid =
-      st === "ring"
-        ? "每小时的投稿"
-        : w >= 300
-          ? `日出 ${data.almanac.sun.rise.slice(11, 16)} — 日落 ${data.almanac.sun.set.slice(11, 16)}`
-          : "12";
+    const mid = st === "ring" ? "每小时" : "";
     const ends = st === "ring" ? ["", ""] : ["0", "24"];
     return `${svg(w, h, s)}<div style="position:absolute;left:0;right:0;bottom:0;display:flex;justify-content:${st === "ring" ? "center" : "space-between"};font:20px ${SERIF};color:${C.muted}"><span>${ends[0]}</span><span>${mid}</span><span>${ends[1]}</span></div>`;
   },
@@ -307,17 +308,17 @@ export const RENDERERS: Record<string, Renderer> = {
     const lab = `<div style="font:20px ${SERIF};color:${C.muted};letter-spacing:.3em">明日一问</div>`;
     const s = data.stats;
     const stats =
-      p.stats === false || st === "vertical" || st === "stamp"
+      p.stats !== true || st === "vertical" || st === "stamp"
         ? ""
         : `<div style="font:20px ${SERIF};color:${C.muted};margin-top:8px">${s.fragments.toLocaleString("en-US")} 片碎片 · ${s.contributors} 位作者 · ${s.sites} 个站点</div>`;
     const body = `<div style="${FS};line-height:1.4;font-family:${KAI};margin-top:6px">${q}</div>`;
     if (st === "card")
       return `<div style="height:100%;box-sizing:border-box;border:2px solid currentColor;border-radius:4px;padding:14px 20px;background:${rgba(C.ink, 0.04)}">${lab}${body}${stats}</div>`;
     if (st === "vertical")
-      return `<div style="writing-mode:vertical-rl;height:100%;border-right:2px solid currentColor;padding-right:10px">${lab}<div style="${FS};line-height:1.4;font-family:${KAI};margin-right:6px">${q}</div></div>`;
+      return `<div style="writing-mode:vertical-rl;height:100%">${lab}<div style="${FS};line-height:1.4;font-family:${KAI};margin-right:6px">${q}</div></div>`;
     if (st === "stamp")
       return `<div style="height:100%;box-sizing:border-box;border:3px double ${C.accent};color:${C.accent};padding:10px 18px;display:flex;flex-direction:column;justify-content:center"><div style="font:20px ${SERIF};letter-spacing:.3em">明日一问</div><div style="${FS};line-height:1.4;font-family:${KAI}">${q}</div></div>`;
-    return `<div style="border-top:2px solid currentColor;padding-top:10px">${lab}${body}${stats}</div>`;
+    return `<div>${lab}${body}${stats}</div>`;
   },
 };
 

@@ -81,8 +81,7 @@
           "fields": [
             "lunar",
             "ganzhi",
-            "jieqi",
-            "sun"
+            "jieqi"
           ],
           "font": "sans",
           "size": "s",
@@ -251,22 +250,6 @@
         }
       },
       {
-        "id": "rule",
-        "type": "shape",
-        "box": [
-          36,
-          1218,
-          828,
-          12
-        ],
-        "props": {
-          "kind": "line",
-          "stroke": "accent",
-          "width": 2,
-          "opacity": 0.8
-        }
-      },
-      {
         "id": "question",
         "type": "question",
         "box": [
@@ -278,7 +261,7 @@
         "props": {
           "text": "{{question}}",
           "style": "bar",
-          "stats": true,
+          "stats": false,
           "font": "kai",
           "size": "m",
           "color": "ink"
