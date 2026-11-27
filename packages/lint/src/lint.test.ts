@@ -2,16 +2,20 @@ import { describe, expect, it } from "vitest";
 import { fingerprint, type LintInput, type LintLayer, lint, similarity } from "./index";
 
 const layers: LintLayer[] = [
-  { id: "mark", type: "mark", box: [36, 36, 828, 44], props: {} },
-  { id: "date", type: "date", box: [36, 110, 470, 300], props: {} },
-  { id: "head", type: "headline", box: [520, 450, 300, 600], props: { size: "fit" } },
-  { id: "field", type: "field", box: [36, 450, 440, 760], props: {} },
-  { id: "q", type: "question", box: [36, 1300, 828, 170], props: {} },
+  { id: "mark", type: "mark", box: [72, 48, 400, 32], props: {} },
+  { id: "date", type: "date", box: [72, 110, 470, 300], props: {} },
+  { id: "head", type: "headline", box: [72, 820, 560, 200], props: { size: "fit" } },
+  { id: "field", type: "field", box: [520, 1060, 340, 220], props: {} },
+  { id: "q", type: "question", box: [72, 1380, 700, 50], props: {} },
 ];
+const head: LintLayer["box"] = [72, 820, 540, 180];
 const base: LintInput = {
   canvas: { w: 900, h: 1500 },
   layers,
-  measured: { head: { box: [520, 450, 280, 560], fs: 64 } },
+  measured: {
+    head: { box: head, fs: 44 },
+    field: { box: [520, 1060, 340, 220], core: [560, 1100, 260, 120] },
+  },
   contrast: { head: 9, q: 8 },
   coverage: { missingKinds: [], lostChars: [], uncoveredContributors: [] },
   hasSentences: true,
@@ -28,14 +32,16 @@ describe("lint", () => {
   it("reports each rule", () => {
     expect(rules({ ...base, layers: layers.filter((l) => l.type !== "question") })).toEqual(["L1"]);
     expect(rules({ ...base, layers: layers.filter((l) => l.type !== "headline") })).toEqual(["L1"]);
-    expect(rules({ ...base, measured: { head: { box: [520, 450, 330, 560] } } })).toEqual(["L2"]);
+    expect(rules({ ...base, measured: { ...base.measured, head: { box: [72, 820, 600, 180] } } })).toEqual([
+      "L2",
+    ]);
     expect(
       rules({ ...base, layers: [...layers, { id: "x", type: "text", box: [870, 10, 50, 30], props: {} }] }),
     ).toContain("L2");
     expect(
-      rules({ ...base, layers: [...layers, { id: "x", type: "text", box: [100, 200, 100, 40], props: {} }] }),
+      rules({ ...base, layers: [...layers, { id: "x", type: "text", box: [100, 850, 100, 40], props: {} }] }),
     ).toContain("L3");
-    expect(rules({ ...base, measured: { head: { box: [520, 450, 280, 560], fs: 14 } } })).toEqual(["L4"]);
+    expect(rules({ ...base, measured: { ...base.measured, head: { box: head, fs: 14 } } })).toEqual(["L4"]);
     expect(
       rules({
         ...base,
@@ -46,13 +52,13 @@ describe("lint", () => {
     expect(
       rules({
         ...base,
-        layers: [...layers, { id: "yi", type: "text", box: [100, 900, 300, 46], props: {} }],
+        layers: [...layers, { id: "yi", type: "text", box: [600, 1120, 200, 46], props: {} }],
       }),
     ).toEqual(["L5"]);
     const many = Array.from({ length: 4 }, (_, i) => ({
       id: `f${i}`,
       type: "field",
-      box: [36, 1240, 20, 20] as [number, number, number, number],
+      box: [700 + i * 30, 1300, 20, 20] as [number, number, number, number],
       props: {},
     }));
     expect(rules({ ...base, layers: [...layers, ...many] })).toEqual(["L6"]);
@@ -63,6 +69,56 @@ describe("lint", () => {
         coverage: { missingKinds: ["micro"], lostChars: ["冷"], uncoveredContributors: ["a"] },
       }),
     ).toEqual(["L8", "L8", "L8"]);
+  });
+
+  it("keeps pages sparse and the date in the lead (L6, L9)", () => {
+    const pad = Array.from({ length: 5 }, (_, i) => ({
+      id: `s${i}`,
+      type: "shape",
+      box: [800, 1300 + i * 30, 20, 20] as LintLayer["box"],
+      props: { kind: "circle" },
+    }));
+    expect(rules({ ...base, layers: [...layers, ...pad] })).toEqual(["L6"]);
+    const line = {
+      id: "rule",
+      type: "shape",
+      box: [72, 1340, 600, 4] as LintLayer["box"],
+      props: { kind: "line" },
+    };
+    expect(rules({ ...base, layers: [...layers, line] })).toEqual(["L6"]);
+    const sized = (date: number, fs: number) => ({
+      ...base,
+      measured: { ...base.measured, date: { box: layers[1]!.box, fs: date }, head: { box: head, fs } },
+    });
+    expect(rules(sized(240, 64))).toEqual([]);
+    expect(rules(sized(120, 40))).toEqual(["L9"]);
+    expect(rules(sized(240, 160))).toEqual(["L9"]);
+  });
+
+  it("asks for whitespace and a single hero (L10, L11)", () => {
+    const loud = {
+      ...base,
+      measured: { ...base.measured, field: { box: [72, 440, 790, 360] as LintLayer["box"] } },
+    };
+    expect(rules(loud)).toEqual(["L10", "L11"]);
+    const crowded = {
+      ...base,
+      layers: [
+        ...layers,
+        { id: "x", type: "stat", box: [570, 110, 290, 690] as LintLayer["box"], props: {} },
+        { id: "y", type: "stat", box: [640, 820, 220, 220] as LintLayer["box"], props: {} },
+      ],
+      measured: { ...base.measured, head: { box: head, fs: 30 } },
+    };
+    expect(rules(crowded)).toEqual(["L10"]);
+    const two = {
+      ...base,
+      layers: [
+        ...layers,
+        { id: "ink", type: "ink", box: [600, 450, 260, 300] as LintLayer["box"], props: {} },
+      ],
+    };
+    expect(rules(two)).toEqual(["L11"]);
   });
 
   it("fingerprints layouts", () => {

@@ -24,7 +24,7 @@ export interface LintInput {
   canvas: { w: number; h: number };
   layers: LintLayer[];
   /** Rendered bounds and resolved fit sizes, from the stage. */
-  measured: Record<string, { box: Box; fs?: number }>;
+  measured: Record<string, { box: Box; fs?: number; core?: Box }>;
   /** Worst sampled contrast against the background per text layer, from the stage. */
   contrast: Record<string, number>;
   coverage: { missingKinds: string[]; lostChars: string[]; uncoveredContributors: string[] };
@@ -34,7 +34,7 @@ export interface LintInput {
   similarityThreshold?: number;
 }
 
-export type Rule = "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7" | "L8";
+export type Rule = "L1" | "L2" | "L3" | "L4" | "L5" | "L6" | "L7" | "L8" | "L9" | "L10" | "L11";
 export interface Issue {
   rule: Rule;
   layer: string;
@@ -47,10 +47,24 @@ export const RULES: [Rule, string][] = [
   ["L3", "文字组件互不重叠"],
   ["L4", "字号 ≥ 20、文字旋转 ≤ 8°"],
   ["L5", "文字对比度 ≥ 4.5"],
-  ["L6", "图层 ≤ 16、field ≤ 3、custom ≤ 2"],
+  ["L6", `图层 ≤ ${LIMITS.layers}、field ≤ ${LIMITS.fields}、custom ≤ ${LIMITS.customs}、不用线条分隔`],
   ["L7", "与近 7 期不雷同"],
   ["L8", "每种碎片都有位置"],
+  ["L9", "日期是全页最大的字"],
+  ["L10", "留白：内容占画布 ≤ 45%，且留出一整块空白"],
+  ["L11", "除日期外只有一个主角"],
 ];
+
+/** L10: share of the canvas content may cover, and the smallest whole empty block required. */
+export const MAX_OCCUPANCY = 0.45;
+export const MIN_EMPTY_BLOCK = 0.12;
+/** L11: what makes a layer a hero besides the date. */
+export const HERO = { headlineFs: 40, inkSide: 240, fieldShare: 0.1 } as const;
+const CELL = 30;
+
+/** The date figure must be at least this large and this many times any other text (L9). */
+export const DATE_MIN_FIGURE = 160;
+export const DATE_LEAD = 1.6;
 
 const TEXTY = new Set<string>(TEXT_TYPES);
 const overlap = (a: Box, b: Box) => [
@@ -107,7 +121,7 @@ export interface LintResult {
   similarTo: string;
 }
 
-/** Lint rules L1–L8 (01 FR-CP-5) over a rendered composition. */
+/** Lint rules L1–L9 (01 FR-CP-5) over a rendered composition. */
 export function lint(input: LintInput): LintResult {
   const { layers: L, measured, canvas } = input;
   const issues: Issue[] = [];
@@ -183,6 +197,8 @@ export function lint(input: LintInput): LintResult {
   if (customs.length > LIMITS.customs) add("L6", "-", `custom ${customs.length} > ${LIMITS.customs}`);
   for (const c of customs)
     if ((c.bytes ?? 0) > LIMITS.customBytes) add("L6", c.id, `custom ${c.bytes}B > ${LIMITS.customBytes}B`);
+  for (const l of L)
+    if (l.type === "shape" && (l.props.kind ?? "line") === "line") add("L6", l.id, "不用线条分隔版面");
 
   // L7
   let maxSimilarity = 0;
@@ -204,6 +220,90 @@ export function lint(input: LintInput): LintResult {
     add("L8", "-", `手写的「${input.coverage.lostChars.join("」「")}」没有图层承载`);
   if (input.coverage.uncoveredContributors.length)
     add("L8", "-", `${input.coverage.uncoveredContributors.length} 位作者在页上没有任何碎片`);
+
+  // Text size: the fitted size, else the fixed size token.
+  const fsOf = (l: LintLayer) => {
+    const size = l.props.size;
+    return (
+      measured[l.id]?.fs ??
+      (typeof size === "number"
+        ? size
+        : typeof size === "string" && size !== "fit"
+          ? SIZE_TOKENS[size as keyof typeof SIZE_TOKENS]
+          : undefined)
+    );
+  };
+  // L9: the date leads.
+  const date = L.find((l) => l.type === "date");
+  const dfs = date ? measured[date.id]?.fs : undefined;
+  if (date && dfs !== undefined) {
+    let top = 0;
+    let topId = "";
+    for (const l of T) {
+      if (l === date || l.type === "ink" || l.type === "hours") continue;
+      const fs = fsOf(l);
+      if (fs !== undefined && fs > top) [top, topId] = [fs, l.id];
+    }
+    if (dfs < DATE_MIN_FIGURE) add("L9", date.id, `日期字号 ${r0(dfs)} < ${DATE_MIN_FIGURE}，放大日期的 box`);
+    else if (top * DATE_LEAD > dfs)
+      add("L9", date.id, `日期字号 ${r0(dfs)} 不到 ${topId} 字号 ${r0(top)} 的 ${DATE_LEAD} 倍`);
+  }
+
+  // L10: whitespace. Content is every layer's rendered bounds (a field counts its words and
+  // glyphs only; its dots and micro text are texture) on a 30px grid.
+  const area = (b: Box) => Math.max(0, b[2]) * Math.max(0, b[3]);
+  const contentBox = (l: LintLayer) => measured[l.id]?.core ?? measured[l.id]?.box ?? l.box;
+  const cols = Math.ceil(canvas.w / CELL);
+  const rows = Math.ceil(canvas.h / CELL);
+  const full = new Uint8Array(cols * rows);
+  for (const l of L) {
+    const [x, y, w, h] = contentBox(l);
+    for (let r = Math.max(0, Math.floor(y / CELL)); r < Math.min(rows, Math.ceil((y + h) / CELL)); r++)
+      for (let c = Math.max(0, Math.floor(x / CELL)); c < Math.min(cols, Math.ceil((x + w) / CELL)); c++)
+        full[r * cols + c] = 1;
+  }
+  const used = full.reduce((s, v) => s + v, 0) / full.length;
+  if (used > MAX_OCCUPANCY)
+    add("L10", "-", `内容占画布 ${Math.round(used * 100)}% > ${MAX_OCCUPANCY * 100}%，删掉或缩小次要组件`);
+  else {
+    // Largest empty rectangle (histogram method), in canvas share.
+    const hist = new Array<number>(cols).fill(0);
+    let best = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) hist[c] = full[r * cols + c] ? 0 : hist[c]! + 1;
+      const st: number[] = [];
+      for (let c = 0; c <= cols; c++) {
+        const hc = c < cols ? hist[c]! : 0;
+        while (st.length && hist[st[st.length - 1]!]! >= hc) {
+          const top = hist[st.pop()!]!;
+          const left = st.length ? st[st.length - 1]! + 1 : 0;
+          best = Math.max(best, top * (c - left));
+        }
+        st.push(c);
+      }
+    }
+    const share = best / (cols * rows);
+    if (share < MIN_EMPTY_BLOCK)
+      add(
+        "L10",
+        "-",
+        `最大的一整块空白只占 ${Math.round(share * 100)}% < ${MIN_EMPTY_BLOCK * 100}%，把组件靠拢、让出一块空白`,
+      );
+  }
+
+  // L11: besides the date, at most one hero (a large headline, a large ink, or a loud field).
+  const heroes = L.filter((l) => {
+    if (l.type === "headline") return (fsOf(l) ?? 0) >= HERO.headlineFs;
+    if (l.type === "ink") return Math.min(l.box[2], l.box[3]) >= HERO.inkSide;
+    if (l.type === "field") return area(contentBox(l)) >= HERO.fieldShare * canvas.w * canvas.h;
+    return false;
+  });
+  if (heroes.length > 1)
+    add(
+      "L11",
+      heroes.map((l) => l.id).join(","),
+      `主角太多：${heroes.map((l) => l.id).join("、")}。只留一个，其余缩小（集句字号 < ${HERO.headlineFs}、叠写边长 < ${HERO.inkSide}、碎片场用 dust）`,
+    );
 
   return {
     ok: issues.length === 0,
