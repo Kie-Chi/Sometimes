@@ -1,7 +1,7 @@
 {
   "id": "ed-2026-12-01",
   "name": "2026-12-01 期",
-  "note": "夜主题，星空，日期 giant 在上左，集句竖排 在中左，碎片场 mixed/arch 在中右",
+  "note": "夜主题，星空，集句为主角：日期 giant 在左上，集句竖排在右侧；词和墨点一小团在左下",
   "from": "2026-12-01",
   "doc": {
     "theme": {
@@ -19,77 +19,55 @@
         "id": "mark",
         "type": "mark",
         "box": [
-          770,
-          36,
-          94,
-          250
+          72,
+          56,
+          400,
+          30
         ],
         "props": {
-          "style": "spine"
+          "style": "corner"
         }
       },
       {
         "id": "date",
         "type": "date",
         "box": [
-          36,
-          42,
-          570,
-          250
+          64,
+          110,
+          620,
+          330
         ],
         "props": {
           "style": "giant",
-          "numerals": "arabic",
-          "font": "serif",
-          "size": "fit"
-        }
-      },
-      {
-        "id": "alm",
-        "type": "almanac",
-        "box": [
-          610,
-          62,
-          150,
-          190
-        ],
-        "props": {
-          "direction": "v",
-          "style": "plain",
-          "fields": [
-            "lunar",
-            "jieqi"
-          ],
-          "font": "sans",
-          "size": "xs"
+          "numerals": "arabic"
         }
       },
       {
         "id": "head",
         "type": "headline",
         "box": [
-          36,
-          360,
-          280,
-          610
+          670,
+          480,
+          190,
+          760
         ],
         "props": {
           "layout": "stack",
           "direction": "v",
-          "credit": "dots",
+          "credit": "none",
           "emphasis": "last",
           "font": "kai",
-          "size": "m"
+          "size": 44
         }
       },
       {
         "id": "field",
         "type": "field",
         "box": [
-          342,
-          338,
-          522,
-          652
+          72,
+          860,
+          420,
+          360
         ],
         "props": {
           "variant": "mixed",
@@ -105,102 +83,29 @@
             0
           ],
           "scale": "sqrt",
-          "sizeRange": [
-            9,
-            72
-          ],
           "font": "mixed",
           "weight": "contrast",
           "palette": "accent-top",
           "inkMode": "overlay",
-          "density": 0.9,
           "flow": -90,
-          "glyphSize": 0.8
-        }
-      },
-      {
-        "id": "hours",
-        "type": "hours",
-        "box": [
-          36,
-          1056,
-          828,
-          142
-        ],
-        "props": {
-          "style": "line",
-          "opacity": 0.8
-        }
-      },
-      {
-        "id": "yi",
-        "type": "text",
-        "box": [
-          36,
-          1228,
-          250,
-          42
-        ],
-        "props": {
-          "role": "yi",
-          "text": "{{yi}}",
-          "badge": "circle",
-          "direction": "h",
-          "font": "sans",
-          "size": "s"
-        }
-      },
-      {
-        "id": "ji",
-        "type": "text",
-        "box": [
-          320,
-          1228,
-          300,
-          42
-        ],
-        "props": {
-          "role": "ji",
-          "text": "{{ji}}",
-          "badge": "square",
-          "direction": "h",
-          "font": "sans",
-          "size": "s"
-        }
-      },
-      {
-        "id": "rare",
-        "type": "text",
-        "box": [
-          650,
-          1218,
-          214,
-          62
-        ],
-        "props": {
-          "role": "note",
-          "text": "{{rareNote}}",
-          "badge": "none",
-          "direction": "h",
-          "font": "sans",
-          "size": "xs"
+          "glyphSize": 0.8,
+          "dust": true,
+          "top": 10
         }
       },
       {
         "id": "q",
         "type": "question",
         "box": [
-          36,
-          1320,
-          828,
-          144
+          72,
+          1392,
+          760,
+          44
         ],
         "props": {
           "text": "{{question}}",
-          "style": "bar",
-          "stats": false,
-          "font": "serif",
-          "size": "m"
+          "style": "foot",
+          "size": 24
         }
       }
     ]

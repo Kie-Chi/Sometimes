@@ -11,7 +11,7 @@ describe("presets", () => {
   });
 
   it("promoted templates drop the day's text and refill it", () => {
-    const doc = PRESETS[0]!.build(day);
+    const doc = PRESETS.find((p) => p.id === "ripple-cat")!.build(day);
     doc.layers.push(
       { id: "lab", type: "text", box: [36, 1220, 300, 40], props: { role: "label", text: "今日限定" } },
       { id: "n", type: "stat", box: [400, 1220, 300, 40], props: { which: "contributors", label: "125 人" } },

@@ -23,7 +23,7 @@ describe("brief", () => {
     expect(b.hours.perHour.reduce((s, x) => s + x, 0)).toBe(300);
     expect(b.guide.required).toContain("headline");
     expect(b.guide).toMatchObject({ rounds: 4, previews: 3 });
-    expect(b.guide.rules).toHaveLength(8);
+    expect(b.guide.rules).toHaveLength(11);
   });
 
   it("is deterministic per date and differs across dates", () => {

@@ -41,7 +41,7 @@ describe("stage runner", () => {
         {
           id: "deco",
           type: "custom",
-          box: [620, 200, 100, 100],
+          box: [720, 560, 100, 100],
           svg: "<svg viewBox='0 0 10 10'><circle cx='5' cy='5' r='4' fill='#b8381f'/></svg>",
         },
       ],
@@ -49,7 +49,7 @@ describe("stage runner", () => {
     // A decoration under the mark must fail L5: contrast sampling includes custom graphics.
     const underMark = {
       ...decorated,
-      layers: decorated.layers.map((l) => (l.id === "deco" ? { ...l, box: [560, 30, 100, 100] } : l)),
+      layers: decorated.layers.map((l) => (l.id === "deco" ? { ...l, box: [110, 40, 54, 54] } : l)),
     };
     const model = scriptedModel([
       call("try_layout", { doc: good, preview: true }),

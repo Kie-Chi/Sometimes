@@ -19,7 +19,7 @@ const ds = makeDataset(300);
 const good = PRESETS[0]!.build(ds.editor);
 const bad: CompositionInput = {
   ...good,
-  layers: [...good.layers, { ...good.layers.find((l) => l.id === "yi")!, id: "bad" }],
+  layers: [...good.layers, { ...good.layers.find((l) => l.id === "q")!, id: "bad" }],
 };
 const recent = PRESETS.slice(1, 4).map((p, i) => recentEntry(`2026-11-2${6 - i}`, p.build(ds.editor), p.id));
 const brief = buildBrief(ds, { recent });
