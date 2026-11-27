@@ -1,0 +1,112 @@
+{
+  "id": "ink-overlay",
+  "name": "困 · 一个字",
+  "note": "叠写为主角：清晰的「困」在左上，日期落到右下；一小团词和墨点在左下，集句退成一行。",
+  "doc": {
+    "theme": {
+      "preset": "kraft"
+    },
+    "background": {
+      "generator": "grain@1",
+      "params": {
+        "grid": 75
+      }
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [
+          72,
+          56,
+          400,
+          30
+        ],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "ink",
+        "type": "ink",
+        "box": [
+          60,
+          130,
+          420,
+          500
+        ],
+        "props": {
+          "char": "困",
+          "layout": "overlay"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [
+          520,
+          830,
+          340,
+          400
+        ],
+        "props": {
+          "style": "stack",
+          "align": "end"
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          72,
+          900,
+          380,
+          300
+        ],
+        "props": {
+          "variant": "cloud",
+          "content": [
+            "words",
+            "glyphs",
+            "micro"
+          ],
+          "mask": "ellipse",
+          "dust": true,
+          "top": 6
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [
+          72,
+          1260,
+          440,
+          100
+        ],
+        "props": {
+          "direction": "h",
+          "font": "kai",
+          "size": 26,
+          "layout": "flow",
+          "credit": "none"
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [
+          72,
+          1392,
+          760,
+          44
+        ],
+        "props": {
+          "text": "{{question}}",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "id": "ripple-cat",
+  "name": "涟漪 · 猫",
+  "note": "词为主角：中文日期竖排在右上；词排进一只偏左的猫头，四周墨点；集句一行，宜竖排在右下。",
+  "doc": {
+    "theme": {
+      "preset": "celadon"
+    },
+    "background": {
+      "generator": "ripple@1",
+      "params": {
+        "center": [
+          0.82,
+          0.62
+        ]
+      }
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [
+          72,
+          56,
+          400,
+          30
+        ],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [
+          600,
+          60,
+          260,
+          560
+        ],
+        "props": {
+          "style": "vertical",
+          "align": "end"
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          48,
+          300,
+          540,
+          640
+        ],
+        "props": {
+          "variant": "mixed",
+          "mask": "path",
+          "path": "M0.14 0.36 L0.2 0.04 L0.4 0.24 Q0.5 0.2 0.6 0.24 L0.8 0.04 L0.86 0.36 Q0.99 0.62 0.84 0.84 Q0.5 1.04 0.16 0.84 Q0.01 0.62 0.14 0.36 Z",
+          "edge": "soft",
+          "dust": true,
+          "top": 22,
+          "palette": "accent-top",
+          "font": "kai"
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [
+          72,
+          1060,
+          640,
+          100
+        ],
+        "props": {
+          "direction": "h",
+          "font": "kai",
+          "size": 28,
+          "layout": "flow",
+          "credit": "none"
+        }
+      },
+      {
+        "id": "yi",
+        "type": "text",
+        "box": [
+          790,
+          900,
+          64,
+          400
+        ],
+        "props": {
+          "role": "yi",
+          "text": "{{yi}}",
+          "direction": "v",
+          "size": 28
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [
+          72,
+          1392,
+          760,
+          44
+        ],
+        "props": {
+          "text": "{{question}}",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}

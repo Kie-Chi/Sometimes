@@ -11,9 +11,10 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@sometimes/almanac": "workspace:*",
+    "@sometimes/presets": "workspace:*",
     "@sometimes/seed": "workspace:*",
     "@sometimes/spec": "workspace:*",
-    "@sometimes/strokes": "workspace:*",
-    "@sometimes/almanac": "workspace:*"
+    "@sometimes/strokes": "workspace:*"
   }
 }

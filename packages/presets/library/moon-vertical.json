@@ -1,0 +1,97 @@
+{
+  "id": "moon-vertical",
+  "name": "月亮 · 一句话",
+  "note": "集句为主角：大日期左上，集句一段在中部偏左；碎片场缩成右下一撮词和墨点，右上整块留白。",
+  "doc": {
+    "theme": {
+      "preset": "paper"
+    },
+    "background": {
+      "generator": "inkflow@1",
+      "params": {
+        "tint": "#3a4a5c",
+        "density": 0.35,
+        "flow": 30,
+        "inkFrom": "困"
+      }
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [
+          72,
+          56,
+          400,
+          30
+        ],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [
+          64,
+          110,
+          620,
+          330
+        ],
+        "props": {
+          "style": "giant"
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [
+          72,
+          790,
+          600,
+          280
+        ],
+        "props": {
+          "direction": "h",
+          "font": "kai",
+          "size": 44,
+          "layout": "stack",
+          "credit": "count"
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          520,
+          1080,
+          340,
+          240
+        ],
+        "props": {
+          "variant": "mixed",
+          "mask": "blob",
+          "irregularity": 0.4,
+          "edge": "soft",
+          "dust": true,
+          "top": 8
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [
+          72,
+          1392,
+          760,
+          44
+        ],
+        "props": {
+          "text": "{{question}}",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}

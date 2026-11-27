@@ -1,0 +1,92 @@
+{
+  "id": "rose-ledger",
+  "name": "粉 · 日期落底",
+  "note": "集句为主角：集句在上部，词和墨点缩在左侧中部；大日期落在右下角，上下之间一整块留白。",
+  "doc": {
+    "theme": {
+      "base": "#f4e1e1"
+    },
+    "background": {
+      "generator": "plain@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [
+          72,
+          56,
+          400,
+          30
+        ],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [
+          72,
+          130,
+          720,
+          300
+        ],
+        "props": {
+          "direction": "h",
+          "font": "kai",
+          "size": 44,
+          "layout": "flow",
+          "credit": "dots",
+          "emphasis": "first"
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          72,
+          560,
+          360,
+          280
+        ],
+        "props": {
+          "variant": "mixed",
+          "mask": "ellipse",
+          "edge": "soft",
+          "dust": true,
+          "top": 8
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [
+          300,
+          1000,
+          560,
+          300
+        ],
+        "props": {
+          "style": "giant",
+          "align": "end"
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [
+          72,
+          1392,
+          760,
+          44
+        ],
+        "props": {
+          "text": "{{question}}",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}

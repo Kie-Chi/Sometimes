@@ -1,56 +1,14 @@
 import { addDays, almanac, dateLabels, editionNo } from "@sometimes/almanac";
 import { createRandom } from "@sometimes/seed";
-import type { EncodedStrokes } from "@sometimes/spec";
+import { type Dataset, type Fragment, INK_THRESHOLD, type WordAgg } from "@sometimes/spec";
 import { simulateGlyph } from "./handwriting";
 
+export type { Dataset, Fragment, WordAgg } from "@sometimes/spec";
+export { FAILING_ROUND } from "./failing-round";
 export { HANDWRITTEN_CHARS, simulateGlyph } from "./handwriting";
 
 export const DATE = "2026-11-27";
 export const SCALES = [30, 300, 3000] as const;
-
-export interface Fragment {
-  id: string;
-  type: "word" | "sentence" | "glyph";
-  contributor: string;
-  site: string;
-  /** Submission time, ISO with +08:00. */
-  at: string;
-  text?: string;
-  /** For glyphs: the OCR label and the strokes. */
-  char?: string;
-  strokes?: EncodedStrokes;
-}
-
-export interface WordAgg {
-  text: string;
-  count: number;
-  srcs: string[];
-  contributors: string[];
-  rare?: boolean;
-  ink?: number;
-}
-
-export interface Dataset {
-  date: string;
-  seed: string;
-  fragments: Fragment[];
-  /** Aggregated input for field layout (BR-4: recognized handwriting counts toward words). */
-  field: {
-    words: WordAgg[];
-    glyphs: { src: string; contributor: string; strokes: EncodedStrokes }[];
-    sentences: { src: string; contributor: string; text: string }[];
-  };
-  /** Characters shown as overlays, with every handwritten copy. */
-  inks: { char: string; count: number; items: EncodedStrokes[] }[];
-  headline: { text: string; src: string }[];
-  stats: { fragments: number; contributors: number; sites: number; glyphs: number };
-  /** Submissions per local hour, 24 entries. */
-  hours: number[];
-  editor: { question: string; yi: string; ji: string; rareNote: string };
-  almanac: ReturnType<typeof almanac>;
-  labels: ReturnType<typeof dateLabels>;
-  no: number;
-}
 
 const VOCAB: [string, number][] = [
   ["困", 38],
@@ -248,8 +206,6 @@ const GLYPH_WEIGHTS: [string, number][] = [
   ["月", 5],
   ["好", 4],
 ];
-/** Characters with at least this many handwritten copies become overlays. */
-export const INK_THRESHOLD = 8;
 
 /** Hourly weights of submissions (local time), shaped like the mockup's day. */
 const HOUR_WEIGHTS = [2, 1, 1, 0, 0, 1, 3, 9, 22, 30, 34, 38, 41, 36, 33, 35, 40, 22, 6, 5, 4, 3, 3, 2];

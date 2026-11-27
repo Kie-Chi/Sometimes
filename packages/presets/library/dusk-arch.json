@@ -1,0 +1,107 @@
+{
+  "id": "dusk-arch",
+  "name": "暮 · 拱门",
+  "note": "深色，词为主角：词和墨点排成偏左的高拱门；日期和竖排集句靠右，一枚自定义装饰压在右下。",
+  "doc": {
+    "theme": {
+      "base": "#2b1d2f",
+      "accent": "#e0a33a"
+    },
+    "background": {
+      "generator": "inkflow@1",
+      "params": {
+        "density": 0.3,
+        "flow": -20
+      }
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [
+          72,
+          56,
+          64,
+          64
+        ],
+        "props": {
+          "style": "seal"
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          60,
+          170,
+          480,
+          1040
+        ],
+        "props": {
+          "variant": "mixed",
+          "mask": "arch",
+          "edge": "soft",
+          "dust": true,
+          "top": 16,
+          "font": "kai"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [
+          600,
+          60,
+          264,
+          380
+        ],
+        "props": {
+          "style": "stack",
+          "align": "end"
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [
+          740,
+          520,
+          120,
+          560
+        ],
+        "props": {
+          "direction": "v",
+          "font": "kai",
+          "size": 30,
+          "credit": "none"
+        }
+      },
+      {
+        "id": "deco",
+        "type": "custom",
+        "box": [
+          610,
+          1130,
+          110,
+          110
+        ],
+        "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 200 200\" fill=\"none\" stroke=\"#e0a33a\" stroke-width=\"2\" opacity=\".7\"><circle cx=\"100\" cy=\"100\" r=\"88\"/><circle cx=\"100\" cy=\"100\" r=\"64\" stroke-dasharray=\"4 6\"/><circle cx=\"100\" cy=\"100\" r=\"40\"/><circle cx=\"100\" cy=\"100\" r=\"6\" fill=\"#e0a33a\"/></svg>"
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [
+          72,
+          1392,
+          760,
+          44
+        ],
+        "props": {
+          "text": "{{question}}",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}
