@@ -541,8 +541,8 @@ export class SometimesCalendar extends LitElement {
     .shade{position:absolute;inset:0;background:linear-gradient(#2a1d10,#5a4632);opacity:0}
     .holes{position:absolute;left:0;right:0;top:6px;height:6px;pointer-events:none;z-index:3}
     .holes i{position:absolute;top:0;width:5px;height:5px;border-radius:50%;background:rgba(48,40,32,.55);box-shadow:inset 0 1px 1px rgba(0,0,0,.4)}
-    .blank{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:28%;font-size:3.8cqw;letter-spacing:.3em;color:var(--muted)}
-    .blank b{font:900 38cqw/1 'Songti SC','Noto Serif SC',serif;letter-spacing:-.02em;color:#1b1b1b;margin-bottom:3cqw}
+    .blank{position:absolute;inset:0;display:flex;flex-direction:column;align-items:flex-start;padding:24% 9cqw 0;font-size:3.8cqw;letter-spacing:.3em;color:var(--muted)}
+    .blank b{font:300 46cqw/.9 'Songti SC','Noto Serif SC',serif;letter-spacing:-.04em;margin-left:-1.5cqw;color:#1b1b1b;margin-bottom:3cqw}
     .wire{position:absolute;left:0;top:-3cqw;width:100%;height:auto;z-index:3;pointer-events:none;overflow:visible}
     .foot{position:relative;display:flex;justify-content:center;margin-top:20px}
     .date{border:0;background:none;font:inherit;font-size:13px;letter-spacing:.12em;color:var(--muted);cursor:pointer;padding:4px 8px;border-radius:6px}

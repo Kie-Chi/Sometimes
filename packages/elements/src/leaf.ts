@@ -76,15 +76,15 @@ export function leafView(v: Leaf, today?: string) {
 
 export const leafStyles = css`
   .leafbox { container-type: inline-size; height: 100% }
-  .leaf { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; align-items: center; text-align: center; padding: 11cqw 9cqw 7cqw; color: #1b1b1b; font-family: ${unsafeCSS(SERIF)}; overflow: hidden }
-  .lm { align-self: stretch; display: flex; justify-content: space-between; font-size: 3.6cqw; letter-spacing: .4em; color: #6b655c }
+  .leaf { box-sizing: border-box; height: 100%; display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 9cqw 9cqw 7cqw; color: #1b1b1b; font-family: ${unsafeCSS(SERIF)}; overflow: hidden }
+  .lm { align-self: stretch; display: flex; justify-content: space-between; font-size: 3.2cqw; letter-spacing: .4em; color: #8b8377 }
   .lm em { font-style: normal; color: #b8381f }
-  .ld { font: 900 38cqw/1 ${unsafeCSS(SERIF)}; margin-top: 9cqw; letter-spacing: -.02em }
+  .ld { font: 300 46cqw/.9 ${unsafeCSS(SERIF)}; margin: 7cqw 0 0 -1.5cqw; letter-spacing: -.04em }
   .lw { font-size: 3.8cqw; letter-spacing: .3em; color: #6b655c; margin-top: 3cqw }
-  .lq { font: 5.6cqw/1.6 ${unsafeCSS(KAI)}; margin-top: 9cqw; max-width: 100% }
-  .leaf .words { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; margin-top: 6cqw; gap: 1.5cqw 3.5cqw; color: #3b3631; font-family: ${unsafeCSS(KAI)} }
+  .lq { font: 5.6cqw/1.6 ${unsafeCSS(KAI)}; margin-top: 9cqw; max-width: 82% }
+  .leaf .words { display: flex; flex-wrap: wrap; justify-content: flex-start; max-width: 88%; align-items: baseline; margin-top: 6cqw; gap: 1.5cqw 3.5cqw; color: #3b3631; font-family: ${unsafeCSS(KAI)} }
   .leaf .words span { display: inline-block }
   .leaf .glyphs { display: flex; gap: 2cqw; margin-top: 5cqw }
   .leaf .g { width: 9cqw; height: 9cqw }
-  .lf { margin-top: auto; font-size: 3.4cqw; letter-spacing: .1em; color: #8b8377 }
+  .lf { margin-top: auto; align-self: flex-end; font-size: 3.4cqw; letter-spacing: .1em; color: #8b8377 }
 `;
