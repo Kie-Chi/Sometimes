@@ -89,6 +89,7 @@ export async function bindEdition(opts: {
   // Re-render the chosen layout without annotations for the story image.
   const final = await runner.run(res.final.doc, { preview: false, customSrc: res.customSrc });
   writeFileSync(resolve(out, "story.png"), await runner.screenshot());
+  writeFileSync(resolve(out, "flip.jpg"), await runner.flip());
   writeFileSync(
     resolve(out, "composition.json"),
     `${JSON.stringify({ source: res.source, presetId: res.presetId, doc: res.final.doc }, null, 2)}\n`,
@@ -145,6 +146,7 @@ export async function rerenderEdition(opts: {
   });
   const final = await runner.run(opts.doc, { preview: false, customSrc });
   writeFileSync(resolve(opts.out, "story.png"), await runner.screenshot());
+  writeFileSync(resolve(opts.out, "flip.jpg"), await runner.flip());
   writeFileSync(resolve(opts.out, "spec.json"), `${JSON.stringify(final.stage)}\n`);
   writeFileSync(
     resolve(opts.out, "placements.json"),

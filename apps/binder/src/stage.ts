@@ -53,9 +53,9 @@ export async function openStage(): Promise<Stage> {
 }
 
 /** Downscale a PNG screenshot to a JPEG data URL with the given long side, in the page. */
-function toJpeg(page: Page, png: Buffer, longSide: number): Promise<string> {
+function toJpeg(page: Page, png: Buffer, longSide: number, quality = 0.85): Promise<string> {
   return page.evaluate(
-    async ([b64, side]) => {
+    async ([b64, side, q]) => {
       const img = new Image();
       img.src = `data:image/png;base64,${b64}`;
       await img.decode();
@@ -66,9 +66,9 @@ function toJpeg(page: Page, png: Buffer, longSide: number): Promise<string> {
       const x = cv.getContext("2d")!;
       x.imageSmoothingQuality = "high";
       x.drawImage(img, 0, 0, cv.width, cv.height);
-      return cv.toDataURL("image/jpeg", 0.85);
+      return cv.toDataURL("image/jpeg", q);
     },
-    [png.toString("base64"), longSide] as const,
+    [png.toString("base64"), longSide, quality] as const,
   );
 }
 
@@ -76,7 +76,7 @@ function toJpeg(page: Page, png: Buffer, longSide: number): Promise<string> {
 export function stageRunner(
   stage: Stage,
   cfg: EditionConfig,
-): LayoutRunner & { screenshot(): Promise<Buffer> } {
+): LayoutRunner & { screenshot(): Promise<Buffer>; flip(): Promise<Buffer> } {
   const { page } = stage;
   return {
     async run(doc, opts): Promise<LayoutRun> {
@@ -92,5 +92,27 @@ export function stageRunner(
       return res;
     },
     screenshot: () => page.locator(".sm-wrap").screenshot({ type: "png" }),
+    flip: async () => flipJpeg(page, await page.locator(".sm-wrap").screenshot({ type: "png" })),
   };
+}
+
+/** Long side of flip.jpg, the image the site calendar turns while flipping (FR-AR-2). */
+export const FLIP_LONG_SIDE = 1000;
+
+async function flipJpeg(page: Page, png: Buffer): Promise<Buffer> {
+  const url = await toJpeg(page, png, FLIP_LONG_SIDE, 0.72);
+  return Buffer.from(url.slice(url.indexOf(",") + 1), "base64");
+}
+
+/** Make flip.jpg images for already stored story.png files (backfill), in one headless Chrome. */
+export async function flipImages(pngs: Buffer[]): Promise<Buffer[]> {
+  const browser = await chromium.launch({ channel: "chrome" });
+  try {
+    const page = await browser.newPage();
+    const out: Buffer[] = [];
+    for (const png of pngs) out.push(await flipJpeg(page, png));
+    return out;
+  } finally {
+    await browser.close();
+  }
 }

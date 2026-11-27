@@ -1,7 +1,7 @@
-import { openStage, type Stage } from "@sometimes/binder";
+import { flipImages, openStage, type Stage } from "@sometimes/binder";
 import { loadConfig } from "./config";
 import { openDb } from "./db";
-import { closeReport, issueSite, openReports, revokeSite } from "./ops";
+import { backfillFlips, closeReport, issueSite, openReports, revokeSite } from "./ops";
 import { retract } from "./publish";
 import { LocalStorage } from "./storage";
 
@@ -12,6 +12,7 @@ import { LocalStorage } from "./storage";
  *   retract <date> <fragmentId> --note <text>
  *   reports
  *   report:close <reportId> [--note <text>]
+ *   flips:backfill
  */
 const [cmd, ...rest] = process.argv.slice(2);
 const pos = rest.filter((a, i) => !a.startsWith("--") && !rest[i - 1]?.startsWith("--"));
@@ -51,8 +52,12 @@ try {
   } else if (cmd === "report:close") {
     await closeReport(db, pos[0] ?? "", arg("note"));
     console.log(`closed ${pos[0]}`);
+  } else if (cmd === "flips:backfill") {
+    const storage = new LocalStorage(config.STORAGE_DIR, config.CDN_BASE);
+    const dates = await backfillFlips(db, storage, flipImages);
+    console.log(dates.length ? `flip.jpg added for ${dates.join(", ")}` : "nothing to backfill");
   } else {
-    throw new Error("commands: site:issue, site:revoke, retract, reports, report:close");
+    throw new Error("commands: site:issue, site:revoke, retract, reports, report:close, flips:backfill");
   }
 } catch (e) {
   console.error((e as Error).message);

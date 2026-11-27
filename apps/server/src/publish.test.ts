@@ -2,12 +2,13 @@ import { mkdtemp } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { lifecycle } from "@sometimes/almanac";
-import { allPresets, fakeEditor, openStage, type Stage } from "@sometimes/binder";
+import { allPresets, fakeEditor, flipImages, openStage, type Stage } from "@sometimes/binder";
 import { and, eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { editions, fragments, opsActions, placements } from "./db/schema";
 import { tick } from "./lifecycle";
 import { moderateFragment } from "./moderate-job";
+import { backfillFlips } from "./ops";
 import { bindAndPublish, publishClosed, retract } from "./publish";
 import { testApp } from "./test-app";
 import { seedEdition } from "./test-seed";
@@ -88,8 +89,15 @@ describe("binding and publishing", () => {
         revision: 1,
         spec: `/cdn/editions/${D}/r1/spec.json`,
         thumb: `/cdn/editions/${D}/r1/story.png`,
+        flip: `/cdn/editions/${D}/r1/flip.jpg`,
       },
     ]);
+    // FR-AR-2: the site calendar turns this lighter image while flipping.
+    const flip = await t.app.request(list[0].flip);
+    expect(flip.headers.get("content-type")).toBe("image/jpeg");
+    const jpg = new Uint8Array(await flip.arrayBuffer());
+    expect([jpg[0], jpg[1]]).toEqual([0xff, 0xd8]);
+    expect(jpg.byteLength).toBeLessThan(250_000);
     expect((await t.app.request("/v1/spaces/public/editions/2026-11-20")).status).toBe(404);
   });
 
@@ -107,6 +115,7 @@ describe("binding and publishing", () => {
       "requested by author",
     );
     expect(res.revision).toBe(2);
+    expect(await t.storage.get(`editions/${D}/r2/flip.jpg`)).not.toBeNull();
     expect(await t.db.query.editions.findFirst({ where: eq(editions.date, D) })).toMatchObject({
       revision: 2,
       specPath: `editions/${D}/r2/spec.json`,
@@ -133,6 +142,15 @@ describe("binding and publishing", () => {
     });
   }, 120_000);
 
+  it("backfills flip.jpg for editions published before it existed, once", async () => {
+    await t.storage.remove(`editions/${D}/r2/flip.jpg`);
+    expect(await backfillFlips(t.db, t.storage, flipImages)).toEqual([D]);
+    expect((await t.storage.get(`editions/${D}/r2/flip.jpg`))?.byteLength).toBeGreaterThan(10_000);
+    expect(await backfillFlips(t.db, t.storage, flipImages)).toEqual([]);
+    const logs = await t.db.select().from(opsActions).where(eq(opsActions.kind, "flip.backfill"));
+    expect(logs.map((l) => l.target)).toEqual([{ dates: [D] }]);
+  }, 60_000);
+
   it("publishes a closed page at the hard deadline", async () => {
     const date = "2026-11-28";
     t.clock.set(new Date(lifecycle(date).hardDeadline.getTime() + 1000));
@@ -145,7 +163,7 @@ describe("binding and publishing", () => {
     const body = await (await t.app.request(r.headers.get("location")!)).json();
     expect(body).toMatchObject({ closed: true, date, message: expect.any(String) });
     const list = await (await t.app.request("/v1/spaces/public/editions?month=2026-11")).json();
-    expect(list[0]).toMatchObject({ date, source: "closed", thumb: null });
+    expect(list[0]).toMatchObject({ date, source: "closed", thumb: null, flip: null });
     // today.png skips closed editions.
     expect((await t.app.request("/v1/spaces/public/today.png")).headers.get("location")).toContain(D);
   });

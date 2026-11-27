@@ -8,10 +8,12 @@ const TYPES: Record<string, string> = {
   json: "application/json; charset=utf-8",
   png: "image/png",
   webp: "image/webp",
+  jpg: "image/jpeg",
   js: "text/javascript; charset=utf-8",
 };
 
 const storyOf = (specPath: string) => specPath.replace(/spec\.json$/, "story.png");
+const flipOf = (specPath: string) => specPath.replace(/spec\.json$/, "flip.jpg");
 
 /** Archive and image routes (03 §4.1) plus the local CDN for stored artifacts. */
 export function editionRoutes(api: Hono, app: Hono, deps: Deps) {
@@ -33,6 +35,7 @@ export function editionRoutes(api: Hono, app: Hono, deps: Deps) {
         revision: e.revision,
         spec: storage.url(e.specPath!),
         thumb: e.compositionSource === "closed" ? null : storage.url(storyOf(e.specPath!)),
+        flip: e.compositionSource === "closed" ? null : storage.url(flipOf(e.specPath!)),
       })),
     );
   });

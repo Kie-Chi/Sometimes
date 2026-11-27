@@ -2,4 +2,4 @@ export { type BindSummary, bindEdition, readRecent, rerenderEdition } from "./bi
 export { fakeEditor } from "./fake";
 export { allPresets } from "./library";
 export { piModel } from "./pi-model";
-export { openStage, type Stage } from "./stage";
+export { flipImages, openStage, type Stage } from "./stage";
