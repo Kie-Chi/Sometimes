@@ -55,7 +55,7 @@
           "layout": "stack",
           "direction": "v",
           "credit": "none",
-          "font": "kai",
+          "font": "kai@1",
           "size": 44
         }
       },

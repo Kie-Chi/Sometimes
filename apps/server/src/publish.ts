@@ -50,7 +50,10 @@ async function editionDataset(db: Db, date: string, editor: LayoutSkill["editor"
 /** Store one revision's artifacts and place its fragments (shared by binding and retraction). */
 async function storeRevision(deps: { storage: Storage }, dir: string, key: string, rows: Row[]) {
   const read = (f: string) => readFileSync(resolve(dir, f));
-  for (const f of ["spec.json", "story.png", "flip.jpg"]) await deps.storage.put(`${key}/${f}`, read(f));
+  // Font subsets sit beside the spec, which names them by relative path.
+  const fonts: Record<string, string> = JSON.parse(read("spec.json").toString("utf8")).fonts ?? {};
+  for (const f of ["spec.json", "story.png", "flip.jpg", ...Object.values(fonts)])
+    await deps.storage.put(`${key}/${f}`, read(f));
   const found: Placement[] = JSON.parse(read("placements.json").toString("utf8"));
   const ids = new Set(
     rows.flatMap((r) =>

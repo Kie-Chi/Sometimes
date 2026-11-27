@@ -41,7 +41,7 @@
           "variant": "mixed",
           "mask": "arch",
           "top": 16,
-          "font": "kai"
+          "font": "kai@1"
         }
       },
       {
@@ -69,7 +69,7 @@
         ],
         "props": {
           "direction": "v",
-          "font": "kai",
+          "font": "kai@1",
           "size": 30,
           "credit": "none"
         }

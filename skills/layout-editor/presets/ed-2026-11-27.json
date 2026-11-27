@@ -115,7 +115,7 @@
           "layout": "flow",
           "direction": "h",
           "credit": "none",
-          "font": "kai",
+          "font": "kai@1",
           "size": 26,
           "color": "ink"
         }

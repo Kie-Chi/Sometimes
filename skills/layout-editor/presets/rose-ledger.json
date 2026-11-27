@@ -34,7 +34,7 @@
         ],
         "props": {
           "direction": "h",
-          "font": "kai",
+          "font": "kai@1",
           "size": 44,
           "layout": "flow",
           "credit": "count"

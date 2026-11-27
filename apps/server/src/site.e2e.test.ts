@@ -1,4 +1,3 @@
-import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -40,11 +39,7 @@ async function drain() {
 }
 
 beforeAll(async () => {
-  for (const args of [[], ["-c", "vite.calendar.config.ts"]])
-    execFileSync("npx", ["vite", "build", "--logLevel", "error", ...args], {
-      cwd: ELEMENTS,
-      env: { ...process.env, NODE_ENV: "production" },
-    });
+  // dist/ (embed and calendar bundles) is built once by the test script.
   t = await testApp({
     now: "2026-11-27T02:00:00Z",
     site: { key: "pk_home", js: join(ELEMENTS, "dist/sometimes.js") },

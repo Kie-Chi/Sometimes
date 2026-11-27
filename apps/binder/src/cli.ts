@@ -7,6 +7,7 @@ import { SIMILARITY_THRESHOLD } from "@sometimes/lint";
 import { loadSkill, SKILL_DIR } from "@sometimes/presets/node";
 import { type BindSummary, bindEdition } from "./bind";
 import { fakeEditor } from "./fake";
+import { FONT_DIR, fetchFonts } from "./fonts";
 import { promote } from "./library";
 import { piModel } from "./pi-model";
 import { openStage, renderSpec } from "./stage";
@@ -20,6 +21,7 @@ import { openStage, renderSpec } from "./stage";
  *   promote  <date> [--dir out/editions] [--skill dir]
  * --skill is the layout skill directory, SKILL.md plus presets/ (default: skills/layout-editor).
  *   render   <spec.json> [--out out/render/<dir>.png]
+ *   fonts    fetch the registered font files (sha256-checked) into SOMETIMES_FONT_DIR (default fonts/)
  * `render` redraws a stored page spec, e.g. examples/editions/<date>/spec.json, with no model.
  */
 const [cmd = "bind", ...rest] = process.argv.slice(2);
@@ -40,6 +42,12 @@ if (cmd === "promote") {
   process.exit(0);
 }
 
+if (cmd === "fonts") {
+  const got = await fetchFonts(FONT_DIR, undefined, console.log);
+  console.log(got.length ? `fetched ${got.join(", ")} into ${FONT_DIR}` : `all fonts present in ${FONT_DIR}`);
+  process.exit(0);
+}
+
 if (cmd === "render") {
   const file = rest.find((a) => a.endsWith(".json"));
   if (!file) throw new Error("usage: render <spec.json> [--out file.png]");
@@ -47,7 +55,7 @@ if (cmd === "render") {
   const out = resolve(cwd, arg("out", `out/render/${basename(dirname(src))}.png`));
   const stage = await openStage();
   try {
-    const png = await renderSpec(stage, JSON.parse(readFileSync(src, "utf8")));
+    const png = await renderSpec(stage, JSON.parse(readFileSync(src, "utf8")), dirname(src));
     mkdirSync(dirname(out), { recursive: true });
     writeFileSync(out, png);
     console.log(`rendered ${out}`);

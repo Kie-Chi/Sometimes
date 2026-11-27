@@ -38,7 +38,7 @@
         "box": [420, 300, 260, 640],
         "props": {
           "direction": "h",
-          "font": "kai",
+          "font": "kai@1",
           "size": 44,
           "layout": "stack",
           "credit": "count",

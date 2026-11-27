@@ -44,7 +44,7 @@ export const CATALOG: { title: string; items: Item[] }[] = [
       field("cloud", { variant: "cloud" }),
       field("mixed · circle", { variant: "mixed", mask: "circle" }),
       field("circle · accent-top", { variant: "cloud", mask: "circle", palette: "accent-top" }),
-      field("arch · kai", { variant: "cloud", mask: "arch", font: "kai" }),
+      field("arch · kai", { variant: "cloud", mask: "arch", font: "kai@1" }),
       field("glyph:月", { variant: "cloud", mask: "glyph:月" }),
       field("path 猫", { variant: "mixed", mask: "path", path: CAT_PATH }),
       field("muted · top 12", { variant: "cloud", palette: "muted", top: 12 }),

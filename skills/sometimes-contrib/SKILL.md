@@ -1,5 +1,4 @@
 ---
-
 name: sometimes-contrib
 description: 给「有时」仓库加内容或改版式守则时使用：新增背景、主题、碎片场形状、预设，修改编辑部的 layout-editor skill。说明每类改动要改哪些文件、不能改什么、改完跑哪些检查。
 ---
@@ -23,6 +22,15 @@ description: 给「有时」仓库加内容或改版式守则时使用：新增�
 ## 新增主题
 
 在 `packages/spec/src/themes.ts` 的 `THEMES` 加一项：label（中文名）和 paper、ink、accent、muted 四色。ink 与 paper 的对比度要达到 lint L5 的要求，`packages/backgrounds/src/backgrounds.test.ts` 会逐个主题检查。
+
+## 新增字体
+
+1. 只收 SIL OFL 1.1 或 Apache 2.0 许可的字体：要允许商用、嵌入和子集化。不要用方正、汉仪等商业字体。
+2. 在 `packages/spec/src/fonts.ts` 的 `FONT_DEFS` 加一项：带版本的 id（如 `kai@1`）、中文名、用途、角色（day 日数 / text 正文 / note 注释）、本机回退字体栈、字重范围、许可证、项目主页，以及固定版本的下载地址和 sha256（先下载一次，用 `shasum -a 256` 算出）。地址要固定到某个发布版或某次提交，不要指向会变的最新版。
+3. 运行 `pnpm fonts:fetch`。文件下载到 `fonts/`，不进仓库；sha256 不一致的文件会被拒收。
+4. 每期出版时，装订程序按页面上实际画出的字切出 woff2 子集，和 spec 放在一起；读者端和舞台用同一份子集画（`apps/binder/src/fonts.ts`）。
+
+换了字体文件（字形变了）就是新版本：新增 `xxx@2`，旧条目保留。出版后冻结的规则同背景。
 
 ## 新增碎片场形状
 
@@ -51,6 +59,7 @@ description: 给「有时」仓库加内容或改版式守则时使用：新增�
 | 任何内容   | `pnpm -r --no-bail typecheck`                                                                                 |
 | 背景       | `packages/backgrounds` 下 `npx vitest run`（含 golden）                                                       |
 | 主题、形状 | `packages/backgrounds`、`packages/field` 的测试                                                               |
+| 字体       | `packages/spec` 的测试；`pnpm fonts:fetch` 后 `apps/binder` 的 `src/fonts.test.ts`（子集与全量渲染一致）      |
 | 预设       | `packages/presets`、`packages/stage` 的测试；`pnpm test:e2e`                                                  |
 | 守则       | `packages/presets`、`packages/brief` 的测试；`cd apps/binder && pnpm simulate --days 7 --fake --dir out/sim7` |
 | 提交前     | `pnpm -r --workspace-concurrency=1 test`；`npx biome check .`                                                 |

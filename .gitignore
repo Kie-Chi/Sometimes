@@ -4,6 +4,8 @@ coverage/
 *.tsbuildinfo
 .DS_Store
 out/
+# full font files: pnpm fonts:fetch (sha256-checked against packages/spec/src/fonts.ts)
+/fonts/
 test-results/
 playwright-report/
 .pi/

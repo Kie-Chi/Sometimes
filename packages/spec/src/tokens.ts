@@ -39,9 +39,6 @@ export type SizeToken = keyof typeof SIZE_TOKENS;
 export const COLOR_ROLES = ["paper", "ink", "accent", "muted"] as const;
 export type ColorRole = (typeof COLOR_ROLES)[number];
 
-export const FONT_FAMILIES = ["serif", "kai", "sans"] as const;
-export type FontFamily = (typeof FONT_FAMILIES)[number];
-
 /** Component types that every page must contain (L1); `headline` is required when sentences exist. */
 export const REQUIRED_TYPES = ["mark", "date", "field", "question"] as const;
 

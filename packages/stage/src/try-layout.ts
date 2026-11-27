@@ -3,6 +3,7 @@ import type { Dataset } from "@sometimes/spec";
 import { LIMITS } from "@sometimes/spec";
 import { type Assembled, assemble } from "./assemble";
 import { domEnv } from "./dom-env";
+import { type FontSources, fontSet } from "./fonts";
 import { render, type StageHandle } from "./render";
 
 export const MAX_ROUNDS = LIMITS.composeRounds;
@@ -37,9 +38,9 @@ export type TryLayoutResult =
  */
 export function createSession(
   ds: Dataset,
-  opts: { container: HTMLElement; width?: number; recent?: LintInput["recent"] },
+  opts: { container: HTMLElement; width?: number; recent?: LintInput["recent"]; fonts?: FontSources },
 ) {
-  const env = domEnv();
+  const env = domEnv(fontSet(opts.fonts));
   let rounds = 0;
   let previews = 0;
   return {
@@ -57,7 +58,11 @@ export function createSession(
       rounds++;
       let assembled: Assembled;
       try {
-        assembled = assemble(doc as never, ds, { ...env, ...(customSrc ? { customSrc } : {}) });
+        assembled = assemble(doc as never, ds, {
+          ...env,
+          ...(customSrc ? { customSrc } : {}),
+          ...(opts.fonts ? { fonts: opts.fonts } : {}),
+        });
       } catch (e) {
         const zi = (e as { issues?: { path: PropertyKey[]; message: string }[] }).issues;
         return {

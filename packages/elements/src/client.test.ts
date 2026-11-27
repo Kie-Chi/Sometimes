@@ -1,8 +1,17 @@
 import { SPEC_MAJOR, SPEC_VERSION } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
-import { storyFallback } from "./client";
+import { resolveFonts, storyFallback } from "./client";
 
 const url = "https://cdn.example/editions/2026-12-07/r1/spec.json";
+
+describe("edition fonts", () => {
+  it("resolves font subsets beside the spec", () => {
+    expect(resolveFonts({ fonts: { "songti@1": "fonts/songti-1.woff2" } }, url).fonts).toEqual({
+      "songti@1": "https://cdn.example/editions/2026-12-07/r1/fonts/songti-1.woff2",
+    });
+    expect(resolveFonts({}, url)).toEqual({});
+  });
+});
 
 describe("spec version fallback", () => {
   it("draws specs up to its own major version", () => {

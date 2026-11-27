@@ -3,18 +3,10 @@ import { BACKGROUND_DEFS } from "./background";
 import { commonStyle, compSize } from "./common";
 import { COMPONENT_PURPOSE, COMPONENT_TYPES, componentProps } from "./components";
 import { FIELD_VARIANTS } from "./field";
+import { FONT_DEFS } from "./fonts";
 import { themeInput } from "./theme";
 import { THEME_PRESETS } from "./themes";
-import {
-  CANVAS,
-  COLOR_ROLES,
-  FONT_FAMILIES,
-  GRID,
-  LIMITS,
-  REQUIRED_TYPES,
-  SAFE_MARGIN,
-  SIZE_TOKENS,
-} from "./tokens";
+import { CANVAS, COLOR_ROLES, GRID, LIMITS, REQUIRED_TYPES, SAFE_MARGIN, SIZE_TOKENS } from "./tokens";
 
 const toJson = (s: z.ZodType) => z.toJSONSchema(s, { io: "input", unrepresentable: "any" });
 
@@ -25,7 +17,13 @@ export function listComponents() {
     grid: GRID,
     safeMargin: SAFE_MARGIN,
     limits: LIMITS,
-    tokens: { size: SIZE_TOKENS, color: COLOR_ROLES, font: FONT_FAMILIES },
+    tokens: { size: SIZE_TOKENS, color: COLOR_ROLES },
+    fonts: Object.fromEntries(
+      FONT_DEFS.map((f) => [
+        f.id,
+        { label: f.label, purpose: f.purpose, roles: f.roles, weights: f.weights },
+      ]),
+    ),
     commonStyle: toJson(z.object({ ...commonStyle, size: compSize.optional() })),
     themes: { presets: THEME_PRESETS, input: toJson(themeInput) },
     backgrounds: Object.fromEntries(

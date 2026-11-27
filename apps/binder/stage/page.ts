@@ -1,6 +1,12 @@
 import type { LintInput } from "@sometimes/lint";
 import type { Dataset } from "@sometimes/spec";
-import { createSession, render, type StageInput } from "@sometimes/stage";
+import { FONT_IDS, fontFile } from "@sometimes/spec";
+import { createSession, fontUsage, preloadFonts, render, type StageInput } from "@sometimes/stage";
+
+/** Full font files, served from the font directory; ones not fetched fall back to local fonts. */
+const FONTS = await preloadFonts(
+  Object.fromEntries(FONT_IDS.map((id) => [id, `fonts/${fontFile(id, "ttf")}`])),
+);
 
 /** Edition settings the binder passes with every run. */
 export interface BindConfig {
@@ -75,10 +81,12 @@ const container = document.querySelector<HTMLElement>("#stage")!;
       return img;
     });
     await Promise.all(decoded.map((img) => img.decode().catch(() => {})));
-    const res = createSession(dataset(cfg), { container, width: 900, recent: cfg.recent }).tryLayout(
-      doc,
-      opts,
-    );
+    const res = createSession(dataset(cfg), {
+      container,
+      width: 900,
+      recent: cfg.recent,
+      fonts: FONTS,
+    }).tryLayout(doc, opts);
     // A custom graphic still loading would be left out of the L5 contrast check without notice.
     const pending = Object.keys(opts.customSrc).filter((id) =>
       [...container.querySelectorAll<HTMLImageElement>(`.sm-layer[data-id="${CSS.escape(id)}"] img`)].some(
@@ -98,9 +106,13 @@ const container = document.querySelector<HTMLElement>("#stage")!;
   },
   /** Draw a stored page spec as readers see it, without linting (examples, re-checks). */
   async render(spec: StageInput) {
+    await render(container, spec, { width: 900 }).ready;
     await document.fonts.ready;
-    render(container, spec, { width: 900 });
     await Promise.all([...container.querySelectorAll("img")].map((img) => img.decode().catch(() => {})));
   },
+  /** Characters drawn with each font on the current page (for the edition's font subsets). */
+  fontUsage: () => fontUsage(container.querySelector(".sm-stage")!),
+  /** Font ids whose full files loaded. */
+  fonts: () => Object.keys(FONTS),
 };
 document.body.dataset.ready = "1";

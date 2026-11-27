@@ -1,11 +1,6 @@
-import type { SIZE_TOKENS, Theme } from "@sometimes/spec";
+import type { FontRole, SIZE_TOKENS, Theme } from "@sometimes/spec";
 import { decode, glyphPath, inkMedoid, normalize } from "@sometimes/strokes";
 import type { StageData, StageLayer } from "./types";
-
-export const SERIF = "Source Han Serif SC, Noto Serif CJK SC, Songti SC, STSong, serif";
-export const KAI = "LXGW WenKai, Kaiti SC, STKaiti, KaiTi, serif";
-export const SANS = "PingFang SC, Hiragino Sans GB, Microsoft YaHei, sans-serif";
-export const FONTS: Record<string, string> = { serif: SERIF, kai: KAI, sans: SANS };
 
 export const esc = (s: unknown) =>
   String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
@@ -66,6 +61,8 @@ export interface Ctx {
   theme: Theme;
   data: StageData;
   uid: string;
+  /** CSS font-family for a font id (a layer's font prop), or the role's default when absent. */
+  font(font: unknown, role: FontRole): string;
 }
 
 type P = Record<string, unknown>;
@@ -78,15 +75,17 @@ const svg = (w: number, h: number, body: string, defs = "") =>
 type Renderer = (l: StageLayer, c: Ctx) => string;
 
 export const RENDERERS: Record<string, Renderer> = {
-  mark(l, { theme: C, data }) {
+  mark(l, { theme: C, data, font }) {
+    const SERIF = font(l.props.font, "note");
     const s = str(l.props, "style", "rule");
     const no = data.date.no;
     if (s === "corner")
       return `<div style="font:20px ${SERIF};letter-spacing:.3em;color:${C.muted};white-space:nowrap">有时　No.${no}</div>`;
     return `<div style="display:flex;justify-content:space-between;align-items:flex-end;height:100%;box-sizing:border-box;font:20px ${SERIF};letter-spacing:.3em;color:${C.muted};white-space:nowrap"><span>有时</span><span>No.${no}</span></div>`;
   },
-  date(l, { theme: C, data }) {
+  date(l, { theme: C, data, font: fontOf }) {
     const p = l.props;
+    const SERIF = fontOf(undefined, "note");
     const s = str(p, "style", "giant");
     const d = data.date;
     const a = data.almanac;
@@ -112,7 +111,7 @@ export const RENDERERS: Record<string, Renderer> = {
     // line box (which would read as overflow under L2).
     const fig = (fs: number) => {
       const f = Math.max(20, Math.floor(fs));
-      const font = `font-family="${cn ? KAI : SERIF}" font-size="${f}" font-weight="${cn ? 400 : 300}" fill="currentColor"`;
+      const font = `font-family='${fontOf(p.font, "day")}' font-size="${f}" font-weight="${cn ? 400 : 300}" fill="currentColor"`;
       if (vertical) {
         const H = Math.ceil(f * n);
         const chars = [...day]
@@ -143,8 +142,9 @@ export const RENDERERS: Record<string, Renderer> = {
     const fs = Math.min((h - infoH) / 0.78, w / (n * em));
     return `<div style="display:flex;flex-direction:column;align-items:${end ? "flex-end" : center ? "center" : "flex-start"};height:100%">${fig(fs)}${side("margin-top:14px")}</div>`;
   },
-  almanac(l, { theme: C, data }) {
+  almanac(l, { theme: C, data, font }) {
     const p = l.props;
+    const SERIF = font(p.font, "note");
     const a = data.almanac;
     // The solar term only on its first day.
     const fields = Array.isArray(p.fields) ? (p.fields as string[]) : ["lunar", "jieqi"];
@@ -160,16 +160,16 @@ export const RENDERERS: Record<string, Renderer> = {
       return `<div style="font:20px/1.6 ${SERIF};color:${C.muted};letter-spacing:.1em;white-space:nowrap">${parts.join(" · ")}</div>`;
     return `<div style="writing-mode:vertical-rl;height:100%;box-sizing:border-box;font:20px/1.5 ${SERIF};letter-spacing:.16em;color:${C.muted}">${parts.join("　")}</div>`;
   },
-  headline(l, { theme: C, data }) {
+  headline(l, { theme: C, data, font }) {
     const p = l.props;
     const pieces = data.headline ?? [];
     const n = pieces.length;
     const v = p.direction === "v";
-    const f = FONTS[str(p, "font", "kai")];
+    const f = font(p.font, "text");
     const lay = str(p, "layout", "stack");
     const cap =
       str(p, "credit", "count") === "count"
-        ? `<span style="display:block;font:20px ${SERIF};color:${C.muted};letter-spacing:.15em;white-space:nowrap;${v ? "margin-top:1.2em" : "margin-top:.6em"}">集自 ${n} 位读者</span>`
+        ? `<span style="display:block;font:20px ${font(undefined, "note")};color:${C.muted};letter-spacing:.15em;white-space:nowrap;${v ? "margin-top:1.2em" : "margin-top:.6em"}">集自 ${n} 位读者</span>`
         : "";
     // The last two characters and the punctuation never break apart (no orphans).
     const piece = (x: { text: string; src: string }, i: number, extra: string) => {
@@ -180,7 +180,7 @@ export const RENDERERS: Record<string, Renderer> = {
     const body = pieces.map((x, i) => piece(x, i, lay === "stack" ? "display:block;" : "")).join("");
     return `<div style="${v ? "writing-mode:vertical-rl;height:100%;" : ""}${FS};font-family:${f};line-height:1.3;letter-spacing:.06em">${body}${cap}</div>`;
   },
-  field(l, { theme: C }) {
+  field(l, { theme: C, font }) {
     const [, , w, h] = l.box;
     const items = l.field?.items ?? [];
     let body = "";
@@ -216,7 +216,7 @@ export const RENDERERS: Record<string, Renderer> = {
       } else {
         // A word people also wrote by hand prints like the others, marked only by the accent color;
         // the handwriting itself belongs to the ink layer.
-        const attr = `font-size="${it.size}" fill="${fillOf(it.ink ? "accent" : it.fill)}" opacity="${it.op}" font-family="${FONTS[it.font ?? "serif"]}" font-weight="${it.weight ?? 400}" text-anchor="middle" dominant-baseline="central"`;
+        const attr = `font-size="${it.size}" fill="${fillOf(it.ink ? "accent" : it.fill)}" opacity="${it.op}" font-family='${font(it.font, "text")}' font-weight="${it.weight ?? 400}" text-anchor="middle" dominant-baseline="central"`;
         const src = esc((it.src ?? []).join(" "));
         grow(it.x, it.y, [...it.t].length * it.size * 0.52, it.size * 0.54);
         body += `<text data-src="${src}" x="${it.x}" y="${it.y}" ${attr}>${esc(it.t)}</text>`;
@@ -227,7 +227,7 @@ export const RENDERERS: Record<string, Renderer> = {
       : "";
     return tag + svg(w, h, body);
   },
-  ink(l, { theme: C, data }) {
+  ink(l, { theme: C, data, font }) {
     const p = l.props;
     const ch = str(p, "char", "");
     const ink = data.inks[ch];
@@ -253,11 +253,11 @@ export const RENDERERS: Record<string, Renderer> = {
       });
     } else body = inkSvg(ink.items, ink.count, w / 2, s / 2, s);
     const caption = capH
-      ? `<div style="position:absolute;left:0;right:0;bottom:0;text-align:center;font:24px ${SERIF};letter-spacing:.15em;white-space:nowrap;color:${C.muted}"><b style="color:${C.accent}">${ink.people}</b> 人写了这个字</div>`
+      ? `<div style="position:absolute;left:0;right:0;bottom:0;text-align:center;font:24px ${font(undefined, "note")};letter-spacing:.15em;white-space:nowrap;color:${C.muted}"><b style="color:${C.accent}">${ink.people}</b> 人写了这个字</div>`
       : "";
     return `<div data-src="${esc(ink.srcs.join(" "))}" style="position:absolute;inset:0">${svg(w, h, body)}</div>${caption}`;
   },
-  text(l, { theme: C }) {
+  text(l, { theme: C, font: fontOf }) {
     const p = l.props;
     const role = str(p, "role", "note");
     const v = p.direction === "v";
@@ -266,7 +266,7 @@ export const RENDERERS: Record<string, Renderer> = {
       role !== "yi" && role !== "ji"
         ? ""
         : `<span style="color:${role === "ji" ? C.muted : C.accent};margin-${v ? "bottom" : "right"}:.35em">${role === "ji" ? "忌" : "宜"}</span>`;
-    const font = FONTS[str(p, "font", role === "note" ? "serif" : "kai")];
+    const font = fontOf(p.font, role === "note" ? "note" : "text");
     return `<div style="${FS};line-height:1.5;font-family:${font};${role === "note" ? `color:${C.muted};` : ""}${v ? "writing-mode:vertical-rl;height:100%;letter-spacing:.12em;" : ""}${v && badge ? "white-space:nowrap;" : ""}">${badge}${esc(p.text)}</div>`;
   },
   shape(l, { theme: C }) {
@@ -294,8 +294,10 @@ export const RENDERERS: Record<string, Renderer> = {
   custom(l) {
     return l.src ? `<img alt="" style="width:100%;height:100%;display:block" src="${esc(l.src)}">` : "";
   },
-  question(l, { theme: C }) {
+  question(l, { theme: C, font }) {
     const p = l.props;
+    const SERIF = font(undefined, "note");
+    const KAI = font(p.font, "text");
     // Keep the last three characters together so the question never ends on an orphan.
     const qt = [...String(p.text ?? "")];
     const q = `${esc(qt.slice(0, -3).join(""))}<span style="white-space:nowrap">${esc(qt.slice(-3).join(""))}</span>`;

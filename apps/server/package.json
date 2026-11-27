@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
-    "test": "pnpm --filter @sometimes/binder build && vitest run",
+    "test": "pnpm --filter @sometimes/binder --filter @sometimes/elements build && vitest run",
     "api": "tsx src/api.ts",
     "worker": "tsx src/worker.ts",
     "db:generate": "drizzle-kit generate",

@@ -14,7 +14,7 @@
   "scripts": {
     "build": "vite build && vite build -c vite.calendar.config.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "test": "vitest run --passWithNoTests"
+    "test": "pnpm build && vitest run"
   },
   "dependencies": {
     "@sometimes/seed": "workspace:*",

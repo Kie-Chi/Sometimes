@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { background } from "./background";
-import { canvasSchema, singleChar, text } from "./common";
+import { canvasSchema, fontId, singleChar, text } from "./common";
 import { specLayer } from "./components";
 import { theme } from "./theme";
 import { LIMITS } from "./tokens";
@@ -32,6 +32,8 @@ export const pageSpec = z.object({
   canvas: canvasSchema,
   theme,
   background,
+  /** Per-edition font subsets, relative to the spec (fonts/<file>.woff2). */
+  fonts: z.partialRecord(fontId, z.string()).optional(),
   collected: z.object({
     headline: z
       .object({ pieces: z.array(headlinePiece).min(1).max(LIMITS.headlinePieces) })

@@ -1,6 +1,3 @@
-import { execFileSync } from "node:child_process";
-import { mkdtempSync } from "node:fs";
-import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { lifecycle } from "@sometimes/almanac";
 import { eq } from "drizzle-orm";
@@ -15,13 +12,11 @@ const D = "2026-11-27";
 const ELEMENTS = resolve(import.meta.dirname, "../../../packages/elements");
 let t: Awaited<ReturnType<typeof testApp>>;
 beforeAll(async () => {
-  // Own output dir: site.e2e rebuilds dist/ concurrently.
-  const out = mkdtempSync(join(tmpdir(), "elements-"));
-  execFileSync("npx", ["vite", "build", "--logLevel", "error", "--outDir", out], {
-    cwd: ELEMENTS,
-    env: { ...process.env, NODE_ENV: "production" },
+  // dist/ is built once by the test script (two concurrent vite builds of one project fail).
+  t = await testApp({
+    now: "2026-11-27T02:00:00Z",
+    site: { key: SITE_KEY, js: join(ELEMENTS, "dist/sometimes.js") },
   });
-  t = await testApp({ now: "2026-11-27T02:00:00Z", site: { key: SITE_KEY, js: join(out, "sometimes.js") } });
 }, 120_000);
 afterAll(async () => {
   await t?.close();

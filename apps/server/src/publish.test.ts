@@ -80,7 +80,13 @@ describe("binding and publishing", () => {
     expect(r.status).toBe(302);
     const spec = await t.app.request(r.headers.get("location")!);
     expect(spec.headers.get("cache-control")).toContain("immutable");
-    expect(await spec.json()).toHaveProperty("layers");
+    const body = await spec.json();
+    expect(body).toHaveProperty("layers");
+    // Its font subsets are stored beside it (relative paths) when the font files were fetched.
+    for (const rel of Object.values<string>(body.fonts ?? {})) {
+      const font = await t.app.request(new URL(rel, `http://x${r.headers.get("location")}`).pathname);
+      expect(font.headers.get("content-type")).toBe("font/woff2");
+    }
     const png = await t.app.request("/v1/spaces/public/today.png?size=story");
     expect(png.headers.get("location")).toBe(`/cdn/editions/${D}/r1/story.png`);
     const img = await t.app.request(png.headers.get("location")!);

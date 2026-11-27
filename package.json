@@ -14,7 +14,8 @@
     "test:e2e": "pnpm --filter @sometimes/playground test:e2e",
     "bind": "pnpm --filter @sometimes/binder bind",
     "simulate": "pnpm --filter @sometimes/binder simulate",
-    "preset:promote": "pnpm --filter @sometimes/binder promote"
+    "preset:promote": "pnpm --filter @sometimes/binder promote",
+    "fonts:fetch": "pnpm --filter @sometimes/binder fonts"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.9",

@@ -13,6 +13,7 @@
     "bind": "pnpm build && tsx src/cli.ts bind",
     "simulate": "pnpm build && tsx src/cli.ts simulate",
     "promote": "tsx src/cli.ts promote",
+    "fonts": "tsx src/cli.ts fonts",
     "render": "pnpm build && tsx src/cli.ts render"
   },
   "dependencies": {
@@ -25,7 +26,8 @@
     "@sometimes/lint": "workspace:*",
     "@sometimes/presets": "workspace:*",
     "@sometimes/seed": "workspace:*",
-    "@sometimes/spec": "workspace:*"
+    "@sometimes/spec": "workspace:*",
+    "subset-font": "^2.9.0"
   },
   "devDependencies": {
     "@sometimes/fixtures": "workspace:*",

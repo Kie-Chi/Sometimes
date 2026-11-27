@@ -5,7 +5,7 @@ import { type ChatModel, composeOrFallback, pickHeadline, prepareCustoms } from 
 import { RECENT_EDITIONS } from "@sometimes/lint";
 import type { LayoutSkill } from "@sometimes/presets";
 import type { CompositionInput, Dataset, RecentEdition } from "@sometimes/spec";
-import { type Stage, stageRunner } from "./stage";
+import { editionFonts, type Stage, stageRunner } from "./stage";
 
 /** Up to 7 published editions before `date`, newest first, read from out/editions. */
 export function readRecent(date: string, dir: string): RecentEdition[] {
@@ -40,6 +40,13 @@ export interface BindSummary {
   ok: boolean;
   maxSimilarity: number;
   ms: number;
+}
+
+/** The stage input as published: the full font files it was drawn with become its own subsets. */
+async function withSubsets(stage: Stage, input: unknown, out: string) {
+  const { fonts: _full, ...rest } = input as { fonts?: unknown };
+  const fonts = await editionFonts(stage, out);
+  return Object.keys(fonts).length ? { ...rest, fonts } : rest;
 }
 
 /**
@@ -94,7 +101,7 @@ export async function bindEdition(opts: {
     resolve(out, "composition.json"),
     `${JSON.stringify({ source: res.source, presetId: res.presetId, doc: res.final.doc }, null, 2)}\n`,
   );
-  writeFileSync(resolve(out, "spec.json"), `${JSON.stringify(final.stage)}\n`);
+  writeFileSync(resolve(out, "spec.json"), `${JSON.stringify(await withSubsets(stage, final.stage, out))}\n`);
   writeFileSync(
     resolve(out, "placements.json"),
     `${JSON.stringify((final as { placements?: unknown }).placements ?? [])}\n`,
@@ -147,7 +154,10 @@ export async function rerenderEdition(opts: {
   const final = await runner.run(opts.doc, { preview: false, customSrc });
   writeFileSync(resolve(opts.out, "story.png"), await runner.screenshot());
   writeFileSync(resolve(opts.out, "flip.jpg"), await runner.flip());
-  writeFileSync(resolve(opts.out, "spec.json"), `${JSON.stringify(final.stage)}\n`);
+  writeFileSync(
+    resolve(opts.out, "spec.json"),
+    `${JSON.stringify(await withSubsets(opts.stage, final.stage, opts.out))}\n`,
+  );
   writeFileSync(
     resolve(opts.out, "placements.json"),
     `${JSON.stringify((final as { placements?: unknown }).placements ?? [])}\n`,

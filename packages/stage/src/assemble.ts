@@ -11,6 +11,7 @@ import {
   SPEC_VERSION,
 } from "@sometimes/spec";
 import { sampleInk } from "@sometimes/strokes";
+import type { FontSources } from "./fonts";
 import type { InkData, StageInput, StageLayer } from "./types";
 
 /** Copies drawn in one overlay; denser overlays are sampled by seed. */
@@ -38,6 +39,8 @@ export interface AssembleOptions {
   seed?: string;
   /** Rasterized images for custom layers (by layer id) and a custom background ("background"). */
   customSrc?: Record<string, string>;
+  /** Font files the page is drawn with (the binder's full files; replaced by subsets on publishing). */
+  fonts?: FontSources;
 }
 
 /**
@@ -135,6 +138,7 @@ export function assemble(comp: CompositionInput, ds: Dataset, opts: AssembleOpti
   return {
     input: {
       specVersion: SPEC_VERSION,
+      ...(opts.fonts && Object.keys(opts.fonts).length ? { fonts: opts.fonts } : {}),
       canvas: opts.canvas ?? { ...CANVAS },
       theme,
       background,

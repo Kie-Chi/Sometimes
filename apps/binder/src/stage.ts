@@ -1,10 +1,11 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { extname, resolve } from "node:path";
 import { type Browser, chromium, type Page } from "@playwright/test";
 import type { LayoutRun, LayoutRunner } from "@sometimes/composer";
 import type { LintInput } from "@sometimes/lint";
-import type { Dataset } from "@sometimes/spec";
+import { type Dataset, type FontId, fontFile } from "@sometimes/spec";
+import { FONT_DIR, writeSubsets } from "./fonts";
 
 /** Where the stage page is built (apps/binder/stage/vite.config.ts). */
 export const STAGE_DIST = resolve(import.meta.dirname, "../stage/dist");
@@ -23,6 +24,8 @@ export interface EditionConfig {
 
 export interface Stage {
   page: Page;
+  /** Where the full font files are read from. */
+  fontDir: string;
   close(): Promise<void>;
 }
 
@@ -34,6 +37,7 @@ const TYPES: Record<string, string> = {
   ".svg": "image/svg+xml",
   ".png": "image/png",
   ".woff2": "font/woff2",
+  ".ttf": "font/ttf",
 };
 
 /**
@@ -47,15 +51,18 @@ export const CHROME = { channel: "chrome", args: ["--disable-gpu-rasterization"]
  * installed Chrome. Files are served to the page through request interception, so no port is used
  * and several stages can run side by side.
  */
-export async function openStage(dist: string = STAGE_DIST): Promise<Stage> {
+export async function openStage(dist: string = STAGE_DIST, fontDir: string = FONT_DIR): Promise<Stage> {
   if (!existsSync(resolve(dist, "index.html")))
     throw new Error(`stage page not built in ${dist}: run pnpm --filter @sometimes/binder build`);
   const browser: Browser = await chromium.launch(CHROME);
   try {
     const page = await browser.newPage({ viewport: { width: 900, height: 1500 }, deviceScaleFactor: 1 });
     await page.route(`${ORIGIN}**`, async (route) => {
-      const file = resolve(dist, `.${decodeURIComponent(new URL(route.request().url()).pathname)}`);
-      if (!file.startsWith(dist) || !existsSync(file)) return route.fulfill({ status: 404 });
+      const path = decodeURIComponent(new URL(route.request().url()).pathname);
+      // Full font files come from the font directory, everything else from the built page.
+      const [root, rel] = path.startsWith("/fonts/") ? [fontDir, path.slice(6)] : [dist, path];
+      const file = resolve(root, `.${rel}`);
+      if (!file.startsWith(root) || !existsSync(file)) return route.fulfill({ status: 404 });
       await route.fulfill({
         body: await readFile(file),
         contentType: TYPES[extname(file)] ?? "application/octet-stream",
@@ -63,7 +70,7 @@ export async function openStage(dist: string = STAGE_DIST): Promise<Stage> {
     });
     await page.goto(`${ORIGIN}index.html`);
     await page.waitForSelector("body[data-ready]", { state: "attached", timeout: 60_000 });
-    return { page, close: () => browser.close() };
+    return { page, fontDir, close: () => browser.close() };
   } catch (e) {
     await browser.close();
     throw e;
@@ -114,13 +121,41 @@ export function stageRunner(
   };
 }
 
-/** Screenshot a stored page spec (spec.json) on the stage. */
-export async function renderSpec(stage: Stage, spec: unknown): Promise<Buffer> {
+/**
+ * Fonts of a stored spec as the stage can load them: subsets found beside the spec (`dir`) inline,
+ * others from the full files they were cut from (same glyphs, same drawing).
+ */
+function stageFonts(fonts: Record<string, string>, dir?: string): Record<string, string> {
+  return Object.fromEntries(
+    Object.entries(fonts).map(([id, rel]) => {
+      if (/^(https?|data):/.test(rel)) return [id, rel];
+      const file = dir ? resolve(dir, rel) : "";
+      return [
+        id,
+        file && existsSync(file)
+          ? `data:font/woff2;base64,${readFileSync(file).toString("base64")}`
+          : `fonts/${fontFile(id as FontId, "ttf")}`,
+      ];
+    }),
+  );
+}
+
+/** Screenshot a stored page spec (spec.json, its relative files under `dir`) on the stage. */
+export async function renderSpec(stage: Stage, spec: unknown, dir?: string): Promise<Buffer> {
+  const s = spec as { fonts?: Record<string, string> };
   await stage.page.evaluate(
     (s) => (window as unknown as { __bind: { render(s: unknown): Promise<void> } }).__bind.render(s),
-    spec,
+    s.fonts ? { ...s, fonts: stageFonts(s.fonts, dir) } : s,
   );
   return stage.page.locator(".sm-wrap").screenshot({ type: "png" });
+}
+
+/** Cut font subsets of the page now on the stage into `<out>/fonts/`; returns the spec's `fonts`. */
+export async function editionFonts(stage: Stage, out: string) {
+  const usage = await stage.page.evaluate(() =>
+    (window as unknown as { __bind: { fontUsage(): Record<string, string> } }).__bind.fontUsage(),
+  );
+  return writeSubsets(usage as Partial<Record<FontId, string>>, out, stage.fontDir);
 }
 
 /** Long side of flip.jpg, the image the site calendar turns while flipping (FR-AR-2). */

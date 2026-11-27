@@ -140,13 +140,13 @@ describe("layoutField", () => {
       ...opts,
       props: {
         variant: "cloud",
-        font: "kai",
+        font: "kai@1",
         palette: "accent-top",
         inkMode: "off",
       },
     });
     const words = res.data.items.filter((i) => i.k === "word");
-    expect(words.every((w) => w.font === "kai" && !w.ink)).toBe(true);
+    expect(words.every((w) => w.font === "kai@1" && !w.ink)).toBe(true);
     expect(words.slice(0, 3).every((w) => w.fill === "accent")).toBe(true);
     expect(words.length).toBeLessThanOrEqual(25);
   });

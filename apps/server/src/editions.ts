@@ -11,6 +11,7 @@ const TYPES: Record<string, string> = {
   webp: "image/webp",
   jpg: "image/jpeg",
   js: "text/javascript; charset=utf-8",
+  woff2: "font/woff2",
 };
 
 const storyOf = (specPath: string) => specPath.replace(/spec\.json$/, "story.png");

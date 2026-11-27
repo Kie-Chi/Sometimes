@@ -1,7 +1,7 @@
 import { inkSvg, KAI, render, SERIF, type StageHandle, type StageInput } from "@sometimes/stage";
 import { css, html, LitElement, nothing, type PropertyValues, unsafeCSS } from "lit";
 import { unsafeSVG } from "lit/directives/unsafe-svg.js";
-import { Api, storyFallback } from "./client";
+import { Api, resolveFonts, storyFallback } from "./client";
 import { type Closed, type Leaf, type Live, leafStyles, leafView } from "./leaf";
 import "./submit";
 
@@ -117,7 +117,7 @@ export class SometimesPage extends LitElement {
           this.input = undefined;
         } else {
           this.view = { kind: "stage" };
-          this.input = body;
+          this.input = resolveFonts(body, r.url);
         }
       }
     }
@@ -228,7 +228,7 @@ export class SometimesPage extends LitElement {
     if ((changed.has("api") || changed.has("date")) && this.api) void this.load();
     if (changed.has("src") && this.src) {
       const res = await fetch(this.src);
-      this.input = (await res.json()) as StageInput;
+      this.input = resolveFonts((await res.json()) as StageInput, res.url);
     }
   }
 

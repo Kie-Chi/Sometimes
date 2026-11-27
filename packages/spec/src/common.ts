@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { CANVAS, COLOR_ROLES, FONT_FAMILIES, GRID, SIZE_TOKENS } from "./tokens";
+import { FONT_IDS } from "./fonts";
+import { CANVAS, COLOR_ROLES, GRID, SIZE_TOKENS } from "./tokens";
 
 /** Counts user-perceived characters (code points), not UTF-16 units. */
 export const charCount = (s: string): number => [...s].length;
@@ -50,11 +51,12 @@ export function sizeToPx(size: z.infer<typeof fixedSize>): number {
 }
 
 export const colorRole = z.enum(COLOR_ROLES);
-export const fontFamily = z.enum(FONT_FAMILIES);
+
+export const fontId = z.enum(FONT_IDS);
 
 /** Style props shared by every layer. */
 export const commonStyle = {
-  font: fontFamily.optional(),
+  font: fontId.optional(),
   color: colorRole.optional(),
   rotate: z.number().min(-180).max(180).optional(),
   opacity: z.number().min(0.2).max(1).optional(),

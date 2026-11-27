@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { charCount, fontFamily } from "./common";
+import { charCount, fontId } from "./common";
 import { SHAPE_MASKS } from "./masks";
 
 export const FIELD_VARIANTS = ["cloud", "mixed"] as const;
@@ -36,7 +36,7 @@ export const fieldProps = z
       .tuple([z.number().min(6).max(400), z.number().min(6).max(400)])
       .refine(([a, b]) => a <= b, { message: "min must not exceed max" })
       .optional(),
-    font: fontFamily.optional(),
+    font: fontId.optional(),
     palette: z.enum(["mono", "accent-top", "muted"]).optional(),
     inkMode: z.enum(["overlay", "off"]).optional(),
     glyphSize: z.number().min(0.3).max(3).optional(),
@@ -62,7 +62,7 @@ export const fieldItem = z.discriminatedUnion("k", [
     y: z.number(),
     size: z.number().positive(),
     op: z.number().min(0).max(1).default(1),
-    font: fontFamily.optional(),
+    font: fontId.optional(),
     weight: z.number().int().min(100).max(900).optional(),
     fill: z.enum(["ink", "accent", "muted"]).optional(),
     ink: z.union([z.string(), z.object({ char: z.string(), count: z.number().int().positive() })]).optional(),

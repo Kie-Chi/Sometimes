@@ -2,7 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   BACKGROUND_DEFS,
   composition,
+  DEFAULT_FONT,
   encodedStrokes,
+  FONT_DEFS,
+  FONT_ROLES,
+  FONTS,
   fieldData,
   inkFile,
   listComponents,
@@ -23,7 +27,7 @@ const A = {
       id: "head",
       type: "headline",
       box: [490, 450, 300, 640],
-      props: { direction: "v", font: "kai", size: "fit" },
+      props: { direction: "v", font: "kai@1", size: "fit" },
     },
     {
       id: "field",
@@ -190,6 +194,32 @@ describe("field data and strokes", () => {
     expect(encodedStrokes.safeParse([[10, 20, 0]]).success).toBe(false);
     expect(encodedStrokes.safeParse([[1.5, 2, 0, 128]]).success).toBe(false);
     expect(inkFile.safeParse({ char: "困困", count: 1, items: [[[0, 0, 0, 0]]] }).success).toBe(false);
+  });
+});
+
+describe("fonts", () => {
+  it("registers only open, pinned fonts and covers every role", () => {
+    for (const f of FONT_DEFS) {
+      expect(f.id).toMatch(/^[a-z]+@\d+$/);
+      expect(f.license).toBe("OFL-1.1");
+      expect(f.source.sha256).toMatch(/^[0-9a-f]{64}$/);
+      expect(f.source.url).toMatch(/^https:\/\//);
+      expect(f.roles.length).toBeGreaterThan(0);
+    }
+    for (const role of FONT_ROLES) expect(FONTS[DEFAULT_FONT[role]].roles).toContain(role);
+    expect(Object.keys(listComponents().fonts)).toEqual(FONT_DEFS.map((f) => f.id));
+  });
+
+  it("accepts registered font ids only", () => {
+    const font = (f: string) =>
+      withLayer({
+        id: "x",
+        type: "text",
+        box: [72, 72, 200, 40],
+        props: { role: "note", text: "好", font: f },
+      });
+    expect(composition.safeParse(font("kai@1")).success).toBe(true);
+    expect(composition.safeParse(font("kai")).success).toBe(false);
   });
 });
 

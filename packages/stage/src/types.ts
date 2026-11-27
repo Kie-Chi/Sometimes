@@ -1,4 +1,12 @@
-import type { AlmanacData, Background, EncodedStrokes, FieldData, PxBox, Theme } from "@sometimes/spec";
+import type {
+  AlmanacData,
+  Background,
+  EncodedStrokes,
+  FieldData,
+  FontId,
+  PxBox,
+  Theme,
+} from "@sometimes/spec";
 
 export interface DateInfo {
   year: number;
@@ -48,6 +56,8 @@ export interface StageInput {
   /** Spec version it was written with (SPEC_VERSION); readers fall back to the image above their major. */
   specVersion?: string;
   canvas: { w: number; h: number };
+  /** Font files by font id; missing ids fall back to local fonts. */
+  fonts?: Partial<Record<FontId, string>>;
   theme: Theme;
   background: Background;
   layers: StageLayer[];

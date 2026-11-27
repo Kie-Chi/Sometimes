@@ -1,6 +1,8 @@
 import { type Ctx as BgCtx, drawBackground } from "@sometimes/backgrounds";
+import type { FontId } from "@sometimes/spec";
 import { SIZE_TOKENS, TEXT_TYPES } from "@sometimes/spec";
-import { DEFAULT_SIZE, RENDERERS, rgba, SERIF } from "./components";
+import { DEFAULT_SIZE, RENDERERS, rgba } from "./components";
+import { fontSet, fontUsage } from "./fonts";
 import type { StageInput, StageLayer } from "./types";
 
 export interface Measured {
@@ -23,6 +25,10 @@ export interface StageHandle {
   locate(src: string, zoom?: number): boolean;
   clear(): void;
   annotate(on: boolean): void;
+  /** Resolves once the edition's fonts have loaded (and `fit` sizes were re-measured with them). */
+  ready: Promise<void>;
+  /** Characters drawn with each registered font: what the edition's font subsets must keep. */
+  fontUsage(): Partial<Record<FontId, string>>;
 }
 
 const TEXTY = new Set<string>(TEXT_TYPES);
@@ -64,6 +70,7 @@ export function render(
   const { canvas, theme: C } = input;
   const width = opts.width ?? 450;
   const sc = width / canvas.w;
+  const fonts = fontSet(input.fonts);
   const uid = `s${UID++}`;
   container.innerHTML = "";
   const wrap = document.createElement("div");
@@ -71,7 +78,7 @@ export function render(
   wrap.style.cssText = `position:relative;overflow:hidden;width:${width}px;height:${canvas.h * sc}px;background:${C.paper}`;
   const stage = document.createElement("div");
   stage.className = "sm-stage";
-  stage.style.cssText = `position:absolute;left:0;top:0;width:${canvas.w}px;height:${canvas.h}px;transform-origin:0 0;transform:scale(${sc});transition:transform .7s cubic-bezier(.2,.8,.2,1);color:${C.ink};font-family:${SERIF}`;
+  stage.style.cssText = `position:absolute;left:0;top:0;width:${canvas.w}px;height:${canvas.h}px;transform-origin:0 0;transform:scale(${sc});transition:transform .7s cubic-bezier(.2,.8,.2,1);color:${C.ink};font-family:${fonts.stack(undefined, "text")}`;
 
   const cv = document.createElement("canvas");
   const k = Math.min(2, (window.devicePixelRatio || 1) * sc * 1.2);
@@ -102,7 +109,7 @@ export function render(
   wrap.appendChild(stage);
   container.appendChild(wrap);
 
-  const ctx = { theme: C, data: input.data, uid };
+  const ctx = { theme: C, data: input.data, uid, font: fonts.stack };
   const fits: HTMLElement[] = [];
   for (const l of input.layers) {
     const p = l.props;
@@ -120,14 +127,21 @@ export function render(
     stage.appendChild(el);
   }
   // size "fit": largest size (step 0.92) whose content stays inside the box; the floor is left to lint (L4).
-  for (const el of fits) {
-    let s = 360;
-    for (; s > 12; s = Math.floor(s * 0.92)) {
-      el.style.setProperty("--fs", `${s}px`);
-      if (!overflows(el)) break;
+  const fit = () => {
+    for (const el of fits) {
+      let s = 360;
+      for (; s > 12; s = Math.floor(s * 0.92)) {
+        el.style.setProperty("--fs", `${s}px`);
+        if (!overflows(el)) break;
+      }
+      el.dataset.fs = String(s);
     }
-    el.dataset.fs = String(s);
-  }
+  };
+  fit();
+  // Fonts still loading: measure again with the real faces, as the binder did.
+  const ready = fonts.loaded
+    ? Promise.resolve()
+    : fonts.ready.then(() => (wrap.isConnected ? fit() : undefined));
   const report = document.createElement("a");
   report.textContent = "举报";
   report.className = "sm-report";
@@ -174,6 +188,8 @@ export function render(
     wrap,
     stage,
     clear,
+    ready,
+    fontUsage: () => fontUsage(stage),
     locate(src, zoom = 1.9) {
       clear();
       const els = [...stage.querySelectorAll<Element>(`[data-src~="${CSS.escape(src)}"]`)];

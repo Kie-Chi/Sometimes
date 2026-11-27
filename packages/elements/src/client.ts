@@ -48,6 +48,18 @@ export function storyFallback(specUrl: string, version: string | undefined): str
   return readableSpec(version) ? null : specUrl.replace(/spec\.json(?=$|\?)/, "story.png");
 }
 
+/** An edition's font subsets resolved against the URL its spec came from. */
+export function resolveFonts<T extends { fonts?: Partial<Record<string, string>> }>(
+  spec: T,
+  specUrl: string,
+): T {
+  if (!spec.fonts) return spec;
+  const fonts = Object.fromEntries(
+    Object.entries(spec.fonts).map(([id, rel]) => [id, new URL(rel!, specUrl).href]),
+  );
+  return { ...spec, fonts };
+}
+
 export class Api {
   constructor(
     readonly base: string,

@@ -2,7 +2,7 @@ import "@sometimes/elements";
 import { FAILING_ROUND, makeDataset, SCALES } from "@sometimes/fixtures";
 import { PRESETS } from "@sometimes/presets/bundled";
 import { type CompositionInput, DEFAULT_BACKGROUND, THEME_PRESETS } from "@sometimes/spec";
-import { assemble, createSession, domEnv, render, type TryLayoutResult } from "@sometimes/stage";
+import { assemble, createSession, domEnv, fontSet, render, type TryLayoutResult } from "@sometimes/stage";
 import { CATALOG } from "./catalog";
 
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
@@ -110,7 +110,7 @@ let catalogDone = false;
 function drawCatalog() {
   if (catalogDone) return;
   catalogDone = true;
-  const env = domEnv();
+  const env = domEnv(fontSet(undefined));
   const cds = makeDataset(300);
   const root = $("#catalog");
   for (const row of CATALOG) {

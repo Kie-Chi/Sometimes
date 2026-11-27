@@ -6,9 +6,9 @@ import type {
   FieldData,
   FieldItem,
   FieldProps,
-  FontFamily,
+  FontId,
 } from "@sometimes/spec";
-import { fieldProps } from "@sometimes/spec";
+import { DEFAULT_FONT, fieldProps } from "@sometimes/spec";
 import { buildMask, integral, type Rasterizer } from "./mask";
 
 export interface WordInput {
@@ -38,7 +38,7 @@ export interface FieldInput {
   sentences: SentenceInput[];
 }
 
-export type Measure = (text: string, size: number, font: FontFamily, weight: number) => number;
+export type Measure = (text: string, size: number, font: FontId, weight: number) => number;
 
 /** Width estimate: CJK and full-width characters are 1em, others about 0.55em. */
 export const estimateWidth: Measure = (text, size) =>
@@ -112,7 +112,7 @@ export function layoutField(input: FieldInput, opts: LayoutOptions): FieldResult
   const content = new Set(p.content ?? v.content);
   const scale = p.scale ?? v.scale;
   const overlay = (p.inkMode ?? "overlay") === "overlay";
-  const font: FontFamily = p.font ?? "serif";
+  const font: FontId = p.font ?? DEFAULT_FONT.text;
   const { w, h } = opts;
   const measure = opts.measure ?? estimateWidth;
   const rnd = createRandom(opts.seed);

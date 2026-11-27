@@ -5,6 +5,7 @@ export * from "./components";
 export * from "./composition";
 export * from "./dataset";
 export * from "./field";
+export * from "./fonts";
 export * from "./masks";
 export * from "./page-spec";
 export * from "./strokes";
