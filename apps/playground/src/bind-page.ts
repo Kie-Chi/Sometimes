@@ -6,6 +6,8 @@ import { createSession } from "@sometimes/stage";
 export interface BindConfig {
   date: string;
   n: number;
+  /** Real edition data (server binding); demo data from `n` otherwise. */
+  dataset?: Dataset;
   headline: { text: string; src: string }[] | null;
   recent: NonNullable<LintInput["recent"]>;
 }
@@ -13,7 +15,7 @@ export interface BindConfig {
 const cache = new Map<string, Dataset>();
 function dataset(cfg: BindConfig): Dataset {
   const key = `${cfg.date}|${cfg.n}`;
-  let ds = cache.get(key);
+  let ds = cfg.dataset ?? cache.get(key);
   if (!ds) {
     ds = makeDataset(cfg.n, { date: cfg.date });
     cache.set(key, ds);
@@ -32,6 +34,41 @@ function dataset(cfg: BindConfig): Dataset {
  * the same stage readers see. Round and preview budgets are enforced by the composer in Node,
  * so every run uses a fresh session.
  */
+/** Where every source fragment landed, per layer, in stage pixels ("find it", FR-RC-1). */
+function placements(stage: Element) {
+  const origin = stage.getBoundingClientRect();
+  const k = 900 / origin.width;
+  const out = new Map<string, { src: string; layer: string; box: [number, number, number, number] }>();
+  for (const el of stage.querySelectorAll<HTMLElement | SVGElement>("[data-src]")) {
+    const layer = el.closest<HTMLElement>(".sm-layer")?.dataset.id;
+    const r = el.getBoundingClientRect();
+    if (!layer || !r.width) continue;
+    const box: [number, number, number, number] = [
+      (r.left - origin.left) * k,
+      (r.top - origin.top) * k,
+      (r.right - origin.left) * k,
+      (r.bottom - origin.top) * k,
+    ];
+    for (const src of (el.dataset.src ?? "").split(" ").filter(Boolean)) {
+      const key = `${src}|${layer}`;
+      const p = out.get(key);
+      if (p)
+        p.box = [
+          Math.min(p.box[0], box[0]),
+          Math.min(p.box[1], box[1]),
+          Math.max(p.box[2], box[2]),
+          Math.max(p.box[3], box[3]),
+        ];
+      else out.set(key, { src, layer, box });
+    }
+  }
+  return [...out.values()].map(({ src, layer, box: [x0, y0, x1, y1] }) => ({
+    src,
+    layer,
+    bbox: [Math.round(x0), Math.round(y0), Math.round(x1 - x0), Math.round(y1 - y0)],
+  }));
+}
+
 const container = document.querySelector<HTMLElement>("#stage")!;
 (window as unknown as { __bind: unknown }).__bind = {
   async run(cfg: BindConfig, doc: unknown, opts: { preview: boolean; customSrc: Record<string, string> }) {
@@ -49,11 +86,13 @@ const container = document.querySelector<HTMLElement>("#stage")!;
       opts,
     );
     if (!("lint" in res)) return { ok: false, issues: res.issues };
+    const stage = container.querySelector(".sm-stage")!;
     return {
       ok: res.ok,
       issues: res.issues,
       metrics: res.metrics,
       stage: res.assembled.input,
+      placements: placements(stage),
     };
   },
 };

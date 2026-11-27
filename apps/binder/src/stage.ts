@@ -1,6 +1,7 @@
 import { resolve } from "node:path";
 import { type Browser, chromium, type Page } from "@playwright/test";
 import type { LayoutRun, LayoutRunner } from "@sometimes/composer";
+import type { Dataset } from "@sometimes/fixtures";
 import type { LintInput } from "@sometimes/lint";
 import { createServer, type ViteDevServer } from "vite";
 
@@ -11,6 +12,7 @@ export const PREVIEW_LONG_SIDE = 1024;
 export interface EditionConfig {
   date: string;
   n: number;
+  dataset?: Dataset;
   headline: { text: string; src: string }[] | null;
   recent: NonNullable<LintInput["recent"]>;
 }

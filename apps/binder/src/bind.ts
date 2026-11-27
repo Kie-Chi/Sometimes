@@ -1,10 +1,10 @@
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { buildBrief, recentEntry } from "@sometimes/brief";
-import { type ChatModel, composeOrFallback, pickHeadline } from "@sometimes/composer";
-import { makeDataset } from "@sometimes/fixtures";
+import { type ChatModel, composeOrFallback, pickHeadline, prepareCustoms } from "@sometimes/composer";
+import { type Dataset, makeDataset } from "@sometimes/fixtures";
 import { PRESETS, type Preset } from "@sometimes/presets";
-import type { RecentEdition } from "@sometimes/spec";
+import type { CompositionInput, RecentEdition } from "@sometimes/spec";
 import { type Stage, stageRunner } from "./stage";
 
 export const EDITIONS = resolve(import.meta.dirname, "../../../out/editions");
@@ -51,6 +51,8 @@ export interface BindSummary {
 export async function bindEdition(opts: {
   date: string;
   n: number;
+  /** Real data for the edition; seeded demo data of size `n` otherwise. */
+  dataset?: Dataset;
   model: ChatModel;
   stage: Stage;
   dir?: string;
@@ -61,7 +63,7 @@ export async function bindEdition(opts: {
   const { date, n, model, stage, dir = EDITIONS, presets = PRESETS, log = () => {} } = opts;
   const out = resolve(dir, date);
   mkdirSync(out, { recursive: true });
-  const ds = makeDataset(n, { date });
+  const ds = opts.dataset ?? makeDataset(n, { date });
   const sentences = ds.fragments
     .filter((f) => f.type === "sentence")
     .map((f) => ({ id: f.id, contributor: f.contributor, text: f.text! }));
@@ -76,6 +78,7 @@ export async function bindEdition(opts: {
   const runner = stageRunner(stage, {
     date,
     n,
+    ...(opts.dataset ? { dataset: opts.dataset } : {}),
     headline: head.headline,
     recent: recent.map((r) => ({ name: r.date, fingerprint: r.fingerprint })),
   });
@@ -91,6 +94,10 @@ export async function bindEdition(opts: {
     `${JSON.stringify({ source: res.source, presetId: res.presetId, doc: res.final.doc }, null, 2)}\n`,
   );
   writeFileSync(resolve(out, "spec.json"), `${JSON.stringify(final.stage)}\n`);
+  writeFileSync(
+    resolve(out, "placements.json"),
+    `${JSON.stringify((final as { placements?: unknown }).placements ?? [])}\n`,
+  );
   const entry = recentEntry(date, res.final.doc, res.presetId);
   writeFileSync(resolve(out, "fingerprint.json"), `${JSON.stringify(entry, null, 2)}\n`);
 
@@ -113,4 +120,35 @@ export async function bindEdition(opts: {
     maxSimilarity: sim,
     ms: Date.now() - t0,
   };
+}
+
+/**
+ * Re-lay an already chosen composition over changed data (FR-OP-2 retraction): no model, same
+ * layout, written as spec.json, story.png and placements.json into `out`.
+ */
+export async function rerenderEdition(opts: {
+  date: string;
+  dataset: Dataset;
+  doc: CompositionInput;
+  headline: { text: string; src: string }[] | null;
+  stage: Stage;
+  out: string;
+}) {
+  mkdirSync(opts.out, { recursive: true });
+  const { customSrc } = await prepareCustoms(opts.doc);
+  const runner = stageRunner(opts.stage, {
+    date: opts.date,
+    n: opts.dataset.fragments.length,
+    dataset: opts.dataset,
+    headline: opts.headline,
+    recent: [],
+  });
+  const final = await runner.run(opts.doc, { preview: false, customSrc });
+  writeFileSync(resolve(opts.out, "story.png"), await runner.screenshot());
+  writeFileSync(resolve(opts.out, "spec.json"), `${JSON.stringify(final.stage)}\n`);
+  writeFileSync(
+    resolve(opts.out, "placements.json"),
+    `${JSON.stringify((final as { placements?: unknown }).placements ?? [])}\n`,
+  );
+  return { ok: final.ok, issues: final.issues };
 }
