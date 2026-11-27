@@ -7,12 +7,27 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 ```json
 {
   "specVersion": "2.0",
-  "edition": { "space": "public", "date": "2026-11-27", "no": 331, "revision": 1, "state": "published" },
+  "edition": {
+    "space": "public",
+    "date": "2026-11-27",
+    "no": 331,
+    "revision": 1,
+    "state": "published"
+  },
   "almanac": {
     "weekday": 5,
-    "lunar": { "yearGanzhi": "丙午", "zodiac": "马", "month": "十月", "day": "十九" },
+    "lunar": {
+      "yearGanzhi": "丙午",
+      "zodiac": "马",
+      "month": "十月",
+      "day": "十九"
+    },
     "jieqi": { "current": "小雪", "dayIndex": 6 },
-    "sun": { "rise": "2026-11-27T07:12:00+08:00", "set": "2026-11-27T16:51:00+08:00", "place": "北京" }
+    "sun": {
+      "rise": "2026-11-27T07:12:00+08:00",
+      "set": "2026-11-27T16:51:00+08:00",
+      "place": "北京"
+    }
   },
   "canvas": { "w": 900, "h": 1500 },
   "theme": {
@@ -20,12 +35,20 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
     "paper": "#f3efe6",
     "ink": "#1b1b1b",
     "accent": "#c8402a",
-    "muted": "#6b655c",
-    "fonts": { "serif": "fonts/serif.woff2", "kai": "fonts/kai.woff2" }
+    "muted": "#6b655c"
+  },
+  "fonts": {
+    "songti@1": "fonts/songti-1.woff2",
+    "xiaowei@1": "fonts/xiaowei-1.woff2"
   },
   "background": {
     "generator": "inkflow@1",
-    "params": { "tint": "#3a4a5c", "density": 0.62, "flow": 30, "inkFrom": "困" }
+    "params": {
+      "tint": "#3a4a5c",
+      "density": 0.62,
+      "flow": 30,
+      "inkFrom": "困"
+    }
   },
   "collected": {
     "headline": {
@@ -38,34 +61,50 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
     "inks": [{ "char": "困", "count": 37, "strokes": "inks/56F0.json" }]
   },
   "layers": [
-    { "id": "mark", "type": "mark", "box": [36, 36, 828, 36], "props": { "style": "rule" } },
-    { "id": "date", "type": "date", "box": [36, 96, 430, 300], "props": { "style": "giant" } },
-    { "id": "alm", "type": "almanac", "box": [800, 96, 64, 560], "props": { "direction": "v" } },
+    {
+      "id": "mark",
+      "type": "mark",
+      "box": [72, 56, 400, 30],
+      "props": { "style": "corner" }
+    },
+    {
+      "id": "date",
+      "type": "date",
+      "box": [520, 110, 308, 340],
+      "props": {
+        "style": "numeral@1",
+        "font": "xiaowei@1",
+        "params": { "info": "below" },
+        "align": "end"
+      }
+    },
     {
       "id": "head",
       "type": "headline",
-      "box": [560, 430, 220, 560],
-      "props": { "direction": "v", "font": "kai", "size": "fit", "layout": "stack" }
+      "box": [72, 150, 340, 260],
+      "props": {
+        "font": "songti@1",
+        "size": 36,
+        "layout": "stack",
+        "credit": "count"
+      }
     },
     {
       "id": "field",
       "type": "field",
-      "box": [36, 430, 500, 760],
-      "props": { "variant": "mixed", "mask": "blob", "irregularity": 0.45, "edge": "soft" },
+      "box": [72, 660, 520, 540],
+      "props": { "arrangement": "circle@1", "params": { "top": 9 } },
       "data": "field/field.json"
-    },
-    { "id": "moon", "type": "custom", "box": [640, 1030, 160, 160], "src": "custom/moon.webp" },
-    {
-      "id": "yi",
-      "type": "text",
-      "box": [560, 1220, 300, 44],
-      "props": { "text": "早一站下车", "role": "yi", "rotate": -3 }
     },
     {
       "id": "q",
       "type": "question",
-      "box": [36, 1370, 828, 90],
-      "props": { "text": "明天想听你说：今年最想撤回的一句话？" }
+      "box": [72, 1384, 756, 44],
+      "props": {
+        "text": "明天想听你说：今年最想撤回的一句话？",
+        "size": 22,
+        "style": "foot"
+      }
     }
   ],
   "excerpt": { "char": "困", "headline": "下班路上看见月亮" },
@@ -84,6 +123,7 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 - `box` 的格式为 `[x, y, w, h]`，单位是画布的逻辑像素。图层按数组顺序依次叠放。
 - `size: "fit"` 只出现在编排阶段；组装 Spec 时由渲染器换算成实际字号写回，客户端不再计算。
 - 所有相对路径都以 `links.self` 所在的目录为基准。
+- `fonts` 列出本期用到的每种字体（键是字体注册表 id，见 2.1），值是按本页实际用字切出的 woff2 子集。舞台和读者端用同一份子集画，所以两边字形一致。
 - `specVersion` 的次版本号只增加可选字段。客户端遇到未知的组件类型时跳过该图层；遇到更高的主版本号时改用 PNG。
 - Spec 中**不包含**任何「AI 生成」标注字段。生成过程只记录在服务端的 `compositions` 和 `binding_runs` 中。
 
@@ -100,9 +140,8 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
       "x": 210,
       "y": 300,
       "size": 120,
-      "rot": 0,
       "op": 0.9,
-      "ink": "inks/56F0.json",
+      "ink": { "char": "困", "count": 37 },
       "n": 38
     },
     {
@@ -111,27 +150,25 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
       "x": 80,
       "y": 520,
       "size": 22,
-      "rot": 90,
       "op": 0.5,
-      "font": "serif",
+      "font": "songti@1",
       "weight": 400,
       "src": ["frg_1xZ9"]
     },
-    { "k": "glyph", "x": 330, "y": 140, "size": 34, "strokes": "strokes/frg_Hd3/0.json", "src": ["frg_Hd3"] },
     {
-      "k": "micro",
-      "d": "M12 40 C 80 10, 160 70, 240 30",
-      "t": "下班路上看见月亮，忽然原谅了今天。",
-      "src": ["frg_A1"]
+      "k": "dust",
+      "p": [212, 340, 236, 361],
+      "src": ["frg_9Qa frg_9Qb", "frg_K2"],
+      "r": 3
     }
   ]
 }
 ```
 
 - 遮罩已经在服务端栅格化并参与排布，`field.json` 只记录结果坐标，客户端不需要知道遮罩形状。
-- `word` 带有 `ink` 时表示有人手写过它，渲染为强调色的印刷字；`rot` 是旋转角度，`font`/`weight` 是该词实际使用的字体和字重。碎片数量较多的词只记录计数 `n`；每条碎片在页面上的位置写入 `placements` 表，供回执查询使用。
-- `micro` 是沿路径排布的微缩文字，客户端用 SVG `<textPath>` 渲染。
-- `dust` 是碎片场开启 `dust` 时的淡墨点：`p` 为扁平坐标 `[x, y, …]`，`src[i]` 是第 i 个点承载的碎片 id（空格分隔；超过 1500 个点时一个点承载多片）。每个点都可点开来源、可被「找到它」定位。
+- `word` 带有 `ink` 时表示它是头部词，同时用手写呈现（见 2.4 的 `ink`）；`font`/`weight` 是该词实际使用的字体和字重。碎片数量较多的词只记录计数 `n`；每条碎片在页面上的位置写入 `placements` 表，供回执查询使用。
+- `dust` 是每位投稿人一个点：`p` 为扁平坐标 `[x, y, …]`，`src[i]` 是第 i 个点承载的碎片 id（空格分隔；超过 1500 个点时一个点承载多片）。带 `r` 时这些点描出排法的形状（圆、拱、字中字），画得更大更深。每个点都可点开来源、可被「找到它」定位。
+- `axis` 是时间轴排法的横轴与刻度。
 
 ### 1.2 笔画格式 `strokes@1`
 
@@ -143,14 +180,14 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 
 ### 2.1 通用样式（所有图层）
 
-| prop      | 取值                                                                                        | 约束                                                                      |
-| --------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `size`    | token（`xs` 20 / `s` 28 / `m` 40 / `l` 64 / `xl` 120 / `giant` 320）、数字 20–360，或 `fit` | `fit`：渲染器从大往小试，取能放进 box 的最大字号；缩到 20 仍放不下时报 L4 |
-| `font`    | `serif`（思源宋体）/ `kai`（霞鹜文楷）/ `sans`（系统黑体）                                  | —                                                                         |
-| `color`   | `ink` / `accent` / `muted` / `paper`                                                        | 只能用主题色，不能写任意颜色                                              |
-| `rotate`  | 角度                                                                                        | 文字类组件 ±8° 以内（L4）；图形不限                                       |
-| `opacity` | 0.2–1                                                                                       | —                                                                         |
-| `blend`   | `normal` / `multiply` / `screen`                                                            | 只对图形类组件生效                                                        |
+| prop      | 取值                                                                                                                        | 约束                                                                                     |
+| --------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| `size`    | token（`xs` 20 / `s` 28 / `m` 40 / `l` 64 / `xl` 120 / `giant` 320）、数字 20–360，或 `fit`                                 | `fit`：渲染器从大往小试，取能放进 box 的最大字号；缩到 20 仍放不下时报 L4                |
+| `font`    | 字体注册表 id：`songti@1`（宋体）/ `hei@1`（黑体）/ `kai@1`（霞鹜文楷）/ `xiaowei@1`（站酷小薇）/ `bodoni@1`（Bodoni Moda） | 每页最多两种（L17）；`xiaowei@1` 只用于 40px 以上的日数，`bodoni@1` 只用于阿拉伯数字日数 |
+| `color`   | `ink` / `accent` / `muted` / `paper`                                                                                        | 只能用主题色，不能写任意颜色                                                             |
+| `rotate`  | 角度                                                                                                                        | 文字类组件 ±8° 以内（L4）；图形不限                                                      |
+| `opacity` | 0.2–1                                                                                                                       | —                                                                                        |
+| `blend`   | `normal` / `multiply` / `screen`                                                                                            | 只对图形类组件生效                                                                       |
 
 ### 2.2 主题与背景
 
@@ -191,50 +228,59 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 
 ### 2.3 组件
 
-| type       | 用途                                                      | style / 主要 props                                                                                                                                                   | 必需         |
-| ---------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `mark`     | 刊名标记                                                  | `style: rule \| corner \| seal \| spine`（书脊）                                                                                                                     | ✓            |
-| `date`     | 日期（全页最大的字，L9）                                  | `style: giant \| stack \| vertical \| ring`（ring 为居中的 stack）；`numerals: arabic \| cn`（廿七）；`align: start \| end`；`lunar`（附农历）；交节当天自动附节气名 | ✓            |
-| `almanac`  | 农历、干支、节气（可选）                                  | `direction: h \| v`；`fields: lunar \| ganzhi \| jieqi`，默认 `lunar, jieqi`；节气只在交节当天印出；`style`、`sun` 仍可写但不再画框、不印日出日落                    |              |
-| `headline` | 集句                                                      | `layout: stack \| flow \| scatter`；`direction: h \| v`；`credit: count \| dots \| none`；`emphasis: none \| first \| last`                                          | 有句子时必需 |
-| `field`    | **碎片场（含词云）**，见 2.4                              | `variant`、`mask`、`edge` 等                                                                                                                                         | ✓（1–3 个）  |
-| `ink`      | 叠写                                                      | `char`；`layout: overlay \| grid`（overlay 为一份清晰主笔加至多 6 份虚化底影；grid 是原迹排成方阵，最多 9 格；旧页的 fan 按 overlay 画）；`caption: true \| false`   |              |
-| `text`     | 编辑部短句（16 字以内）                                   | `role: yi \| ji \| note \| label`；`badge: circle \| square \| none`（只决定是否印出强调色的「宜」「忌」字，不画底块）；`direction`                                  |              |
-| `stat`     | 数字                                                      | `which: fragments \| contributors \| sites \| glyphs`；`style: number \| tally`（正字计数）；`label`                                                                 |              |
-| `hours`    | 24 小时投稿热度                                           | `style: bars \| ring \| line`；日出到日落的时段用强调色                                                                                                              |              |
-| `shape`    | 圆、框、弧、点阵（线条仅为兼容旧页保留，L6 禁止用作分隔） | `kind: line \| circle \| rect \| arc \| dots`；`stroke`、`fill`（主题色）；`width`、`dash`、`gap`                                                                    |              |
-| `custom`   | 编辑部绘制的装饰图形或背景                                | 提交受限 SVG（不能含文字和脚本，不超过 16 KB）；Spec 中的 `src` 是栅格化后的 WebP                                                                                    |              |
-| `question` | 明日一问                                                  | `style: bar \| card \| vertical \| stamp \| foot`（都不画边框；foot 是页脚一行小字、不带标签）；`stats: true \| false`                                               | ✓            |
+| type       | 用途                         | style / 主要 props                                                                                       | 必需         |
+| ---------- | ---------------------------- | -------------------------------------------------------------------------------------------------------- | ------------ |
+| `mark`     | 刊名标记（刊头，不算元素）   | `style: rule \| corner`                                                                                  | ✓            |
+| `date`     | 日期（全页最醒目，L9）       | `style`：日期样式注册表 id，见 2.5；`params` 按样式填；`align: start \| end`；`lunar`；`font`            | ✓            |
+| `almanac`  | 农历、干支、节气（可选）     | `direction: h \| v`；`fields: lunar \| ganzhi \| jieqi`，默认 `lunar, jieqi`；节气只在交节当天印出       | —            |
+| `headline` | 集句                         | `layout: stack \| flow`；`direction: h \| v`；`credit: count \| none`                                    | 有句子时必需 |
+| `field`    | **碎片场（含词云）**，见 2.4 | `arrangement`、`params`、`font`、`ink`、`accent`                                                         | ✓            |
+| `ink`      | 叠写                         | `char`；`layout: overlay \| grid`（overlay 为一份清晰的手写；grid 是原迹排成方阵，最多 9 格）；`caption` | —            |
+| `text`     | 编辑部短句（16 字以内）      | `role: yi \| ji \| note \| label`；`direction`                                                           | —            |
+| `shape`    | 圆、框、弧、点阵             | `kind: circle \| rect \| arc \| dots`；`stroke`、`fill`（主题色）；`width`、`gap`                        | —            |
+| `custom`   | 编辑部绘制的装饰图形或背景   | 提交受限 SVG（不能含文字和脚本，不超过 16 KB）；Spec 中的 `src` 是栅格化后的 WebP                        | —            |
+| `question` | 明日一问                     | `style: foot \| vertical`（foot 是页脚一行小字、不带标签）                                               | ✓            |
 
 举报入口由组件外框提供，**不属于编排**，编辑部无法隐藏它。
 
-### 2.4 碎片场 `field`（词云是它的一个变体）
+### 2.4 碎片场 `field`
 
-一页可以有 1–3 个 field 图层，例如一个词云加一片散落的手写字。三个预设可以作为起点，所有参数都可以单独覆盖：
+每页一个碎片场。`arrangement` 从排法注册表（`packages/spec/src/arrangements.ts` 的 `ARRANGEMENTS`，画法在 `packages/field/src/arrangements.ts`）选一种。所有排法都让每位投稿人有一个点（最多 1500 个点，多出的碎片合进点里），只有前 `top` 个词写成字（不超过 40，L19），所以 30、300、3000 片时都每片有位置（L8）。
 
-| variant   | 默认内容         | 默认参数                             | 适合               |
-| --------- | ---------------- | ------------------------------------ | ------------------ |
-| `cloud`   | 词               | 紧凑；字号按平方根映射；1/4 的词竖排 | 经典词云           |
-| `mixed`   | 词、手写、微缩句 | 宽松；手写过的词标强调色             | 「每片都在」的主场 |
-| `scatter` | 手写             | 随机散落，每个字倾斜 ±12°            | 手写字像星星或落叶 |
+| arrangement  | 样子                                       | 适合                             | 形状类 | params                          |
+| ------------ | ------------------------------------------ | -------------------------------- | ------ | ------------------------------- |
+| `cloud@1`    | 词团，字号按频次                           | 默认                             | —      | `top`（≤ 40）                   |
+| `grid@1`     | 词整齐排成几列                             | 词比较平均                       | —      | `top`（≤ 24）、`cols`（2–6）    |
+| `timeline@1` | 一条 24 小时横轴，词落在它最常被写的钟点上 | 投稿集中在某几个小时             | —      | `top`（≤ 30）                   |
+| `circle@1`   | 点阵描出一个大圆，词在圆内                 | 「日期·字场」方向                | ✓      | `top`（≤ 20）                   |
+| `arch@1`     | 点阵描出一道拱                             | 同上                             | ✓      | `top`（≤ 20）                   |
+| `glyph@1`    | 点阵描出一个字，默认今天的日数             | 同上；特别的日子写头部词的一个字 | ✓      | `top`（≤ 12）、`char`（一个字） |
 
-| 参数                                   | 取值                                                                                     | 说明                                                                                                                                                                                                                                                  |
-| -------------------------------------- | ---------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `content`                              | `words`、`glyphs`、`micro` 的任意组合                                                    | 承载哪些碎片                                                                                                                                                                                                                                          |
-| `mask`                                 | `rect`、`circle`、`ellipse`、`diamond`、`arch`；**`blob`**；**`glyph:<字>`**；**`path`** | 边界形状。`blob` 是由种子生成的不规则团块；`glyph:月` 把碎片排进一个字的字形；`path` 是编辑部画的轮廓（0–1 单位坐标，按 box 缩放，例如一只猫头）。形状清单见 `packages/spec/src/masks.ts`；`irregularity` 只对注册为可变形的形状（目前是 `blob`）有效 |
-| `irregularity`                         | 0–1                                                                                      | 只对 `blob` 生效，越大越不规整                                                                                                                                                                                                                        |
-| `edge`                                 | `hard` / `soft` / `ragged`                                                               | `hard`：所有碎片完全落在边界内；`soft`：靠近边界的碎片变淡；`ragged`：碎片可以探出边界一部分，边缘参差                                                                                                                                                |
-| `packing`                              | `tight` / `loose`                                                                        | 碎片之间的间距                                                                                                                                                                                                                                        |
-| `angles`                               | 角度列表，例如 `[0]`、`[0, 90]`、`[-30, 0, 30]`                                          | 每个词从中随机选一个；90° 按中文竖排处理                                                                                                                                                                                                              |
-| `scale`                                | `linear` / `sqrt` / `log` / `pow`                                                        | 频次到字号的映射                                                                                                                                                                                                                                      |
-| `sizeRange`                            | `[min, max]` 逻辑像素                                                                    | 不填时按 box 面积推算；下限不低于 14。每个碎片场最多保留约 40 个词，其余词只在为某位作者占位时出现（L8）                                                                                                                                              |
-| `font`                                 | `serif` / `kai` / `sans` / `mixed`                                                       | `mixed` 按种子为每个词随机选一种                                                                                                                                                                                                                      |
-| `weight`                               | `regular` / `bold` / `contrast`                                                          | `contrast`：前 3 个词最粗，其余最细                                                                                                                                                                                                                   |
-| `palette`                              | `mono` / `accent-top` / `muted`                                                          | `mono`：透明度随频次变化；`accent-top`：前 3 个词用强调色                                                                                                                                                                                             |
-| `inkMode`                              | `overlay` / `off`                                                                        | 有人手写过的词是否用叠写呈现                                                                                                                                                                                                                          |
-| `density`、`flow`、`tilt`、`glyphSize` | 数值                                                                                     | 低频词保留比例、微缩句流线方向、手写倾斜、手写相对大小                                                                                                                                                                                                |
-| `top`                                  | 3–60                                                                                     | 显示成字的高频词个数（另可多留一个冷词）                                                                                                                                                                                                              |
-| `dust`                                 | `true` / `false`                                                                         | 只显示 `top` 个词（默认 20）和至多 6 个手写字，其余每片碎片画成一个淡墨点，越靠外越稀；用于让碎片场小而透气，同时满足 L8                                                                                                                              |
+| prop     | 取值            | 说明                                                                          |
+| -------- | --------------- | ----------------------------------------------------------------------------- |
+| `font`   | 字体 id         | 词的字体，默认宋体                                                            |
+| `ink`    | 0–3，默认 1     | 头部词里有手写的，前几个用最典型的一份手写印出来；0 不用手写                  |
+| `accent` | 布尔，默认 true | 第一个词用强调色。日期样式自带强调色时设 false，保证全页只有一处强调色（L16） |
+
+- 形状类排法的 box 宽至少为画布的 55%（L18）。
+- 遮罩在服务端栅格化并参与排布，客户端只拿到 `field.json` 里的坐标。
+- 排法 id 带版本号，出版后冻结，规则同背景：`packages/field/src/golden.json` 记录布局哈希。
+
+### 2.5 日期样式
+
+`date.style` 从日期样式注册表（`packages/spec/src/date-styles.ts` 的 `DATE_STYLES`，画法在 `packages/stage/src/date-styles.ts`）选一种，默认 `numeral@1`。`hero` 是它靠什么成为最醒目的元素：figure 靠字号（L9：日数至少 160px，且是其他文字的 1.6 倍以上），area 靠面积（至少占画布 10%）。
+
+| style        | 样子                                   | hero   | params                                                            |
+| ------------ | -------------------------------------- | ------ | ----------------------------------------------------------------- |
+| `numeral@1`  | 大号阿拉伯日数，旁边或下面印月份、星期 | figure | `weight: light \| regular \| bold`；`info: side \| below \| none` |
+| `vertical@1` | 汉字竖排「廿七日」                     | figure | —                                                                 |
+| `words@1`    | 当天的词填满日数的字形                 | area   | `info`（布尔）                                                    |
+| `dots@1`     | 每位投稿人一个点，点出日数             | area   | `info`（布尔）                                                    |
+| `month@1`    | 整月月历，今天画强调色圆圈             | area   | `weekStart`                                                       |
+| `postmark@1` | 邮戳，圈内印日期                       | area   | —                                                                 |
+| `masthead@1` | 横贯顶部的报头行「11 · 27」            | figure | `weight`                                                          |
+
+日数的字形由 `font` 决定（字体注册表的 day 角色：宋体、黑体、楷体、小薇、Bodoni）。样式 id 带版本号，出版后冻结：`packages/stage/src/date-golden.json` 记录画法哈希。
 
 ## 3. 编排工具 API（供编辑部 Agent 调用）
 
@@ -252,20 +298,21 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 
 **brief 的字段**（`get_brief()` 的输出）：
 
-| 字段        | 内容                                                                         |
-| ----------- | ---------------------------------------------------------------------------- |
-| `edition`   | 日期、期号、种子                                                             |
-| `almanac`   | 农历、干支、节气及第几日、日出日落                                           |
-| `counts`    | 碎片数、作者数、站点数、手写字数，以及词、句、手写各自的数量                 |
-| `hotWords`  | 热词前 30：`{ text, count, ink }`，`ink` 为手写份数（≥ 8 份时可做叠写）      |
-| `rareWords` | 冷词（只出现一次、且编辑部可以注释的词），最多 5 个                          |
-| `inks`      | 可做叠写的字：`{ char, copies, people }`                                     |
-| `sentences` | 句子样本（最多 12 条，按种子抽取）和句子总数                                 |
-| `hours`     | 24 小时投稿分布，以及最集中的时段                                            |
-| `headline`  | 已选定的集句（2–4 段）或兜底整句                                             |
-| `editor`    | 明日一问和短句（宜、忌、冷词注等）                                           |
-| `recent`    | 近 7 期：`{ date, preset?, fingerprint, summary }`，`summary` 是一句版面描述 |
-| `guide`     | 版式守则（layout skill 正文）、必需组件、Lint 规则摘要、轮数和看图预算       |
+| 字段        | 内容                                                                                                                                                                                                                              |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `edition`   | 日期、期号、种子                                                                                                                                                                                                                  |
+| `almanac`   | 农历、干支、节气及第几日、日出日落                                                                                                                                                                                                |
+| `counts`    | 碎片数、作者数、站点数、手写字数，以及词、句、手写各自的数量                                                                                                                                                                      |
+| `hotWords`  | 热词前 30：`{ text, count, ink }`，`ink` 为手写份数（≥ 8 份时可做叠写）                                                                                                                                                           |
+| `rareWords` | 冷词（只出现一次、且编辑部可以注释的词），最多 5 个                                                                                                                                                                               |
+| `inks`      | 可做叠写的字：`{ char, copies, people }`                                                                                                                                                                                          |
+| `sentences` | 句子样本（最多 12 条，按种子抽取）和句子总数                                                                                                                                                                                      |
+| `hours`     | 24 小时投稿分布，以及最集中的时段                                                                                                                                                                                                 |
+| `headline`  | 已选定的集句（2–4 段）或兜底整句                                                                                                                                                                                                  |
+| `editor`    | 明日一问和短句（宜、忌、冷词注等）                                                                                                                                                                                                |
+| `recent`    | 近 7 期：`{ date, preset?, dateStyle?, arrangement?, fingerprint, summary }`，`summary` 是一句版面描述                                                                                                                            |
+| `signals`   | 当天的信号，守则据此选方向：`words`（不同词数）、`headShare`（头部词占比）、`peakShare`（最忙三小时的投稿占比）、`jieqi`（节气首日）、`firstOfMonth`、`newMoon`（农历初一）、`recentDateStyles`、`recentArrangements`（新的在前） |
+| `guide`     | 版式守则（layout skill 正文）、必需组件、Lint 规则摘要、轮数和看图预算                                                                                                                                                            |
 
 **集句步骤**（装订第 4 步，在编排回路之前）：
 
@@ -276,6 +323,21 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 
 **模拟装订的产物**（M2 用 CLI 代替服务端，M3 改为对象存储）：`out/editions/<date>/` 下有 `brief.json`、`headline.json`、`rounds.jsonl`（每轮模型输入输出和 try_layout 结果）、`composition.json`（含来源 `agent` 或 `preset`）、`spec.json`、`story.png` 和 `fingerprint.json`；近 7 期的 `recent` 从这里读取。`simulate` 另在 `out/editions/report.json` 写出报告：编辑部通过数与比例、兜底次数、lint 通过数、L7 最高相似度与违规期次，以及每期的轮数、看图次数、每轮问题和成品图路径。
 
+**骨架规则 L12–L21**（阈值在 `packages/lint/src/index.ts` 的 `SKELETON`，守则用占位符引用）：
+
+| 规则 | 检查                                                           |
+| ---- | -------------------------------------------------------------- |
+| L12  | 元素不超过 5 个（mark 不算）                                   |
+| L13  | 日期、集句、碎片场两两相隔至少画布宽的 10%（碎片场按核心区算） |
+| L14  | 四边边距至少画布宽的 8%（mark 除外）                           |
+| L15  | 字号最多 3 级，相邻两级至少差 1.6 倍                           |
+| L16  | 强调色只出现在一个图层                                         |
+| L17  | 字体不超过 2 种                                                |
+| L18  | 形状类排法的 box 宽至少为画布的 55%                            |
+| L19  | 碎片场写成字的词不超过 40 个                                   |
+| L20  | 除日期、mark、碎片场外，全页只出现 1 个数字                    |
+| L21  | 排法与最近一期不同                                             |
+
 问题示例：
 
 ```json
@@ -283,8 +345,16 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
   "ok": false,
   "issues": [
     { "rule": "L3", "layer": "head", "detail": "与 date 重叠 42×18" },
-    { "rule": "L5", "layer": "yi", "detail": "对比度 3.1 < 4.5（落在 field 的深色区域）" },
-    { "rule": "L8", "layer": "-", "detail": "手写的「冷」「月」「好」没有任何图层承载" }
+    {
+      "rule": "L5",
+      "layer": "yi",
+      "detail": "对比度 3.1 < 4.5（落在 field 的深色区域）"
+    },
+    {
+      "rule": "L8",
+      "layer": "-",
+      "detail": "手写的「冷」「月」「好」没有任何图层承载"
+    }
   ],
   "previewsLeft": 2
 }
@@ -355,11 +425,18 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 ## 5. 嵌入代码
 
 ```html
-<script type="module" src="https://cdn.example.cn/elements/v1/sometimes.js"></script>
+<script
+  type="module"
+  src="https://cdn.example.cn/elements/v1/sometimes.js"
+></script>
 <sometimes-page site-key="pk_xxx" size="standard" theme="auto"></sometimes-page>
 <sometimes-submit site-key="pk_xxx"></sometimes-submit>
 
-<img src="https://api.example.cn/v1/spaces/public/today.png?size=readme" alt="有时 · 今天这一页" width="480">
+<img
+  src="https://api.example.cn/v1/spaces/public/today.png?size=readme"
+  alt="有时 · 今天这一页"
+  width="480"
+/>
 ```
 
 | 属性     | 取值                                                                        | 默认值     |
