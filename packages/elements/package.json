@@ -3,15 +3,25 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "sideEffects": [
+    "./src/index.ts",
+    "./src/submit.ts"
+  ],
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
+    "build": "vite build",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@sometimes/spec": "workspace:*",
     "@sometimes/stage": "workspace:*",
+    "@sometimes/strokes": "workspace:*",
     "lit": "^3.3.3"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
   }
 }
