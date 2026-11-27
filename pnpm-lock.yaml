@@ -248,6 +248,9 @@ importers:
 
   packages/elements:
     dependencies:
+      '@sometimes/seed':
+        specifier: workspace:*
+        version: link:../seed
       '@sometimes/spec':
         specifier: workspace:*
         version: link:../spec

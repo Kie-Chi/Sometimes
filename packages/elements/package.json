@@ -5,17 +5,19 @@
   "type": "module",
   "sideEffects": [
     "./src/index.ts",
-    "./src/submit.ts"
+    "./src/submit.ts",
+    "./src/calendar.ts"
   ],
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
-    "build": "vite build",
+    "build": "vite build && vite build -c vite.calendar.config.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
+    "@sometimes/seed": "workspace:*",
     "@sometimes/spec": "workspace:*",
     "@sometimes/stage": "workspace:*",
     "@sometimes/strokes": "workspace:*",

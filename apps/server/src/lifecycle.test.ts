@@ -59,6 +59,7 @@ describe("GET /today and /live", () => {
     expect(r.headers.get("cache-control")).toContain("max-age=30");
     expect(await r.json()).toEqual({
       date: D,
+      first: null,
       state: "live",
       sun: { rise: "2026-11-27T07:12:00+08:00", set: "2026-11-27T16:51:00+08:00" },
       nextTransitionAt: "2026-11-27T16:51:00+08:00",
@@ -75,6 +76,7 @@ describe("GET /today and /live", () => {
       .where(eq(editions.date, D));
     const pub = await (await t.app.request("/v1/spaces/public/today")).json();
     expect(pub.latestPublished).toEqual({ date: D, spec: "/cdn/editions/2026-11-27/r1/spec.json" });
+    expect(pub.first).toBe(D);
     expect(pub.nextTransitionAt).toBe("2026-11-28T07:13:00+08:00");
   });
 

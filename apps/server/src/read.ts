@@ -28,6 +28,10 @@ export function readRoutes(app: Hono, deps: Deps) {
     const date = localDate(now);
     const ed = await ensureEdition(db, date);
     const l = lifecycle(date);
+    const first = await db.query.editions.findFirst({
+      where: eq(editions.state, "published"),
+      orderBy: editions.date,
+    });
     const latest = await db.query.editions.findFirst({
       where: eq(editions.state, "published"),
       orderBy: desc(editions.date),
@@ -35,6 +39,7 @@ export function readRoutes(app: Hono, deps: Deps) {
     c.header("Cache-Control", "public, max-age=30, stale-while-revalidate=30");
     return c.json({
       date,
+      first: first?.date ?? null,
       state: ed.state,
       sun: { rise: toLocalIso(l.opensAt), set: toLocalIso(l.sealsAt) },
       nextTransitionAt: toLocalIso(nextTransition(date, ed.state, now)),

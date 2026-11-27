@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
+import { dirname, join } from "node:path";
 import { sql } from "drizzle-orm";
-import type { Hono } from "hono";
+import type { Context, Hono } from "hono";
 import type { Db } from "./db";
 import { sites } from "./db/schema";
 import { ApiError } from "./errors";
@@ -8,7 +9,7 @@ import { ApiError } from "./errors";
 export interface SiteOptions {
   /** Public key of the server's own site (submissions from the site page). */
   key: string;
-  /** Built element bundle (packages/elements/dist/sometimes.js). */
+  /** Built element bundle (packages/elements/dist/sometimes.js); the site's calendar.js sits next to it. */
   js: string;
 }
 
@@ -34,19 +35,15 @@ const page = (key: string) => `<!doctype html>
 <title>有时 · Sometimes</title>
 <link rel="icon" href="data:," />
 <style>
-  body { margin: 0; background: #ece6d8; color: #1b1b1b; font-family: "Songti SC", "Noto Serif SC", serif }
-  main { max-width: 520px; margin: 0 auto; padding: 24px 16px 48px }
-  h1 { font-size: 18px; letter-spacing: .3em; font-weight: 600; margin: 0 0 16px; text-align: center }
-  footer { font-size: 12px; color: #6b655c; text-align: center; margin-top: 24px }
+  html { background: #e8e3d9 }
+  body { margin: 0; min-height: 100%; background: radial-gradient(ellipse 70% 50% at 50% 14%, #f3efe7, #e8e3d9 70%) no-repeat; color: #3b3631 }
+  main { max-width: 560px; margin: 0 auto; padding: 28px 4px 48px }
+  sometimes-calendar:not(:defined) { display: block; height: 640px }
 </style>
-<script type="module" src="/sometimes.js"></script>
+<script type="module" src="/calendar.js"></script>
 </head>
 <body>
-<main>
-  <h1>有时</h1>
-  <sometimes-page api="/" site-key="${key}" nav="on" submit="on" size="standard"></sometimes-page>
-  <footer>每天日出开张，日落封存。今天的页由今天的大家写成。</footer>
-</main>
+<main><sometimes-calendar api="/" site-key="${key}"></sometimes-calendar></main>
 </body>
 </html>
 `;
@@ -57,13 +54,16 @@ export function siteRoutes(app: Hono, opts: SiteOptions) {
     c.header("Cache-Control", "public, max-age=300");
     return c.html(page(opts.key));
   });
-  app.get("/sometimes.js", async (c) => {
-    const body = await readFile(opts.js).catch(() => null);
+  const script = (file: string) => async (c: Context) => {
+    const body = await readFile(file).catch(() => null);
     if (!body) throw new ApiError("NOT_FOUND", "element bundle not built");
     return c.body(body, 200, {
       "Content-Type": "text/javascript; charset=utf-8",
       "Cache-Control": "public, max-age=300",
       "Access-Control-Allow-Origin": "*",
     });
-  });
+  };
+  app.get("/sometimes.js", script(opts.js));
+  // The wall calendar is only for this site; embeds keep using sometimes.js.
+  app.get("/calendar.js", script(join(dirname(opts.js), "calendar.js")));
 }
