@@ -114,6 +114,25 @@ describe("layoutField", () => {
     expect(res.data.items.find((i) => i.k === "word" && i.t === "困")).toMatchObject({ ink: { char: "困" } });
   });
 
+  it("dust shows a few words and a dot for every other fragment", () => {
+    const d = makeDataset(3000);
+    const res = layoutField(d.field, {
+      w: 560,
+      h: 560,
+      seed: "s",
+      props: { variant: "mixed", mask: "blob", dust: true, top: 12 },
+    });
+    const words = res.data.items.filter((i) => i.k === "word");
+    expect(words.length).toBeLessThanOrEqual(13);
+    expect(res.data.items.some((i) => i.k === "micro")).toBe(false);
+    const dust = res.data.items.find((i) => i.k === "dust");
+    expect(dust && dust.k === "dust" && dust.p.length === dust.src.length * 2).toBe(true);
+    expect(res.stats.uncovered).toEqual([]);
+    const srcs = new Set(res.placements.map((p) => p.src));
+    for (const w of d.field.words) for (const s of w.srcs) expect(srcs.has(s)).toBe(true);
+    for (const s of d.field.sentences) expect(srcs.has(s.src)).toBe(true);
+  });
+
   it("applies style props", () => {
     const res = layoutField(d300.field, {
       ...opts,
