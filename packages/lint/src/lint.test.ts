@@ -90,6 +90,7 @@ describe("skeleton rules (L12–L21)", () => {
       measured: { ...base.measured, field: { box: [828 - w, 1060, w, 300] as LintLayer["box"] } },
     });
     expect(rules(shape(500))).not.toContain("L18");
+    expect(rules(shape(495))).not.toContain("L18"); // exactly 55% of 900
     expect(rules(shape(400))).toContain("L18");
     // A cloud may be narrow.
     expect(
