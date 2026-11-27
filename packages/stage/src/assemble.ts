@@ -111,6 +111,9 @@ export function assemble(comp: CompositionInput, ds: Dataset, opts: AssembleOpti
         h: box[3],
         props: l.props,
         seed: `${seed}|${l.id}`,
+        fragments: ds.fragments,
+        day: String(ds.labels.day),
+        dayFont: font(undefined, "day"),
         ...(opts.raster ? { raster: opts.raster } : {}),
         ...(opts.measure ? { measure: opts.measure } : {}),
       });

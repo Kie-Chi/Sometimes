@@ -62,23 +62,16 @@
         "id": "field",
         "type": "field",
         "box": [
-          72,
-          860,
-          420,
-          360
+          102,
+          885,
+          361,
+          310
         ],
         "props": {
-          "variant": "mixed",
-          "content": [
-            "words",
-            "glyphs"
-          ],
-          "mask": "arch",
-          "scale": "sqrt",
-          "palette": "accent-top",
-          "inkMode": "overlay",
-          "glyphSize": 0.8,
-          "top": 10
+          "arrangement": "arch@1",
+          "params": {
+            "top": 10
+          }
         }
       },
       {

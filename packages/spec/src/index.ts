@@ -1,3 +1,4 @@
+export * from "./arrangements";
 export * from "./background";
 export * from "./catalog";
 export * from "./common";
@@ -7,7 +8,6 @@ export * from "./dataset";
 export * from "./date-styles";
 export * from "./field";
 export * from "./fonts";
-export * from "./masks";
 export * from "./page-spec";
 export * from "./strokes";
 export * from "./theme";

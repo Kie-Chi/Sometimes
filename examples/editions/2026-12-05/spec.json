@@ -48,13 +48,10 @@
       "type": "field",
       "box": [80, 820, 270, 220],
       "props": {
-        "variant": "mixed",
-        "content": ["words", "glyphs"],
-        "mask": "circle",
-        "sizeRange": [20, 30],
-        "palette": "mono",
-        "inkMode": "off",
-        "top": 6
+        "arrangement": "circle@1",
+        "params": {
+          "top": 6
+        }
       },
       "field": {
         "box": [270, 220],

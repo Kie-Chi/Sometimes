@@ -64,20 +64,17 @@
         "id": "cloud",
         "type": "field",
         "box": [
-          48,
-          540,
-          600,
-          700
+          72,
+          568,
+          552,
+          644
         ],
         "props": {
-          "variant": "cloud",
-          "content": [
-            "words",
-            "glyphs"
-          ],
-          "mask": "glyph:月",
-          "top": 20,
-          "palette": "accent-top"
+          "arrangement": "glyph@1",
+          "params": {
+            "char": "月",
+            "top": 12
+          }
         }
       },
       {

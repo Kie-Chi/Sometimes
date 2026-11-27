@@ -78,7 +78,7 @@ export const COMPONENT_PURPOSE: Record<ComponentType, string> = {
   almanac: "Lunar date, year and solar term on its first day; optional, most days leave it out",
   headline: "Collected headline: verbatim pieces from different contributors",
   field:
-    "Fragment field (the word cloud is its 'cloud' variant): the top words as text, every other fragment as a faint dot inside the shape, so every approved fragment has a place",
+    "Fragment field: the top words as text and one dot per contributor, laid out by one of the registered arrangements (arrangement + params; see arrangements)",
   ink: "Overlay of every handwritten copy of one character",
   text: "Short editor line (yi / ji / note / label), at most 16 characters",
   shape: "Circle, rect, arc or dot grid in theme colors",

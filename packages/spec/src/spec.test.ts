@@ -33,7 +33,7 @@ const A = {
       id: "field",
       type: "field",
       box: [36, 450, 440, 760],
-      props: { variant: "mixed", mask: "arch" },
+      props: { arrangement: "arch@1" },
     },
     {
       id: "yi",
@@ -74,19 +74,25 @@ describe("composition", () => {
       "font size below 20",
       { id: "x", type: "text", box: [0, 0, 9, 9], props: { role: "yi", text: "好", size: 14 } },
     ],
-    ["multi-char glyph mask", { id: "x", type: "field", box: [0, 0, 9, 9], props: { mask: "glyph:月亮" } }],
-    ["path mask without path", { id: "x", type: "field", box: [0, 0, 9, 9], props: { mask: "path" } }],
-    ["removed mask", { id: "x", type: "field", box: [0, 0, 9, 9], props: { mask: "blob" } }],
+    [
+      "multi-char glyph",
+      {
+        id: "x",
+        type: "field",
+        box: [0, 0, 9, 9],
+        props: { arrangement: "glyph@1", params: { char: "月亮" } },
+      },
+    ],
+    [
+      "param of another arrangement",
+      { id: "x", type: "field", box: [0, 0, 9, 9], props: { arrangement: "cloud@1", params: { cols: 3 } } },
+    ],
+    ["unknown arrangement", { id: "x", type: "field", box: [0, 0, 9, 9], props: { arrangement: "blob@1" } }],
+    [
+      "param of another date style",
+      { id: "x", type: "date", box: [0, 0, 9, 9], props: { style: "month@1", params: { weight: "bold" } } },
+    ],
     ["removed component", { id: "x", type: "stat", box: [0, 0, 9, 9], props: { which: "sites" } }],
-    [
-      "path with markup",
-      { id: "x", type: "field", box: [0, 0, 9, 9], props: { mask: "path", path: "<script>" } },
-    ],
-    [
-      "duplicate content",
-      { id: "x", type: "field", box: [0, 0, 9, 9], props: { content: ["words", "words"] } },
-    ],
-    ["inverted sizeRange", { id: "x", type: "field", box: [0, 0, 9, 9], props: { sizeRange: [60, 20] } }],
     [
       "non-theme color",
       { id: "x", type: "shape", box: [0, 0, 9, 9], props: { kind: "rect", stroke: "#ff0000" } },
@@ -147,7 +153,7 @@ describe("page spec", () => {
         id: "field",
         type: "field",
         box: [36, 430, 500, 760],
-        props: { variant: "cloud" },
+        props: { arrangement: "cloud@1" },
         data: "field/field.json",
       },
       { id: "moon", type: "custom", box: [640, 1030, 160, 160], src: "custom/moon.webp" },
@@ -181,9 +187,9 @@ describe("field data and strokes", () => {
       box: [500, 760],
       seed: "a3f9",
       items: [
-        { k: "word", t: "困", x: 210, y: 300, size: 120, ink: "inks/56F0.json", n: 38 },
-        { k: "glyph", x: 330, y: 140, size: 34, strokes: "strokes/frg_Hd3/0.json", src: ["frg_Hd3"] },
-        { k: "dust", p: [12, 40, 80, 10], src: ["frg_A1", "frg_A2 frg_A3"] },
+        { k: "word", t: "困", x: 210, y: 300, size: 120, ink: { char: "困", count: 38 }, n: 38 },
+        { k: "dust", p: [12, 40, 80, 10], src: ["frg_A1", "frg_A2 frg_A3"], r: 4 },
+        { k: "axis", y: 400, x0: 0, x1: 500, ticks: [{ x: 0, t: "0" }] },
       ],
     });
     expect(d.items[0]).toMatchObject({ op: 1 });

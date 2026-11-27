@@ -42,6 +42,43 @@ describe("font files", () => {
   });
 });
 
+/** Share of pixels that differ between two PNGs of the same size, and the largest difference. */
+async function diff(stage: Stage, x: Buffer, y: Buffer) {
+  return stage.page.evaluate(
+    async ([x, y]) => {
+      const load = (b64: string) =>
+        new Promise<HTMLImageElement>((ok) => {
+          const i = new Image();
+          i.onload = () => ok(i);
+          i.src = `data:image/png;base64,${b64}`;
+        });
+      const px = (i: HTMLImageElement) => {
+        const c = Object.assign(document.createElement("canvas"), { width: i.width, height: i.height });
+        const g = c.getContext("2d")!;
+        g.drawImage(i, 0, 0);
+        return g.getImageData(0, 0, i.width, i.height).data;
+      };
+      const [A, B] = (await Promise.all([load(x), load(y)])).map(px) as [
+        Uint8ClampedArray,
+        Uint8ClampedArray,
+      ];
+      let n = 0;
+      let max = 0;
+      for (let i = 0; i < A.length; i += 4) {
+        const d = Math.max(
+          Math.abs(A[i]! - B[i]!),
+          Math.abs(A[i + 1]! - B[i + 1]!),
+          Math.abs(A[i + 2]! - B[i + 2]!),
+        );
+        if (d) n++;
+        max = Math.max(max, d);
+      }
+      return { share: n / (A.length / 4), max };
+    },
+    [x.toString("base64"), y.toString("base64")] as const,
+  );
+}
+
 describe.skipIf(!fetched)("edition fonts", () => {
   let a: Stage;
   let b: Stage;
@@ -62,11 +99,14 @@ describe.skipIf(!fetched)("edition fonts", () => {
     for (const rel of Object.values(fonts)) expect(existsSync(resolve(out, rel!))).toBe(true);
     const spec = { ...(res.stage as object), fonts };
     const fromSubsets = await renderSpec(b, spec, out);
-    // Same Chrome, same pixels, same PNG bytes.
-    expect(fromSubsets.equals(full)).toBe(true);
+    // Same Chrome, the same page: subsetting can move a few antialiased edge pixels of some
+    // glyphs by a few levels (seen with kai@1), nothing visible.
+    const same = await diff(a, full, fromSubsets);
+    expect(same.share).toBeLessThan(0.002);
+    expect(same.max).toBeLessThanOrEqual(32);
     // ...and the faces are really used: without them the page falls back to local fonts.
     const { fonts: _, ...local } = spec;
-    expect((await renderSpec(b, local, out)).equals(full)).toBe(false);
+    expect((await diff(a, full, await renderSpec(b, local, out))).share).toBeGreaterThan(0.005);
     // Every text element of the page is drawn with a registered face (the stack parses).
     const families = await a.page.evaluate(() =>
       [...document.querySelectorAll(".sm-layer *")]

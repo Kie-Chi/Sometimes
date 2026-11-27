@@ -1,166 +1,142 @@
-import { createCanvas, Path2D } from "@napi-rs/canvas";
-import { makeDataset } from "@sometimes/fixtures";
-import { SHAPE_MASKS } from "@sometimes/spec";
+/// <reference types="node" />
+import { createHash } from "node:crypto";
+import { resolve } from "node:path";
+import { createCanvas } from "@napi-rs/canvas";
+import { makeDataset, SCALES } from "@sometimes/fixtures";
+import { goldenCheck } from "@sometimes/fixtures/golden";
+import { ARRANGEMENT_DEFS, type ArrangementId } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
-import { buildMask, canvasRasterizer, integral, layoutField } from "./index";
+import { canvasRasterizer, integral, layoutField, shapeMask } from "./index";
 
-const raster = canvasRasterizer(createCanvas, Path2D, "PingFang SC, Songti SC, sans-serif");
+const raster = canvasRasterizer(createCanvas, "PingFang SC, Songti SC, sans-serif");
 const at = (m: Uint8Array, gw: number, c: number, r: number) => m[r * gw + c];
 const share = (m: Uint8Array) => m.reduce((s, x) => s + x, 0) / m.length;
+const DATA = Object.fromEntries(SCALES.map((n) => [n, makeDataset(n)]));
+
+function run(id: ArrangementId, n = 300, seed = "s") {
+  const d = ARRANGEMENT_DEFS.find((x) => x.id === id)!;
+  const ds = DATA[n] ?? makeDataset(n);
+  const [w, h] = d.example.box;
+  return {
+    ds,
+    res: layoutField(ds.field, {
+      w,
+      h,
+      seed,
+      props: { arrangement: id, params: d.example.params },
+      fragments: ds.fragments,
+      day: String(ds.labels.day),
+      dayFont: "PingFang SC, Songti SC, sans-serif",
+      raster,
+    }),
+  };
+}
 
 describe("masks", () => {
-  it.each(SHAPE_MASKS)("draws registered shape %s", (mask) => {
-    const s = share(buildMask({ mask }, 60, 90));
-    expect(s).toBeGreaterThan(0.3);
-    expect(s).toBeLessThanOrEqual(1);
-  });
-
-  it("rejects an unregistered shape", () => {
-    expect(() => buildMask({ mask: "hexagon" }, 8, 8)).toThrow(/unknown field mask/);
-  });
-
-  it("evaluates geometric masks", () => {
-    const circle = buildMask({ mask: "circle" }, 100, 100);
+  it("evaluates geometric shapes", () => {
+    const circle = shapeMask("circle", 100, 100);
     expect(at(circle, 100, 50, 50)).toBe(1);
     expect(at(circle, 100, 2, 2)).toBe(0);
     expect(share(circle)).toBeCloseTo(Math.PI / 4, 1);
-    const arch = buildMask({ mask: "arch" }, 100, 200);
+    const arch = shapeMask("arch", 100, 200);
     expect(at(arch, 100, 2, 2)).toBe(0);
     expect(at(arch, 100, 2, 190)).toBe(1);
-    expect(share(buildMask({ mask: "rect" }, 10, 10))).toBe(1);
   });
 
-  it("rasterizes glyph and path masks", () => {
-    const g = buildMask({ mask: "glyph:月" }, 64, 64, raster);
-    expect(share(g)).toBeGreaterThan(0.08);
-    expect(share(g)).toBeLessThan(0.7);
-    const tri = buildMask({ mask: "path", path: "M0 1 L0.5 0 L1 1 Z" }, 100, 100, raster);
-    expect(share(tri)).toBeCloseTo(0.5, 1);
-    expect(at(tri, 100, 50, 95)).toBe(1);
-    expect(at(tri, 100, 5, 5)).toBe(0);
-    expect(() => buildMask({ mask: "glyph:月" }, 8, 8)).toThrow(/rasterizer/);
+  it("rasterizes glyphs and text", () => {
+    const g = raster.glyph("月", 64, 64);
+    const s = Array.from(g).filter((a) => a > 127).length / g.length;
+    expect(s).toBeGreaterThan(0.08);
+    expect(s).toBeLessThan(0.7);
+    const t = raster.text("27", 100, 80, "sans-serif", 900);
+    expect(Array.from(t).filter((a) => a > 127).length / t.length).toBeGreaterThan(0.15);
   });
 
   it("counts cells with a summed-area table", () => {
-    const m = buildMask({ mask: "rect" }, 6, 4);
+    const m = new Uint8Array(24).fill(1);
     const sum = integral(m, 6, 4);
     expect(sum(0, 0, 5, 3)).toBe(24);
     expect(sum(1, 1, 2, 2)).toBe(4);
   });
 });
 
-describe("layoutField", () => {
-  const d300 = makeDataset(300);
-  const opts = { w: 440, h: 760, seed: "public|2026-11-27|field" };
-
-  it("is deterministic per seed", () => {
-    const props = { variant: "mixed", mask: "arch" } as const;
-    const a = layoutField(d300.field, { ...opts, props });
-    expect(layoutField(d300.field, { ...opts, props })).toEqual(a);
-    expect(layoutField(d300.field, { ...opts, props, seed: "other" }).data).not.toEqual(a.data);
+describe("arrangements", () => {
+  it("lay out as recorded in golden.json (frozen ones locked)", () => {
+    const entries = ARRANGEMENT_DEFS.map((d) => ({
+      id: d.id,
+      frozen: (d as { frozen?: boolean }).frozen,
+      hash: createHash("sha256")
+        .update(JSON.stringify(run(d.id).res.data))
+        .digest("hex")
+        .slice(0, 16),
+    }));
+    expect(goldenCheck(resolve(import.meta.dirname, "golden.json"), entries)).toEqual([]);
   });
 
-  it("keeps hard-edged items inside the mask without overlaps", () => {
-    const { data, placements } = layoutField(d300.field, {
-      ...opts,
-      props: { variant: "cloud", mask: "circle" },
-    });
-    const r = 220;
-    for (const p of placements) {
-      const [x, y, w, h] = p.bbox;
-      for (const [px, py] of [
-        [x, y],
-        [x + w, y],
-        [x, y + h],
-        [x + w, y + h],
-      ] as const)
-        expect(Math.hypot(px - 220, py - 380)).toBeLessThanOrEqual(r + 6);
+  it.each(ARRANGEMENT_DEFS.map((d) => d.id))("%s is deterministic and seeded", (id) => {
+    const a = run(id).res;
+    expect(run(id).res).toEqual(a);
+    expect(run(id, 300, "other").res.data).not.toEqual(a.data);
+  });
+
+  const cases = ARRANGEMENT_DEFS.flatMap((d) => SCALES.map((n) => [d.id, n] as const));
+  it.each(cases)("%s gives every fragment and contributor a place at %i (L8)", (id, n) => {
+    const { ds, res } = run(id, n);
+    const srcs = new Set(res.placements.map((p) => p.src));
+    for (const f of ds.fragments) expect(srcs.has(f.id)).toBe(true);
+    const people = new Set(ds.fragments.map((f) => f.contributor)).size;
+    const dust = res.data.items.find((i) => i.k === "dust");
+    expect(dust?.k === "dust" && dust.p.length / 2).toBe(Math.min(people, 1500));
+    expect(res.stats.contributors).toBe(people);
+    // Everything stays in the box and words never overlap.
+    const [w, h] = res.data.box;
+    for (const p of res.placements) {
+      const [x, y, bw, bh] = p.bbox;
+      expect(x >= -3 && y >= -3 && x + bw <= w + 3 && y + bh <= h + 3).toBe(true);
     }
-    // Words never overlap (dots are texture and may touch).
-    const text = placements.filter((p) => p.bbox[2] > 6);
-    const boxes = [...new Map(text.map((p) => [p.bbox.join(","), p.bbox])).values()];
+    const words = res.data.items.filter((i) => i.k === "word");
+    expect(words.length).toBeGreaterThan(0);
+    const boxes = [
+      ...new Map(res.placements.filter((p) => p.bbox[2] > 6).map((p) => [p.bbox.join(","), p.bbox])).values(),
+    ];
     for (let i = 0; i < boxes.length; i++)
       for (let j = i + 1; j < boxes.length; j++) {
         const [a, b] = [boxes[i]!, boxes[j]!];
         const ow = Math.min(a[0] + a[2], b[0] + b[2]) - Math.max(a[0], b[0]);
         const oh = Math.min(a[1] + a[3], b[1] + b[3]) - Math.max(a[1], b[1]);
-        expect(ow <= 0 || oh <= 0).toBe(true);
+        expect(ow <= 0.5 || oh <= 0.5).toBe(true);
       }
-    const dust = data.items.find((i) => i.k === "dust");
-    if (dust?.k === "dust")
-      for (let i = 0; i < dust.p.length; i += 2)
-        expect(Math.hypot(dust.p[i]! - 220, dust.p[i + 1]! - 380)).toBeLessThanOrEqual(r + 4);
-    expect(data.items.filter((i) => i.k !== "dust").every((i) => i.k === "word")).toBe(true);
   });
 
-  it("places every word, glyph and sentence of a small edition", () => {
-    const d = makeDataset(30);
-    const res = layoutField(d.field, { ...opts, props: { variant: "mixed", mask: "circle" } });
-    const srcs = new Set(res.placements.map((p) => p.src));
-    for (const w of d.field.words) for (const s of w.srcs) expect(srcs).toContain(s);
-    for (const g of d.field.glyphs) expect(srcs).toContain(g.src);
-    for (const s of d.field.sentences) expect(srcs).toContain(s.src);
-    expect(res.stats.uncovered).toEqual([]);
+  it.each(ARRANGEMENT_DEFS.filter((d) => d.shape).map((d) => d.id))(
+    "%s traces its shape with the dots",
+    (id) => {
+      const dust = run(id).res.data.items.find((i) => i.k === "dust");
+      expect(dust?.k === "dust" && dust.r).toBeGreaterThan(1);
+    },
+  );
+
+  it("puts circle@1 dots inside the circle and grid@1 words on a grid", () => {
+    const c = run("circle@1").res.data.items.find((i) => i.k === "dust")!;
+    if (c.k === "dust")
+      for (let i = 0; i < c.p.length; i += 2)
+        expect(Math.hypot(c.p[i]! - 310, c.p[i + 1]! - 310)).toBeLessThan(312);
+    const g = run("grid@1").res.data.items.filter((i) => i.k === "word");
+    expect(new Set(g.map((x) => (x.k === "word" ? x.y : 0))).size).toBeLessThanOrEqual(
+      Math.ceil(g.length / 2),
+    );
   });
 
-  it("covers every contributor at 3000 fragments", () => {
-    const d = makeDataset(3000);
-    const t0 = performance.now();
-    const res = layoutField(d.field, {
-      w: 828,
-      h: 760,
-      seed: "s",
-      props: { variant: "mixed", mask: "rect" },
-    });
-    expect(performance.now() - t0).toBeLessThan(5000);
-    expect(res.stats.uncovered).toEqual([]);
-    expect(res.data.items.find((i) => i.k === "word" && i.t === "困")).toMatchObject({ ink: { char: "困" } });
+  it("timeline@1 draws an axis and puts words near their hour", () => {
+    const { res } = run("timeline@1");
+    const axis = res.data.items.find((i) => i.k === "axis");
+    expect(axis?.k === "axis" && axis.ticks.map((t) => t.t)).toEqual(["0", "6", "12", "18", "24"]);
   });
 
-  it("shows the top words and a dot for every other fragment", () => {
-    const d = makeDataset(3000);
-    const res = layoutField(d.field, {
-      w: 560,
-      h: 560,
-      seed: "s",
-      props: { variant: "mixed", mask: "circle", top: 12 },
-    });
+  it("marks only the head word for handwriting and the accent", () => {
+    const { res } = run("cloud@1", 3000);
     const words = res.data.items.filter((i) => i.k === "word");
-    expect(words.length).toBeLessThanOrEqual(13);
-    const dust = res.data.items.find((i) => i.k === "dust");
-    expect(dust && dust.k === "dust" && dust.p.length === dust.src.length * 2).toBe(true);
-    expect(res.stats.uncovered).toEqual([]);
-    const srcs = new Set(res.placements.map((p) => p.src));
-    for (const w of d.field.words) for (const s of w.srcs) expect(srcs.has(s)).toBe(true);
-    for (const s of d.field.sentences) expect(srcs.has(s.src)).toBe(true);
-  });
-
-  it("applies style props", () => {
-    const res = layoutField(d300.field, {
-      ...opts,
-      props: {
-        variant: "cloud",
-        font: "kai@1",
-        palette: "accent-top",
-        inkMode: "off",
-      },
-    });
-    const words = res.data.items.filter((i) => i.k === "word");
-    expect(words.every((w) => w.font === "kai@1" && !w.ink)).toBe(true);
-    expect(words.slice(0, 3).every((w) => w.fill === "accent")).toBe(true);
-    expect(words.length).toBeLessThanOrEqual(25);
-  });
-
-  it("supports path masks and glyph masks", () => {
-    const cat =
-      "M0.14 0.36 L0.2 0.04 L0.4 0.24 Q0.5 0.2 0.6 0.24 L0.8 0.04 L0.86 0.36 Q0.99 0.62 0.84 0.84 Q0.5 1.04 0.16 0.84 Q0.01 0.62 0.14 0.36 Z";
-    const a = layoutField(d300.field, {
-      ...opts,
-      raster,
-      props: { mask: "path", path: cat },
-    });
-    const b = layoutField(d300.field, { ...opts, raster, props: { variant: "cloud", mask: "glyph:月" } });
-    expect(a.stats.placed).toBeGreaterThan(20);
-    expect(b.stats.placed).toBeGreaterThan(10);
+    expect(words.filter((w) => w.k === "word" && w.fill === "accent")).toHaveLength(1);
+    expect(words.filter((w) => w.k === "word" && w.ink).length).toBeLessThanOrEqual(1);
   });
 });

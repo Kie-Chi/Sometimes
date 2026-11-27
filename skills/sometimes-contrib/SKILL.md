@@ -1,11 +1,12 @@
 ---
+
 name: sometimes-contrib
-description: 给「有时」仓库加内容或改版式守则时使用：新增背景、主题、碎片场形状、预设，修改编辑部的 layout-editor skill。说明每类改动要改哪些文件、不能改什么、改完跑哪些检查。
+description: 给「有时」仓库加内容或改版式守则时使用：新增背景、主题、字体、日期样式、碎片场排法、预设，修改编辑部的 layout-editor skill。说明每类改动要改哪些文件、不能改什么、改完跑哪些检查。
 ---
 
 # 给「有时」添加内容
 
-内容（主题、背景、形状、预设、守则）和控制代码（出版、编排循环、lint、服务端）是分开的。每种内容只在一处登记，控制代码只遍历注册表，不点名具体条目。加内容时不要去改控制代码；如果发现非改不可，先停下来说明原因。
+内容（主题、背景、字体、日期样式、排法、预设、守则）和控制代码（出版、编排循环、lint、服务端）是分开的。每种内容只在一处登记，控制代码只遍历注册表，不点名具体条目。加内容时不要去改控制代码；如果发现非改不可，先停下来说明原因。
 
 ## 新增背景
 
@@ -40,10 +41,11 @@ description: 给「有时」仓库加内容或改版式守则时使用：新增�
 
 不要在 lint、brief、编辑器或 playground 里写样式名，它们都读注册表。
 
-## 新增碎片场形状
+## 新增碎片场排法
 
-1. 在 `packages/spec/src/masks.ts` 的 `MASKS` 加一项，写明 label（中文名）。
-2. 在 `packages/field/src/mask.ts` 的 `SHAPES` 加同名的点判定函数（u、v 是 0–1 的归一化坐标，a 是宽高比）。漏写会编译失败。
+1. 在 `packages/spec/src/arrangements.ts` 的 `ARRANGEMENT_DEFS` 里加一条：`id`（`xxx@1`）、`label`、`purpose`（什么样、适合哪种日子）、`shape`（是否由点阵描出形状；形状类必须画得大）、`params`（zod，只放这种排法自己需要的少量选项，全部可选）、`example`。
+2. 在 `packages/field/src/arrangements.ts` 的 `ARRANGERS` 里写同名布局函数，用 `Kit` 提供的工具：`pack`（螺旋密排进遮罩）、`word`（放一个词）、`dots`（每位投稿人一个点，L8 靠它保证）、`freeCells`、`axis`。漏写会编译失败。新的几何形状加在 `packages/field/src/mask.ts` 的 `SHAPES`。
+3. `cd packages/field && UPDATE_GOLDEN=1 npx vitest run` 记录布局哈希；测试会检查确定性和 30/300/3000 下每位作者都有位置。出版后冻结的规则同背景。
 
 ## 预设
 

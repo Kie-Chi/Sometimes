@@ -67,13 +67,10 @@
           300
         ],
         "props": {
-          "variant": "cloud",
-          "content": [
-            "words",
-            "glyphs"
-          ],
-          "mask": "circle",
-          "top": 6
+          "arrangement": "circle@1",
+          "params": {
+            "top": 6
+          }
         }
       },
       {

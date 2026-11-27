@@ -8,7 +8,7 @@ export function domEnv(fonts: FontSet): { raster: Rasterizer; measure: Measure; 
   const ctx = make(1, 1).getContext("2d")!;
   return {
     font: fonts.stack,
-    raster: canvasRasterizer(make, Path2D, fonts.stack(undefined, "day")),
+    raster: canvasRasterizer(make, fonts.stack(undefined, "day")),
     measure: (text, size, font, weight) => {
       ctx.font = `${weight} ${size}px ${fonts.stack(font, "text")}`;
       return ctx.measureText(text).width;

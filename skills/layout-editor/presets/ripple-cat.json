@@ -47,17 +47,16 @@
         "id": "field",
         "type": "field",
         "box": [
-          48,
-          300,
-          540,
-          640
+          75,
+          332,
+          486,
+          576
         ],
         "props": {
-          "variant": "mixed",
-          "mask": "path",
-          "path": "M0.14 0.36 L0.2 0.04 L0.4 0.24 Q0.5 0.2 0.6 0.24 L0.8 0.04 L0.86 0.36 Q0.99 0.62 0.84 0.84 Q0.5 1.04 0.16 0.84 Q0.01 0.62 0.14 0.36 Z",
-          "top": 22,
-          "palette": "accent-top",
+          "arrangement": "circle@1",
+          "params": {
+            "top": 20
+          },
           "font": "kai@1"
         }
       },

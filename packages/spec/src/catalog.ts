@@ -1,9 +1,9 @@
 import { z } from "zod";
+import { ARRANGEMENT_DEFS } from "./arrangements";
 import { BACKGROUND_DEFS } from "./background";
 import { commonStyle, compSize } from "./common";
 import { COMPONENT_PURPOSE, COMPONENT_TYPES, componentProps } from "./components";
 import { DATE_STYLE_DEFS } from "./date-styles";
-import { FIELD_VARIANTS } from "./field";
 import { FONT_DEFS } from "./fonts";
 import { themeInput } from "./theme";
 import { THEME_PRESETS } from "./themes";
@@ -33,7 +33,12 @@ export function listComponents() {
     dateStyles: Object.fromEntries(
       DATE_STYLE_DEFS.map((d) => [d.id, { label: d.label, purpose: d.purpose, params: toJson(d.params) }]),
     ),
-    fieldVariants: FIELD_VARIANTS,
+    arrangements: Object.fromEntries(
+      ARRANGEMENT_DEFS.map((d) => [
+        d.id,
+        { label: d.label, purpose: d.purpose, shape: d.shape, params: toJson(d.params) },
+      ]),
+    ),
     required: REQUIRED_TYPES,
     components: COMPONENT_TYPES.map((type) => ({
       type,

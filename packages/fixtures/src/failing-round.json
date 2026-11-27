@@ -50,9 +50,10 @@
         "type": "field",
         "box": [520, 1080, 340, 240],
         "props": {
-          "variant": "mixed",
-          "mask": "circle",
-          "top": 8
+          "arrangement": "circle@1",
+          "params": {
+            "top": 8
+          }
         }
       },
       {

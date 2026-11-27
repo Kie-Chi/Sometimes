@@ -1,5 +1,3 @@
-import type { ShapeMaskName } from "@sometimes/spec";
-
 /** Alpha raster of a shape, `w * h` bytes, row-major; > 127 means inside. */
 export type Alpha = ArrayLike<number>;
 
@@ -10,8 +8,6 @@ export type Alpha = ArrayLike<number>;
 export interface Rasterizer {
   /** One character filling the canvas, in the given CSS font family. */
   glyph(ch: string, w: number, h: number): Alpha;
-  /** SVG path data in unit coordinates (0–1), scaled to the canvas. */
-  path(d: string, w: number, h: number): Alpha;
   /** A short text (e.g. the day "27") as large as fits, centered, in the given font and weight. */
   text(t: string, w: number, h: number, font: string, weight: number): Alpha;
 }
@@ -25,16 +21,13 @@ interface Ctx {
   textAlign: string;
   textBaseline: string;
   fillText(t: string, x: number, y: number): void;
-  scale(x: number, y: number): void;
-  fill(p: unknown): void;
   getImageData(x: number, y: number, w: number, h: number): { data: ArrayLike<number> };
   measureText(t: string): { width: number };
 }
 
-/** Rasterizer over any canvas implementation with a 2D context and Path2D. */
+/** Rasterizer over any canvas implementation with a 2D context. */
 export function canvasRasterizer(
   createCanvas: (w: number, h: number) => { getContext(type: "2d"): unknown },
-  Path2DCtor: new (d: string) => unknown,
   fontFamily: string,
 ): Rasterizer {
   const draw = (w: number, h: number, paint: (ctx: Ctx) => void): Alpha => {
@@ -64,37 +57,15 @@ export function canvasRasterizer(
         ctx.textBaseline = "middle";
         ctx.fillText(t, w / 2, h / 2);
       }),
-    path: (d, w, h) =>
-      draw(w, h, (ctx) => {
-        ctx.scale(w, h);
-        ctx.fill(new Path2DCtor(d));
-      }),
   };
 }
 
-export interface MaskSpec {
-  mask: string;
-  path?: string | undefined;
-}
+export type ShapeName = keyof typeof SHAPES;
 
-/**
- * Mask as a grid of `gw x gh` cells (1 = inside). Geometric masks are evaluated at cell centers;
- * glyph and path masks are rasterized at grid resolution.
- */
-export function buildMask(spec: MaskSpec, gw: number, gh: number, raster?: Rasterizer): Uint8Array {
+/** A geometric shape as a grid of `gw x gh` cells (1 = inside), evaluated at cell centers. */
+export function shapeMask(name: ShapeName, gw: number, gh: number): Uint8Array {
   const out = new Uint8Array(gw * gh);
-  const fromAlpha = (a: Alpha) => {
-    for (let i = 0; i < out.length; i++) out[i] = a[i]! > 127 ? 1 : 0;
-    return out;
-  };
-  if (spec.mask.startsWith("glyph:") || spec.mask === "path") {
-    if (!raster) throw new Error(`mask "${spec.mask}" needs a rasterizer`);
-    return fromAlpha(
-      spec.mask === "path" ? raster.path(spec.path ?? "", gw, gh) : raster.glyph(spec.mask.slice(6), gw, gh),
-    );
-  }
-  const inside = SHAPES[spec.mask as ShapeMaskName];
-  if (!inside) throw new Error(`unknown field mask "${spec.mask}"`);
+  const inside = SHAPES[name];
   for (let r = 0; r < gh; r++)
     for (let c = 0; c < gw; c++) out[r * gw + c] = inside((c + 0.5) / gw, (r + 0.5) / gh, gw / gh) ? 1 : 0;
   return out;
@@ -102,12 +73,8 @@ export function buildMask(spec: MaskSpec, gw: number, gh: number, raster?: Raste
 
 type PointTest = (u: number, v: number, aspect: number) => boolean;
 
-/**
- * Point test of every shape declared in @sometimes/spec's MASKS (unit coordinates; `aspect` = w / h
- * of the box). A declared shape without a test here fails to compile.
- */
-const SHAPES: Record<ShapeMaskName, PointTest> = {
-  rect: () => true,
+/** Point tests of the shapes the arrangements trace (unit coordinates; `aspect` = w / h of the box). */
+const SHAPES = {
   // As large as the box allows.
   circle: (u, v, a) => Math.hypot((u - 0.5) * a, v - 0.5) <= Math.min(a, 1) / 2,
   // Semicircle on top of a rectangle; the radius is half the width.
@@ -115,7 +82,7 @@ const SHAPES: Record<ShapeMaskName, PointTest> = {
     const r = a / 2;
     return v >= r || Math.hypot((u - 0.5) * a, v - r) <= r;
   },
-};
+} satisfies Record<string, PointTest>;
 
 /** Summed-area table for O(1) "how many cells of this rect are inside the mask". */
 export function integral(

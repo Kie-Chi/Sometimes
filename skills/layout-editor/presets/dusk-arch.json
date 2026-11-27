@@ -32,15 +32,16 @@
         "id": "field",
         "type": "field",
         "box": [
-          60,
-          170,
-          480,
-          1040
+          127,
+          368,
+          346,
+          645
         ],
         "props": {
-          "variant": "mixed",
-          "mask": "arch",
-          "top": 16,
+          "arrangement": "arch@1",
+          "params": {
+            "top": 16
+          },
           "font": "kai@1"
         }
       },

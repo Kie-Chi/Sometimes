@@ -50,9 +50,10 @@
           280
         ],
         "props": {
-          "variant": "mixed",
-          "mask": "circle",
-          "top": 8
+          "arrangement": "circle@1",
+          "params": {
+            "top": 8
+          }
         }
       },
       {

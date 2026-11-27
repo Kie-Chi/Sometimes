@@ -42,13 +42,10 @@
         "type": "field",
         "box": [80, 820, 270, 220],
         "props": {
-          "variant": "mixed",
-          "mask": "circle",
-          "top": 6,
-          "sizeRange": [20, 30],
-          "palette": "mono",
-          "content": ["words", "glyphs"],
-          "inkMode": "off"
+          "arrangement": "circle@1",
+          "params": {
+            "top": 6
+          }
         }
       },
       {

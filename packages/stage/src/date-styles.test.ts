@@ -1,7 +1,7 @@
 /// <reference types="node" />
 import { createHash } from "node:crypto";
 import { resolve } from "node:path";
-import { createCanvas, Path2D } from "@napi-rs/canvas";
+import { createCanvas } from "@napi-rs/canvas";
 import { canvasRasterizer } from "@sometimes/field";
 import { makeDataset, SCALES } from "@sometimes/fixtures";
 import { goldenCheck } from "@sometimes/fixtures/golden";
@@ -11,7 +11,7 @@ import { describe, expect, it } from "vitest";
 import { RENDERERS } from "./components";
 import { assemble } from "./index";
 
-const raster = canvasRasterizer(createCanvas, Path2D, "PingFang SC, Songti SC, sans-serif");
+const raster = canvasRasterizer(createCanvas, "PingFang SC, Songti SC, sans-serif");
 const font = (_: unknown, role: FontRole) => FONTS[DEFAULT_FONT[role]].fallback;
 
 /** A preset with its date layer swapped for a style's example, assembled at `n` fragments. */

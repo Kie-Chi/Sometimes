@@ -50,14 +50,10 @@
       "type": "field",
       "box": [510, 1040, 310, 240],
       "props": {
-        "variant": "mixed",
-        "content": ["words", "glyphs"],
-        "mask": "circle",
-        "scale": "sqrt",
-        "sizeRange": [20, 32],
-        "palette": "mono",
-        "inkMode": "overlay",
-        "top": 6
+        "arrangement": "circle@1",
+        "params": {
+          "top": 6
+        }
       },
       "field": {
         "box": [310, 240],

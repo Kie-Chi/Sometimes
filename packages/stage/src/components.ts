@@ -156,16 +156,22 @@ export const RENDERERS: Record<string, Renderer> = {
     };
     for (const it of items) {
       if (it.k === "dust") {
-        // Radius and opacity vary by index only, so the same data always draws the same dust.
+        // Radius and opacity vary by index only, so the same data always draws the same dots.
+        // Dots that trace a shape (r set) are the content and count toward its bounds.
         for (let j = 0; j < it.src.length; j++) {
-          const r = 1.3 + ((j * 37) % 13) / 10;
-          const op = 0.2 + ((j * 53) % 25) / 100;
-          body += `<circle data-src="${esc(it.src[j]!)}" cx="${it.p[2 * j]}" cy="${it.p[2 * j + 1]}" r="${r.toFixed(1)}" fill="currentColor" opacity="${op.toFixed(2)}"/>`;
+          const [x, y] = [it.p[2 * j]!, it.p[2 * j + 1]!];
+          const r = it.r ? it.r * (0.8 + ((j * 37) % 9) / 20) : 1.3 + ((j * 37) % 13) / 10;
+          const op = it.r ? 0.5 + ((j * 53) % 35) / 100 : 0.2 + ((j * 53) % 25) / 100;
+          if (it.r) grow(x, y, r, r);
+          body += `<circle data-src="${esc(it.src[j]!)}" cx="${x}" cy="${y}" r="${r.toFixed(1)}" fill="currentColor" opacity="${op.toFixed(2)}"/>`;
         }
-      } else if (it.k === "glyph") {
-        if (typeof it.strokes === "string") continue;
-        grow(it.x, it.y, it.size / 2, it.size / 2);
-        body += `<g data-src="${esc(it.src.join(" "))}">${glyphSvg(it.strokes, it.x, it.y, it.size, { op: it.op })}</g>`;
+      } else if (it.k === "axis") {
+        const n = it.ticks.length;
+        body += `<line x1="${it.x0}" y1="${it.y}" x2="${it.x1}" y2="${it.y}" stroke="${C.muted}" stroke-width="1.2"/>`;
+        it.ticks.forEach((t, i) => {
+          const anchor = i === 0 ? "start" : i === n - 1 ? "end" : "middle";
+          body += `<line x1="${t.x}" y1="${it.y - 5}" x2="${t.x}" y2="${it.y}" stroke="${C.muted}"/><text x="${t.x}" y="${h - 6}" text-anchor="${anchor}" font-size="18" font-family="${font(undefined, "note")}" fill="${C.muted}">${esc(t.t)}</text>`;
+        });
       } else {
         // A word people also wrote by hand prints like the others, marked only by the accent color;
         // the handwriting itself belongs to the ink layer.

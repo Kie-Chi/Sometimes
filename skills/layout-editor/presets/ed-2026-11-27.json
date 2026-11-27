@@ -86,22 +86,16 @@
         "id": "field",
         "type": "field",
         "box": [
-          480,
-          820,
-          380,
-          360
+          503,
+          842,
+          334,
+          317
         ],
         "props": {
-          "variant": "mixed",
-          "content": [
-            "words",
-            "glyphs"
-          ],
-          "mask": "circle",
-          "scale": "sqrt",
-          "palette": "accent-top",
-          "inkMode": "off",
-          "top": 8
+          "arrangement": "circle@1",
+          "params": {
+            "top": 8
+          }
         }
       },
       {

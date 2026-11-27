@@ -1,6 +1,8 @@
 import { fingerprint, type LintLayer, RECENT_EDITIONS, RULES } from "@sometimes/lint";
 import { createRandom } from "@sometimes/seed";
 import {
+  ARRANGEMENTS,
+  type ArrangementId,
   type Brief,
   backgroundLabel,
   brief as briefSchema,
@@ -9,6 +11,7 @@ import {
   DATE_STYLES,
   type Dataset,
   type DateStyleId,
+  DEFAULT_ARRANGEMENT,
   DEFAULT_DATE_STYLE,
   LIMITS,
   REQUIRED_TYPES,
@@ -41,7 +44,10 @@ export function describeComposition(comp: CompositionInput): string {
   for (const l of c.layers) {
     const box = resolveBox(l.box);
     const p = ("props" in l ? l.props : {}) as Record<string, unknown>;
-    if (l.type === "field") parts.push(`碎片场 ${p.variant ?? "mixed"}/${p.mask ?? "rect"} 在${where(box)}`);
+    if (l.type === "field")
+      parts.push(
+        `碎片场${ARRANGEMENTS[(p.arrangement as ArrangementId | undefined) ?? DEFAULT_ARRANGEMENT].label}在${where(box)}`,
+      );
     else if (l.type === "ink") parts.push(`叠写「${p.char}」${p.layout ?? "overlay"} 在${where(box)}`);
     else if (l.type === "headline")
       parts.push(`集句${p.direction === "v" ? "竖排" : "横排"} 在${where(box)}`);

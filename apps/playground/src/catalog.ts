@@ -1,8 +1,10 @@
-/** Cat head outline in unit coordinates, to demo the path mask. */
-const CAT_PATH =
-  "M0.14 0.36 L0.2 0.04 L0.4 0.24 Q0.5 0.2 0.6 0.24 L0.8 0.04 L0.86 0.36 Q0.99 0.62 0.84 0.84 Q0.5 1.04 0.16 0.84 Q0.01 0.62 0.14 0.36 Z";
-
-import { BACKGROUND_DEFS, type CompositionInput, DATE_STYLE_DEFS, DEFAULT_BACKGROUND } from "@sometimes/spec";
+import {
+  ARRANGEMENT_DEFS,
+  BACKGROUND_DEFS,
+  type CompositionInput,
+  DATE_STYLE_DEFS,
+  DEFAULT_BACKGROUND,
+} from "@sometimes/spec";
 
 type Layer = Omit<CompositionInput["layers"][number], "id" | "box">;
 interface Item {
@@ -15,12 +17,6 @@ interface Item {
   background?: CompositionInput["background"];
 }
 
-const field = (label: string, props: Record<string, unknown>): Item => ({
-  label,
-  w: 420,
-  h: 420,
-  layer: { type: "field", props } as Layer,
-});
 const t = (
   type: string,
   props: Record<string, unknown>,
@@ -39,18 +35,17 @@ const t = (
 /** Every component and its main style options, rendered with 300 fragments of demo data. */
 export const CATALOG: { title: string; items: Item[] }[] = [
   {
-    title: "field · 碎片场（词云是 cloud 变体）",
-    items: [
-      field("cloud", { variant: "cloud" }),
-      field("mixed · circle", { variant: "mixed", mask: "circle" }),
-      field("circle · accent-top", { variant: "cloud", mask: "circle", palette: "accent-top" }),
-      field("arch · kai", { variant: "cloud", mask: "arch", font: "kai@1" }),
-      field("glyph:月", { variant: "cloud", mask: "glyph:月" }),
-      field("path 猫", { variant: "mixed", mask: "path", path: CAT_PATH }),
-      field("muted · top 12", { variant: "cloud", palette: "muted", top: 12 }),
-      field("sizeRange 10–40 · log", { variant: "cloud", sizeRange: [10, 40], scale: "log" }),
-      field("inkMode off", { variant: "cloud", inkMode: "off", mask: "circle" }),
-    ],
+    title: "field · 碎片场排法",
+    items: ARRANGEMENT_DEFS.map((d) =>
+      t(
+        "field",
+        { arrangement: d.id, params: d.example.params },
+        d.example.box[0],
+        d.example.box[1],
+        d.label,
+        0.5,
+      ),
+    ),
   },
   {
     title: "date",
