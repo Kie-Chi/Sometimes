@@ -29,9 +29,6 @@ export interface BindDeps {
   clock?: Clock;
 }
 
-/** Defaults the editor fields fall back to when the composer uses a preset (FR-CP-6). */
-const EDITOR_DEFAULTS = { yi: "宜 慢慢写", ji: "忌 赶时间", rareNote: "今天的词都有人同写" };
-
 type Placement = { src: string; layer: string; bbox: number[] };
 type Row = typeof fragments.$inferSelect;
 type Headline = { text: string; src: string }[] | null;
@@ -39,13 +36,13 @@ type Headline = { text: string; src: string }[] | null;
 const reviewed = (date: string) =>
   and(eq(fragments.editionDate, date), eq(fragments.moderation, "pass"), isNull(fragments.deletedAt));
 
-async function editionDataset(db: Db, date: string) {
+async function editionDataset(db: Db, date: string, editor: LayoutSkill["editor"]) {
   const ed = await ensureEdition(db, date);
   const rows = await db.query.fragments.findMany({ where: reviewed(date), orderBy: fragments.receivedAt });
   const next = await ensureEdition(db, addDays(date, 1));
   const ds = datasetFrom(date, ed.seed, rows, {
     question: next.questionText ?? bankQuestion(next.no),
-    ...EDITOR_DEFAULTS,
+    ...editor,
   });
   return { ed, rows, next, ds };
 }
@@ -83,7 +80,7 @@ export async function bindAndPublish(deps: BindDeps, date: string): Promise<Bind
   const next = await ensureEdition(db, addDays(date, 1));
   const ds = datasetFrom(date, ed.seed, rows, {
     question: next.questionText ?? bankQuestion(next.no),
-    ...EDITOR_DEFAULTS,
+    ...deps.skill.editor,
   });
   await db
     .insert(bindingRuns)
@@ -209,7 +206,7 @@ function scrubText(doc: Doc, text: string, note: string): Doc {
  * publish revision n+1, switch the pointer and record the action.
  */
 export async function retract(
-  deps: Pick<BindDeps, "db" | "storage" | "stage" | "workDir">,
+  deps: Pick<BindDeps, "db" | "storage" | "stage" | "workDir" | "skill">,
   date: string,
   fragmentId: string,
   note: string,
@@ -239,7 +236,7 @@ export async function retract(
   });
   if (!comp) throw new Error(`no composition for ${date} r${ed.revision}`);
   await db.update(fragments).set({ moderation: "reject" }).where(eq(fragments.id, fragmentId));
-  const { rows, ds } = await editionDataset(db, date);
+  const { rows, ds } = await editionDataset(db, date, deps.skill.editor);
   const prev = ((run?.output as { headline?: Headline } | null)?.headline ?? null)?.filter(
     (h) => fragmentOf(h.src) !== fragmentId,
   );

@@ -21,11 +21,11 @@
         "box": [
           72,
           56,
-          64,
-          64
+          360,
+          30
         ],
         "props": {
-          "style": "seal"
+          "style": "corner"
         }
       },
       {
@@ -40,8 +40,6 @@
         "props": {
           "variant": "mixed",
           "mask": "arch",
-          "edge": "soft",
-          "dust": true,
           "top": 16,
           "font": "kai"
         }

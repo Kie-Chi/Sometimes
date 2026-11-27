@@ -8,7 +8,7 @@ export interface Measured {
   box: [number, number, number, number];
   /** Resolved font size for `fit` layers. */
   fs?: number;
-  /** Fields: bounds of the words and glyphs only (dots and micro text are texture). */
+  /** Fields: bounds of the words and glyphs only (dots are texture). */
   core?: [number, number, number, number];
 }
 
@@ -264,7 +264,7 @@ export function render(
       const out: Record<string, number> = {};
       const img = backdrop().getImageData(0, 0, cv.width, cv.height).data;
       for (const l of input.layers) {
-        if (!TEXTY.has(l.type) || l.type === "ink" || l.type === "hours") continue;
+        if (!TEXTY.has(l.type) || l.type === "ink") continue;
         const color = (C as unknown as Record<string, string>)[String(l.props.color ?? "ink")] ?? C.ink;
         const fg = hexLum(color);
         const [a, b, w, h] = l.box;

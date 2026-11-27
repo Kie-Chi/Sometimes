@@ -70,10 +70,7 @@
         ],
         "props": {
           "variant": "mixed",
-          "mask": "blob",
-          "irregularity": 0.4,
-          "edge": "soft",
-          "dust": true,
+          "mask": "circle",
           "top": 8
         }
       },

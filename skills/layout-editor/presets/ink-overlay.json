@@ -67,11 +67,9 @@
           "variant": "cloud",
           "content": [
             "words",
-            "glyphs",
-            "micro"
+            "glyphs"
           ],
-          "mask": "ellipse",
-          "dust": true,
+          "mask": "circle",
           "top": 6
         }
       },

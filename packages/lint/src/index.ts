@@ -60,7 +60,7 @@ export const RULES: [Rule, string][] = [
   ["L3", "文字组件互不重叠"],
   ["L4", `字号 ≥ ${MIN_FONT_SIZE}、文字旋转 ≤ ${MAX_TEXT_ROTATION}°`],
   ["L5", `文字对比度 ≥ ${MIN_CONTRAST}`],
-  ["L6", `图层 ≤ ${LIMITS.layers}、field ≤ ${LIMITS.fields}、custom ≤ ${LIMITS.customs}、不用线条分隔`],
+  ["L6", `图层 ≤ ${LIMITS.layers}、field ≤ ${LIMITS.fields}、custom ≤ ${LIMITS.customs}`],
   ["L7", `与近 ${RECENT_EDITIONS} 期不雷同`],
   ["L8", "每种碎片都有位置"],
   ["L9", "日期是全页最大的字"],
@@ -186,7 +186,7 @@ export function lint(input: LintInput): LintResult {
   const F = L.filter((l) => l.type === "field");
   for (const [id, c] of Object.entries(input.contrast))
     if (c < MIN_CONTRAST) add("L5", id, `背景对比度 ${c} < ${MIN_CONTRAST}`);
-  for (const t of T.filter((l) => l.type !== "ink" && l.type !== "hours"))
+  for (const t of T.filter((l) => l.type !== "ink"))
     for (const f of F) {
       const [ow, oh] = overlap(t.box, f.box);
       if (ow! > 40 && oh! > 20) add("L5", t.id, `落在碎片场 ${f.id} 上，文字下方有碎片`);
@@ -199,8 +199,6 @@ export function lint(input: LintInput): LintResult {
   if (customs.length > LIMITS.customs) add("L6", "-", `custom ${customs.length} > ${LIMITS.customs}`);
   for (const c of customs)
     if ((c.bytes ?? 0) > LIMITS.customBytes) add("L6", c.id, `custom ${c.bytes}B > ${LIMITS.customBytes}B`);
-  for (const l of L)
-    if (l.type === "shape" && (l.props.kind ?? "line") === "line") add("L6", l.id, "不用线条分隔版面");
 
   // L7
   let maxSimilarity = 0;
@@ -215,7 +213,7 @@ export function lint(input: LintInput): LintResult {
     add("L7", "-", `与「${similarTo}」版面相似度 ${(maxSimilarity * 100).toFixed(0)}%`);
 
   // L8
-  const kindName: Record<string, string> = { words: "词", glyphs: "手写字", micro: "句子" };
+  const kindName: Record<string, string> = { words: "词", glyphs: "手写字", sentences: "句子" };
   for (const k of input.coverage.missingKinds)
     add("L8", "-", `今天有${kindName[k] ?? k}，但没有任何碎片场承载`);
   if (input.coverage.lostChars.length)
@@ -242,7 +240,7 @@ export function lint(input: LintInput): LintResult {
     let top = 0;
     let topId = "";
     for (const l of T) {
-      if (l === date || l.type === "ink" || l.type === "hours") continue;
+      if (l === date || l.type === "ink") continue;
       const fs = fsOf(l);
       if (fs !== undefined && fs > top) [top, topId] = [fs, l.id];
     }
@@ -252,7 +250,7 @@ export function lint(input: LintInput): LintResult {
   }
 
   // L10: whitespace. Content is every layer's rendered bounds (a field counts its words and
-  // glyphs only; its dots and micro text are texture) on a 30px grid.
+  // glyphs only; its dots are texture) on a 30px grid.
   const area = (b: Box) => Math.max(0, b[2]) * Math.max(0, b[3]);
   const contentBox = (l: LintLayer) => measured[l.id]?.core ?? measured[l.id]?.box ?? l.box;
   const cols = Math.ceil(canvas.w / CELL);
@@ -304,7 +302,7 @@ export function lint(input: LintInput): LintResult {
     add(
       "L11",
       heroes.map((l) => l.id).join(","),
-      `主角太多：${heroes.map((l) => l.id).join("、")}。只留一个，其余缩小（集句字号 < ${HERO.headlineFs}、叠写边长 < ${HERO.inkSide}、碎片场用 dust）`,
+      `主角太多：${heroes.map((l) => l.id).join("、")}。只留一个，其余缩小（集句字号 < ${HERO.headlineFs}、叠写边长 < ${HERO.inkSide}、碎片场减小 top）`,
     );
 
   return {

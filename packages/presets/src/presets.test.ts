@@ -57,13 +57,15 @@ describe("presets", () => {
 
   it("promoted templates drop the day's text and refill it", () => {
     const doc = presets.find((p) => p.build(day).layers.some((l) => l.type === "text"))!.build(day);
-    doc.layers.push(
-      { id: "lab", type: "text", box: [36, 1220, 300, 40], props: { role: "label", text: "今日限定" } },
-      { id: "n", type: "stat", box: [400, 1220, 300, 40], props: { which: "contributors", label: "125 人" } },
-    );
+    doc.layers.push({
+      id: "lab",
+      type: "text",
+      box: [36, 1220, 300, 40],
+      props: { role: "label", text: "今日限定" },
+    });
     const t = templateFrom(doc, { id: "promo", name: "n", note: "x", from: "2026-11-27" });
     const body = JSON.stringify(t);
-    for (const s of [day.question, "今日限定", "125 人"]) expect(body).not.toContain(s);
+    for (const s of [day.question, "今日限定"]) expect(body).not.toContain(s);
     const built = fromTemplate(t).build(next);
     expect(composition.safeParse(built).success).toBe(true);
     const texts = built.layers.map((l) => ("props" in l ? (l.props as { text?: string }).text : undefined));

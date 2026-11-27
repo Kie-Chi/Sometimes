@@ -10,14 +10,13 @@ import {
 import {
   CANVAS,
   GRID,
-  IRREGULAR_MASKS,
   LIMITS,
   MAX_TEXT_ROTATION,
   MIN_CONTRAST,
   MIN_FONT_SIZE,
   SAFE_MARGIN,
 } from "@sometimes/spec";
-import type { Preset } from "./index";
+import type { EditorText, Preset } from "./index";
 
 /** A layout skill: the editor's style guide and its example layouts (skills/<name>/). */
 export interface LayoutSkill {
@@ -25,7 +24,17 @@ export interface LayoutSkill {
   description: string;
   /** SKILL.md body with every {PLACEHOLDER} filled. */
   guide: string;
+  /** Editor lines a preset uses when no model writes them (editor.json). */
+  editor: Omit<EditorText, "question">;
   presets: Preset[];
+}
+
+/** Check editor.json; `source` names it in errors. */
+export function parseEditor(raw: unknown, source: string): LayoutSkill["editor"] {
+  const e = raw as Partial<LayoutSkill["editor"]>;
+  for (const k of ["yi", "ji", "rareNote"] as const)
+    if (typeof e?.[k] !== "string" || !e[k]) throw new Error(`${source}: missing "${k}"`);
+  return { yi: e.yi!, ji: e.ji!, rareNote: e.rareNote! };
 }
 
 const pct = (v: number) => `${Math.round(v * 100)}%`;
@@ -52,7 +61,6 @@ export const GUIDE_VALUES: Record<string, string> = {
   "CANVAS.h": String(CANVAS.h),
   "GRID.cell": String(GRID.cell),
   "LIMITS.layers": String(LIMITS.layers),
-  IRREGULAR_MASKS: IRREGULAR_MASKS.join("、"),
 };
 
 const PLACEHOLDER = /\{([A-Z][A-Za-z_]*(?:\.[A-Za-z_]+)?)\}/g;
@@ -67,7 +75,7 @@ export function fillGuide(text: string, source: string): string {
 }
 
 /** Split SKILL.md into its frontmatter (name, description) and filled body. */
-export function parseSkill(md: string, source: string): Omit<LayoutSkill, "presets"> {
+export function parseSkill(md: string, source: string): Omit<LayoutSkill, "presets" | "editor"> {
   const m = /^---\n([\s\S]*?)\n---\n([\s\S]*)$/.exec(md.replace(/\r\n/g, "\n"));
   if (!m) throw new Error(`${source}: missing frontmatter`);
   const meta = new Map(

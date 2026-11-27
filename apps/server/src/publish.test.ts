@@ -115,6 +115,7 @@ describe("binding and publishing", () => {
         storage: t.storage,
         stage: async () => stage,
         workDir: await mkdtemp(join(tmpdir(), "bind-")),
+        skill,
       },
       D,
       id,
@@ -180,7 +181,7 @@ describe("presets from LAYOUT_SKILL_DIR", () => {
     const shipped = loadConfig({}).LAYOUT_SKILL_DIR;
     const dir = await mkdtemp(join(tmpdir(), "skill-"));
     await mkdir(join(dir, "presets"));
-    await copyFile(join(shipped, "SKILL.md"), join(dir, "SKILL.md"));
+    for (const f of ["SKILL.md", "editor.json"]) await copyFile(join(shipped, f), join(dir, f));
     const any = JSON.parse(await readFile(join(shipped, "presets", "moon-vertical.json"), "utf8"));
     await writeFile(join(dir, "presets", "only-here.json"), JSON.stringify({ ...any, id: "only-here" }));
     const date = "2026-11-30";

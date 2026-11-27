@@ -15,7 +15,7 @@ function dataset(cfg: BindConfig): Dataset {
   const ds = cfg.dataset;
   const headline = cfg.headline ?? [];
   const used = new Set(headline.map((h) => h.src));
-  // Sentences outside today's headline go to the micro-text fields (FR-CL-7, L8).
+  // Sentences outside today's headline become dots in the fragment fields (FR-CL-7, L8).
   const sentences = ds.fragments
     .filter((f) => f.type === "sentence" && !used.has(f.id))
     .map((f) => ({ src: f.id, contributor: f.contributor, text: f.text! }));

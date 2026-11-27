@@ -14,8 +14,7 @@
   "dependencies": {
     "@sometimes/seed": "workspace:*",
     "@sometimes/spec": "workspace:*",
-    "@sometimes/strokes": "workspace:*",
-    "simplex-noise": "^4.0.3"
+    "@sometimes/strokes": "workspace:*"
   },
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",

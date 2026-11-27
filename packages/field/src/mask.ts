@@ -1,4 +1,3 @@
-import type { Random } from "@sometimes/seed";
 import type { ShapeMaskName } from "@sometimes/spec";
 
 /** Alpha raster of a shape, `w * h` bytes, row-major; > 127 means inside. */
@@ -61,20 +60,13 @@ export function canvasRasterizer(
 export interface MaskSpec {
   mask: string;
   path?: string | undefined;
-  irregularity?: number | undefined;
 }
 
 /**
- * Mask as a grid of `gw x gh` cells (1 = inside). Geometric masks and blobs are evaluated at cell
- * centers; glyph and path masks are rasterized at grid resolution.
+ * Mask as a grid of `gw x gh` cells (1 = inside). Geometric masks are evaluated at cell centers;
+ * glyph and path masks are rasterized at grid resolution.
  */
-export function buildMask(
-  spec: MaskSpec,
-  gw: number,
-  gh: number,
-  random: Random,
-  raster?: Rasterizer,
-): Uint8Array {
+export function buildMask(spec: MaskSpec, gw: number, gh: number, raster?: Rasterizer): Uint8Array {
   const out = new Uint8Array(gw * gh);
   const fromAlpha = (a: Alpha) => {
     for (let i = 0; i < out.length; i++) out[i] = a[i]! > 127 ? 1 : 0;
@@ -86,7 +78,8 @@ export function buildMask(
       spec.mask === "path" ? raster.path(spec.path ?? "", gw, gh) : raster.glyph(spec.mask.slice(6), gw, gh),
     );
   }
-  const inside = shapeTest(spec, random);
+  const inside = SHAPES[spec.mask as ShapeMaskName];
+  if (!inside) throw new Error(`unknown field mask "${spec.mask}"`);
   for (let r = 0; r < gh; r++)
     for (let c = 0; c < gw; c++) out[r * gw + c] = inside((c + 0.5) / gw, (r + 0.5) / gh, gw / gh) ? 1 : 0;
   return out;
@@ -98,40 +91,16 @@ type PointTest = (u: number, v: number, aspect: number) => boolean;
  * Point test of every shape declared in @sometimes/spec's MASKS (unit coordinates; `aspect` = w / h
  * of the box). A declared shape without a test here fails to compile.
  */
-const SHAPES: Record<ShapeMaskName, (spec: MaskSpec, random: Random) => PointTest> = {
-  rect: () => () => true,
-  circle: () => (u, v, a) => {
-    const r = Math.min(a, 1) / 2;
-    return Math.hypot((u - 0.5) * a, v - 0.5) <= r;
-  },
-  ellipse: () => (u, v) => (u - 0.5) ** 2 / 0.25 + (v - 0.5) ** 2 / 0.25 <= 1,
-  diamond: () => (u, v) => Math.abs(u - 0.5) * 2 + Math.abs(v - 0.5) * 2 <= 1,
+const SHAPES: Record<ShapeMaskName, PointTest> = {
+  rect: () => true,
+  // As large as the box allows.
+  circle: (u, v, a) => Math.hypot((u - 0.5) * a, v - 0.5) <= Math.min(a, 1) / 2,
   // Semicircle on top of a rectangle; the radius is half the width.
-  arch: () => (u, v, a) => {
+  arch: (u, v, a) => {
     const r = a / 2;
-    const y = v;
-    return y >= r || Math.hypot((u - 0.5) * a, y - r) <= r;
-  },
-  blob: (spec, random) => {
-    const amp = (spec.irregularity ?? 0.4) * 0.28;
-    const harmonics = [2, 3, 4, 5, 7].map(
-      (k) => [k, random() * Math.PI * 2, ((random() * 0.7 + 0.3) / k) * 2] as const,
-    );
-    const radius = (t: number) =>
-      1 + (amp * harmonics.reduce((s, [k, ph, a]) => s + a * Math.sin(k * t + ph), 0)) / 1.6;
-    return (u, v) => {
-      const dx = (u - 0.5) / 0.44;
-      const dy = (v - 0.5) / 0.44;
-      return Math.hypot(dx, dy) <= radius(Math.atan2(dy, dx));
-    };
+    return v >= r || Math.hypot((u - 0.5) * a, v - r) <= r;
   },
 };
-
-function shapeTest(spec: MaskSpec, random: Random): PointTest {
-  const shape = SHAPES[spec.mask as ShapeMaskName];
-  if (!shape) throw new Error(`unknown field mask "${spec.mask}"`);
-  return shape(spec, random);
-}
 
 /** Summed-area table for O(1) "how many cells of this rect are inside the mask". */
 export function integral(

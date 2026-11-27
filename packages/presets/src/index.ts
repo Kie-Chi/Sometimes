@@ -1,6 +1,6 @@
 import { type CompositionInput, composition } from "@sometimes/spec";
 
-export { fillGuide, GUIDE_VALUES, type LayoutSkill, parseSkill } from "./skill";
+export { fillGuide, GUIDE_VALUES, type LayoutSkill, parseEditor, parseSkill } from "./skill";
 
 export interface EditorText {
   question: string;
@@ -42,7 +42,7 @@ export function templateFrom(doc: CompositionInput, meta: Omit<PresetTemplate, "
       const slot = SLOT[props.role as string];
       if (!slot) return []; // free labels are the day's words; drop them
       props.text = `{{${slot}}}`;
-    } else if (l.type === "stat") delete props.label;
+    }
     return [{ ...l, props }];
   });
   return { ...meta, doc: { ...doc, layers } as CompositionInput };

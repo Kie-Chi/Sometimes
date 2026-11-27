@@ -285,9 +285,6 @@ importers:
       '@sometimes/strokes':
         specifier: workspace:*
         version: link:../strokes
-      simplex-noise:
-        specifier: ^4.0.3
-        version: 4.0.3
     devDependencies:
       '@napi-rs/canvas':
         specifier: ^1.2.1

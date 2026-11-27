@@ -46,10 +46,8 @@
         "box": [72, 760, 280, 220],
         "props": {
           "variant": "mixed",
-          "content": ["words", "glyphs", "micro"],
-          "mask": "ellipse",
-          "edge": "soft",
-          "dust": true,
+          "content": ["words", "glyphs"],
+          "mask": "circle",
           "top": 6,
           "sizeRange": [20, 30],
           "palette": "mono",

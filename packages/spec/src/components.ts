@@ -17,7 +17,7 @@ const dir = z.enum(["h", "v"]);
 
 /** Component-specific props (without the shared style props). */
 export const componentProps = {
-  mark: z.object({ style: z.enum(["rule", "corner", "seal", "spine"]).optional() }),
+  mark: z.object({ style: z.enum(["rule", "corner"]).optional() }),
   date: z.object({
     style: z.enum(["giant", "stack", "vertical", "ring"]).optional(),
     numerals: z.enum(["arabic", "cn"]).optional(),
@@ -28,50 +28,39 @@ export const componentProps = {
   }),
   almanac: z.object({
     direction: dir.optional(),
-    style: z.enum(["plain", "boxed"]).optional(),
     fields: z
-      .array(z.enum(["lunar", "ganzhi", "jieqi", "sun"]))
+      .array(z.enum(["lunar", "ganzhi", "jieqi"]))
       .min(1)
       .optional(),
   }),
   headline: z.object({
-    layout: z.enum(["stack", "flow", "scatter"]).optional(),
+    layout: z.enum(["stack", "flow"]).optional(),
     direction: dir.optional(),
-    credit: z.enum(["count", "dots", "none"]).optional(),
-    emphasis: z.enum(["none", "first", "last"]).optional(),
+    credit: z.enum(["count", "none"]).optional(),
   }),
   field: fieldProps,
   ink: z.object({
     char: singleChar,
-    layout: z.enum(["overlay", "fan", "grid"]).optional(),
+    layout: z.enum(["overlay", "grid"]).optional(),
     caption: z.boolean().optional(),
   }),
   text: z.object({
     role: z.enum(["yi", "ji", "note", "label"]),
     text: text(LIMITS.noteChars),
-    badge: z.enum(["circle", "square", "none"]).optional(),
     direction: dir.optional(),
   }),
-  stat: z.object({
-    which: z.enum(["fragments", "contributors", "sites", "glyphs"]),
-    style: z.enum(["number", "tally"]).optional(),
-    label: text(LIMITS.noteChars).optional(),
-  }),
-  hours: z.object({ style: z.enum(["bars", "ring", "line"]).optional() }),
   shape: z.object({
-    kind: z.enum(["line", "circle", "rect", "arc", "dots"]),
+    kind: z.enum(["circle", "rect", "arc", "dots"]),
     stroke: colorRole.optional(),
     fill: colorRole.optional(),
     width: z.number().min(0.5).max(40).optional(),
-    dash: z.array(z.number().positive()).max(4).optional(),
     gap: z.number().min(4).max(200).optional(),
   }),
   custom: z.object({}),
   question: z.object({
     text: text(LIMITS.questionChars),
-    /** foot: one quiet line at the bottom, no label. */
-    style: z.enum(["bar", "card", "vertical", "stamp", "foot"]).optional(),
-    stats: z.boolean().optional(),
+    /** foot (default): one quiet line, no label; vertical: a labelled column. */
+    style: z.enum(["foot", "vertical"]).optional(),
   }),
 } as const;
 
@@ -85,12 +74,10 @@ export const COMPONENT_PURPOSE: Record<ComponentType, string> = {
   almanac: "Lunar date, year and solar term on its first day; optional, most days leave it out",
   headline: "Collected headline: verbatim pieces from different contributors",
   field:
-    "Fragment field (the word cloud is its 'cloud' variant): every approved fragment has a place. dust: true shows only the top words as text and every other fragment as a faint dot, for a small, airy field",
+    "Fragment field (the word cloud is its 'cloud' variant): the top words as text, every other fragment as a faint dot inside the shape, so every approved fragment has a place",
   ink: "Overlay of every handwritten copy of one character",
   text: "Short editor line (yi / ji / note / label), at most 16 characters",
-  stat: "A single number about today's page; optional, rarely needed",
-  hours: "Submissions per hour over 24 hours; optional, rarely needed",
-  shape: "Circle, rect, arc or dot grid in theme colors (no lines used as dividers)",
+  shape: "Circle, rect, arc or dot grid in theme colors",
   custom: "Decorative graphic drawn by the editor (restricted SVG, no text), rasterized server-side",
   question: "Tomorrow's question, at most 24 characters; style foot keeps it to one quiet line",
 };
@@ -104,7 +91,7 @@ function layerSchemas<M extends Mode>(mode: M) {
   const style = z.object({ ...commonStyle, size: size.optional() });
   const make = <T extends Exclude<ComponentType, "field" | "custom">>(type: T) =>
     z.object({ ...base, type: z.literal(type), props: style.extend(componentProps[type].shape) });
-  const propsOptional = <T extends "mark" | "date" | "almanac" | "headline" | "hours">(type: T) =>
+  const propsOptional = <T extends "mark" | "date" | "almanac" | "headline">(type: T) =>
     z.object({ ...base, type: z.literal(type), props: style.extend(componentProps[type].shape).default({}) });
   const field = z.object({
     ...base,
@@ -133,8 +120,6 @@ function layerSchemas<M extends Mode>(mode: M) {
     field,
     make("ink"),
     make("text"),
-    make("stat"),
-    propsOptional("hours"),
     make("shape"),
     custom,
     make("question"),

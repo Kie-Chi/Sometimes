@@ -1,4 +1,5 @@
 import { flipImages, openStage, type Stage } from "@sometimes/binder";
+import { loadSkill } from "@sometimes/presets/node";
 import { loadConfig } from "./config";
 import { openDb } from "./db";
 import { backfillFlips, closeReport, issueSite, openReports, revokeSite } from "./ops";
@@ -38,7 +39,13 @@ try {
     if (!date || !id || !note) throw new Error("usage: retract <date> <fragmentId> --note <text>");
     const storage = new LocalStorage(config.STORAGE_DIR, config.CDN_BASE);
     const res = await retract(
-      { db, storage, workDir: config.WORK_DIR, stage: async () => (stage = await openStage()) },
+      {
+        db,
+        storage,
+        workDir: config.WORK_DIR,
+        skill: loadSkill(config.LAYOUT_SKILL_DIR),
+        stage: async () => (stage = await openStage()),
+      },
       date,
       id,
       note,

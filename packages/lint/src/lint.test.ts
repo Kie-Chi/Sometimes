@@ -66,7 +66,7 @@ describe("lint", () => {
     expect(
       rules({
         ...base,
-        coverage: { missingKinds: ["micro"], lostChars: ["冷"], uncoveredContributors: ["a"] },
+        coverage: { missingKinds: ["sentences"], lostChars: ["冷"], uncoveredContributors: ["a"] },
       }),
     ).toEqual(["L8", "L8", "L8"]);
   });
@@ -79,13 +79,6 @@ describe("lint", () => {
       props: { kind: "circle" },
     }));
     expect(rules({ ...base, layers: [...layers, ...pad] })).toEqual(["L6"]);
-    const line = {
-      id: "rule",
-      type: "shape",
-      box: [72, 1340, 600, 4] as LintLayer["box"],
-      props: { kind: "line" },
-    };
-    expect(rules({ ...base, layers: [...layers, line] })).toEqual(["L6"]);
     const sized = (date: number, fs: number) => ({
       ...base,
       measured: { ...base.measured, date: { box: layers[1]!.box, fs: date }, head: { box: head, fs } },
@@ -105,8 +98,8 @@ describe("lint", () => {
       ...base,
       layers: [
         ...layers,
-        { id: "x", type: "stat", box: [570, 110, 290, 690] as LintLayer["box"], props: {} },
-        { id: "y", type: "stat", box: [640, 820, 220, 220] as LintLayer["box"], props: {} },
+        { id: "x", type: "shape", box: [570, 110, 290, 690] as LintLayer["box"], props: { kind: "rect" } },
+        { id: "y", type: "shape", box: [640, 820, 220, 220] as LintLayer["box"], props: { kind: "rect" } },
       ],
       measured: { ...base.measured, head: { box: head, fs: 30 } },
     };

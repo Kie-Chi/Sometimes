@@ -29,7 +29,7 @@ const A = {
       id: "field",
       type: "field",
       box: [36, 450, 440, 760],
-      props: { variant: "mixed", mask: "blob", irregularity: 0.45, edge: "soft" },
+      props: { variant: "mixed", mask: "arch" },
     },
     {
       id: "yi",
@@ -72,10 +72,8 @@ describe("composition", () => {
     ],
     ["multi-char glyph mask", { id: "x", type: "field", box: [0, 0, 9, 9], props: { mask: "glyph:月亮" } }],
     ["path mask without path", { id: "x", type: "field", box: [0, 0, 9, 9], props: { mask: "path" } }],
-    [
-      "irregularity on circle",
-      { id: "x", type: "field", box: [0, 0, 9, 9], props: { mask: "circle", irregularity: 1 } },
-    ],
+    ["removed mask", { id: "x", type: "field", box: [0, 0, 9, 9], props: { mask: "blob" } }],
+    ["removed component", { id: "x", type: "stat", box: [0, 0, 9, 9], props: { which: "sites" } }],
     [
       "path with markup",
       { id: "x", type: "field", box: [0, 0, 9, 9], props: { mask: "path", path: "<script>" } },
@@ -87,7 +85,7 @@ describe("composition", () => {
     ["inverted sizeRange", { id: "x", type: "field", box: [0, 0, 9, 9], props: { sizeRange: [60, 20] } }],
     [
       "non-theme color",
-      { id: "x", type: "shape", box: [0, 0, 9, 9], props: { kind: "line", stroke: "#ff0000" } },
+      { id: "x", type: "shape", box: [0, 0, 9, 9], props: { kind: "rect", stroke: "#ff0000" } },
     ],
     ["oversized custom svg", { id: "x", type: "custom", box: [0, 0, 9, 9], svg: "x".repeat(16 * 1024 + 1) }],
     ["uppercase id", { id: "Head", type: "mark", box: [0, 0, 9, 9] }],
@@ -181,10 +179,10 @@ describe("field data and strokes", () => {
       items: [
         { k: "word", t: "困", x: 210, y: 300, size: 120, ink: "inks/56F0.json", n: 38 },
         { k: "glyph", x: 330, y: 140, size: 34, strokes: "strokes/frg_Hd3/0.json", src: ["frg_Hd3"] },
-        { k: "micro", d: "M12 40 C 80 10, 160 70, 240 30", t: "下班路上看见月亮", src: ["frg_A1"] },
+        { k: "dust", p: [12, 40, 80, 10], src: ["frg_A1", "frg_A2 frg_A3"] },
       ],
     });
-    expect(d.items[0]).toMatchObject({ rot: 0, op: 1 });
+    expect(d.items[0]).toMatchObject({ op: 1 });
   });
 
   it("validates strokes@1 shape", () => {
@@ -215,14 +213,12 @@ describe("listComponents", () => {
       "field",
       "ink",
       "text",
-      "stat",
-      "hours",
       "shape",
       "custom",
       "question",
     ]);
     const field = cat.components.find((c) => c.type === "field")!;
-    expect(JSON.stringify(field.props)).toContain("ragged");
+    expect(JSON.stringify(field.props)).toContain("arch");
     expect(() => JSON.stringify(cat)).not.toThrow();
   });
 });

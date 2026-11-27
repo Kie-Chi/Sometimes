@@ -4,20 +4,15 @@
  * are not shapes.
  */
 export interface MaskDef {
-  /** Whether the `irregularity` prop roughens this shape. */
-  irregular: boolean;
+  /** What the shape is, as the editor reads it. */
+  label: string;
 }
 
 export const MASKS = {
-  rect: { irregular: false },
-  circle: { irregular: false },
-  ellipse: { irregular: false },
-  diamond: { irregular: false },
-  arch: { irregular: false },
-  blob: { irregular: true },
+  rect: { label: "矩形" },
+  circle: { label: "圆" },
+  arch: { label: "拱" },
 } as const satisfies Record<string, MaskDef>;
 
 export type ShapeMaskName = keyof typeof MASKS;
 export const SHAPE_MASKS = Object.keys(MASKS) as [ShapeMaskName, ...ShapeMaskName[]];
-/** Shapes the `irregularity` prop applies to. */
-export const IRREGULAR_MASKS = SHAPE_MASKS.filter((m) => MASKS[m].irregular);

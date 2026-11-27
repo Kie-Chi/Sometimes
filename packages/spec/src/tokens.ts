@@ -46,14 +46,4 @@ export type FontFamily = (typeof FONT_FAMILIES)[number];
 export const REQUIRED_TYPES = ["mark", "date", "field", "question"] as const;
 
 /** Component types whose content is readable text (L3/L4/L5 apply). */
-export const TEXT_TYPES = [
-  "mark",
-  "date",
-  "almanac",
-  "headline",
-  "text",
-  "stat",
-  "question",
-  "ink",
-  "hours",
-] as const;
+export const TEXT_TYPES = ["mark", "date", "almanac", "headline", "text", "question", "ink"] as const;

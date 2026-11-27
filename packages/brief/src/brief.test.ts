@@ -46,7 +46,7 @@ describe("brief", () => {
     const b = buildBrief(ds, { guide, recent, headline: null });
     expect(b.recent).toHaveLength(3);
     expect(b.recent[0]!.fingerprint).toHaveLength(60);
-    expect(b.recent[0]!.summary).toMatch(/宣纸主题，墨流，.*碎片场 mixed\/blob/);
+    expect(b.recent[0]!.summary).toMatch(/宣纸主题，墨流，.*碎片场 mixed\/circle/);
     expect(b.headline).toBeNull();
     expect(describeComposition(preset("night-cloud").build(ds.editor))).toMatch(/^夜主题，星空/);
   });

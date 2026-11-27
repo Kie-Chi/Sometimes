@@ -1,5 +1,8 @@
 {
-  "canvas": { "w": 900, "h": 1500 },
+  "canvas": {
+    "w": 900,
+    "h": 1500
+  },
   "theme": {
     "preset": "paper",
     "paper": "#f3efe6",
@@ -7,14 +10,29 @@
     "accent": "#98412d",
     "muted": "#625c53"
   },
-  "background": { "generator": "plain@1", "params": {} },
+  "background": {
+    "generator": "plain@1",
+    "params": {}
+  },
   "layers": [
-    { "id": "mark", "type": "mark", "box": [64, 56, 400, 32], "props": { "style": "corner" } },
+    {
+      "id": "mark",
+      "type": "mark",
+      "box": [64, 56, 400, 32],
+      "props": {
+        "style": "corner"
+      }
+    },
     {
       "id": "date",
       "type": "date",
       "box": [420, 135, 416, 340],
-      "props": { "size": 320, "style": "giant", "numerals": "arabic", "align": "end" }
+      "props": {
+        "size": 320,
+        "style": "giant",
+        "numerals": "arabic",
+        "align": "end"
+      }
     },
     {
       "id": "head",
@@ -25,8 +43,7 @@
         "size": 46,
         "layout": "stack",
         "direction": "h",
-        "credit": "none",
-        "emphasis": "last"
+        "credit": "none"
       }
     },
     {
@@ -35,19 +52,13 @@
       "box": [510, 1040, 310, 240],
       "props": {
         "variant": "mixed",
-        "content": ["words", "glyphs", "micro"],
-        "mask": "ellipse",
-        "edge": "soft",
-        "packing": "loose",
-        "angles": [0],
+        "content": ["words", "glyphs"],
+        "mask": "circle",
         "scale": "sqrt",
         "sizeRange": [20, 32],
-        "font": "mixed",
-        "weight": "regular",
         "palette": "mono",
         "inkMode": "overlay",
-        "top": 6,
-        "dust": true
+        "top": 6
       },
       "field": {
         "box": [310, 240],
@@ -271,12 +282,14 @@
             "x": 156,
             "y": 120,
             "size": 32,
-            "rot": 0,
             "op": 0.8,
             "font": "kai",
             "weight": 700,
             "fill": "ink",
-            "ink": { "char": "冷", "count": 28 },
+            "ink": {
+              "char": "冷",
+              "count": 28
+            },
             "n": 33,
             "src": [
               "frg_0020",
@@ -320,7 +333,6 @@
             "x": 196.9,
             "y": 110.9,
             "size": 30.2,
-            "rot": 0,
             "op": 0.65,
             "font": "serif",
             "weight": 400,
@@ -359,7 +371,6 @@
             "x": 141.1,
             "y": 80.4,
             "size": 27.8,
-            "rot": 0,
             "op": 0.483,
             "font": "serif",
             "weight": 400,
@@ -388,7 +399,6 @@
             "x": 104.6,
             "y": 126.1,
             "size": 27.2,
-            "rot": 0,
             "op": 0.45,
             "font": "kai",
             "weight": 400,
@@ -415,7 +425,6 @@
             "x": 184,
             "y": 161.5,
             "size": 27.2,
-            "rot": 0,
             "op": 0.45,
             "font": "sans",
             "weight": 400,
@@ -441,7 +450,6 @@
             "x": 132.7,
             "y": 167.6,
             "size": 24.8,
-            "rot": 0,
             "op": 0.82,
             "strokes": [
               [
@@ -488,7 +496,6 @@
             "x": 193.6,
             "y": 63.9,
             "size": 24.8,
-            "rot": 0,
             "op": 0.82,
             "strokes": [
               [
@@ -521,7 +528,6 @@
             "x": 237.8,
             "y": 117.8,
             "size": 24.8,
-            "rot": 0,
             "op": 0.82,
             "strokes": [
               [
@@ -562,7 +568,6 @@
             "x": 87.2,
             "y": 86.4,
             "size": 24.8,
-            "rot": 0,
             "op": 0.82,
             "strokes": [
               [
@@ -597,7 +602,6 @@
             "x": 90,
             "y": 165.9,
             "size": 24.8,
-            "rot": 0,
             "op": 0.82,
             "strokes": [
               [
@@ -638,7 +642,6 @@
             "x": 236.9,
             "y": 154.4,
             "size": 24.8,
-            "rot": 0,
             "op": 0.82,
             "strokes": [
               [
@@ -686,7 +689,6 @@
             "x": 149.3,
             "y": 42.8,
             "size": 22.1,
-            "rot": 0,
             "op": 0.9,
             "font": "serif",
             "weight": 400,
@@ -700,7 +702,6 @@
             "x": 246.7,
             "y": 65,
             "size": 26.9,
-            "rot": 0,
             "op": 0.433,
             "font": "serif",
             "weight": 400,
@@ -727,7 +728,11 @@
       "id": "q",
       "type": "question",
       "box": [72, 1392, 760, 44],
-      "props": { "size": 24, "text": "明天想听你说：你在等什么？", "style": "foot" }
+      "props": {
+        "size": 24,
+        "text": "明天想听你说：你在等什么？",
+        "style": "foot"
+      }
     }
   ],
   "seed": "public|2026-12-06|300",
@@ -746,14 +751,35 @@
     },
     "almanac": {
       "weekday": 7,
-      "lunar": { "yearGanzhi": "丙午", "zodiac": "马", "month": "十月", "day": "廿八" },
-      "jieqi": { "current": "小雪", "dayIndex": 15 },
-      "sun": { "rise": "2026-12-06T07:21:00+08:00", "set": "2026-12-06T16:49:00+08:00", "place": "北京" }
+      "lunar": {
+        "yearGanzhi": "丙午",
+        "zodiac": "马",
+        "month": "十月",
+        "day": "廿八"
+      },
+      "jieqi": {
+        "current": "小雪",
+        "dayIndex": 15
+      },
+      "sun": {
+        "rise": "2026-12-06T07:21:00+08:00",
+        "set": "2026-12-06T16:49:00+08:00",
+        "place": "北京"
+      }
     },
     "headline": [
-      { "src": "frg_0003", "text": "今天的咖啡" },
-      { "src": "frg_000c", "text": "是橘子味的" },
-      { "src": "frg_A1", "text": "忽然原谅了今天" }
+      {
+        "src": "frg_0003",
+        "text": "今天的咖啡"
+      },
+      {
+        "src": "frg_000c",
+        "text": "是橘子味的"
+      },
+      {
+        "src": "frg_A1",
+        "text": "忽然原谅了今天"
+      }
     ],
     "inks": {
       "冷": {
@@ -1527,7 +1553,12 @@
         ]
       }
     },
-    "stats": { "fragments": 300, "contributors": 125, "sites": 15, "glyphs": 45 },
+    "stats": {
+      "fragments": 300,
+      "contributors": 125,
+      "sites": 15,
+      "glyphs": 45
+    },
     "hours": [0, 0, 0, 0, 0, 1, 5, 6, 13, 16, 26, 43, 43, 33, 18, 31, 28, 20, 2, 6, 3, 3, 1, 2]
   }
 }

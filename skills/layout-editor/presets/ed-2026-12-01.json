@@ -55,7 +55,6 @@
           "layout": "stack",
           "direction": "v",
           "credit": "none",
-          "emphasis": "last",
           "font": "kai",
           "size": 44
         }
@@ -73,23 +72,13 @@
           "variant": "mixed",
           "content": [
             "words",
-            "glyphs",
-            "micro"
+            "glyphs"
           ],
           "mask": "arch",
-          "edge": "hard",
-          "packing": "tight",
-          "angles": [
-            0
-          ],
           "scale": "sqrt",
-          "font": "mixed",
-          "weight": "contrast",
           "palette": "accent-top",
           "inkMode": "overlay",
-          "flow": -90,
           "glyphSize": 0.8,
-          "dust": true,
           "top": 10
         }
       },

@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { charCount, fontFamily } from "./common";
-import { IRREGULAR_MASKS, SHAPE_MASKS } from "./masks";
+import { SHAPE_MASKS } from "./masks";
 
-export const FIELD_VARIANTS = ["cloud", "mixed", "scatter"] as const;
-export const FIELD_CONTENT = ["words", "glyphs", "micro"] as const;
+export const FIELD_VARIANTS = ["cloud", "mixed"] as const;
+/** Kinds shown as text or handwriting; every other fragment is a dot. */
+export const FIELD_CONTENT = ["words", "glyphs"] as const;
 
 export const fieldMask = z.union([
   z.enum(SHAPE_MASKS),
@@ -30,37 +31,21 @@ export const fieldProps = z
       .optional(),
     mask: fieldMask.default("rect"),
     path: unitPath.optional(),
-    irregularity: z.number().min(0).max(1).optional(),
-    edge: z.enum(["hard", "soft", "ragged"]).optional(),
-    packing: z.enum(["tight", "loose"]).optional(),
-    angles: z.array(z.number().min(-90).max(90)).min(1).max(8).optional(),
     scale: z.enum(["linear", "sqrt", "log", "pow"]).optional(),
     sizeRange: z
       .tuple([z.number().min(6).max(400), z.number().min(6).max(400)])
       .refine(([a, b]) => a <= b, { message: "min must not exceed max" })
       .optional(),
-    font: z.union([fontFamily, z.literal("mixed")]).optional(),
-    weight: z.enum(["regular", "bold", "contrast"]).optional(),
+    font: fontFamily.optional(),
     palette: z.enum(["mono", "accent-top", "muted"]).optional(),
     inkMode: z.enum(["overlay", "off"]).optional(),
-    density: z.number().min(0).max(1).optional(),
-    flow: z.number().min(-180).max(180).optional(),
-    tilt: z.number().min(0).max(30).optional(),
     glyphSize: z.number().min(0.3).max(3).optional(),
-    /** Most frequent words shown as text (rare words aside). */
-    top: z.number().int().min(3).max(60).optional(),
-    /** Every fragment not shown as text becomes a faint dot, so a few words carry the field. */
-    dust: z.boolean().optional(),
+    /** Most frequent words shown as text (one rare word aside); the rest are dots. */
+    top: z.number().int().min(3).max(40).optional(),
   })
   .superRefine((p, ctx) => {
     if (p.mask === "path" && !p.path)
       ctx.addIssue({ code: "custom", path: ["path"], message: 'mask "path" needs a path' });
-    if (p.irregularity !== undefined && !(IRREGULAR_MASKS as string[]).includes(p.mask))
-      ctx.addIssue({
-        code: "custom",
-        path: ["irregularity"],
-        message: `irregularity only applies to mask ${IRREGULAR_MASKS.map((m) => `"${m}"`).join(", ")}`,
-      });
   });
 export type FieldProps = z.input<typeof fieldProps>;
 
@@ -76,12 +61,10 @@ export const fieldItem = z.discriminatedUnion("k", [
     x: z.number(),
     y: z.number(),
     size: z.number().positive(),
-    rot: z.number().default(0),
     op: z.number().min(0).max(1).default(1),
     font: fontFamily.optional(),
     weight: z.number().int().min(100).max(900).optional(),
     fill: z.enum(["ink", "accent", "muted"]).optional(),
-    vertical: z.boolean().optional(),
     ink: z.union([z.string(), z.object({ char: z.string(), count: z.number().int().positive() })]).optional(),
     n: z.number().int().positive().optional(),
     src: srcList.optional(),
@@ -91,15 +74,8 @@ export const fieldItem = z.discriminatedUnion("k", [
     x: z.number(),
     y: z.number(),
     size: z.number().positive(),
-    rot: z.number().default(0),
     op: z.number().min(0).max(1).default(1),
     strokes: strokesRef,
-    src: srcList,
-  }),
-  z.object({
-    k: z.literal("micro"),
-    d: z.string().min(1),
-    t: z.string().min(1),
     src: srcList,
   }),
   /** Dots for fragments not shown as text: `p` is flat [x, y, …]; `src[i]` holds dot i's ids, space-separated. */

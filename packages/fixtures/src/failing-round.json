@@ -51,10 +51,7 @@
         "box": [520, 1080, 340, 240],
         "props": {
           "variant": "mixed",
-          "mask": "blob",
-          "irregularity": 0.4,
-          "edge": "soft",
-          "dust": true,
+          "mask": "circle",
           "top": 8
         }
       },

@@ -36,7 +36,6 @@
           "layout": "stack",
           "direction": "h",
           "credit": "none",
-          "emphasis": "last",
           "font": "kai",
           "size": 46
         }
@@ -47,18 +46,12 @@
         "box": [510, 1040, 310, 240],
         "props": {
           "variant": "mixed",
-          "content": ["words", "glyphs", "micro"],
-          "mask": "ellipse",
-          "edge": "soft",
-          "packing": "loose",
-          "angles": [0],
+          "content": ["words", "glyphs"],
+          "mask": "circle",
           "scale": "sqrt",
           "sizeRange": [20, 32],
-          "font": "mixed",
-          "weight": "regular",
           "palette": "mono",
           "inkMode": "overlay",
-          "dust": true,
           "top": 6
         }
       },

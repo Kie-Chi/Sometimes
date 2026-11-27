@@ -24,7 +24,7 @@ description: 给「有时」仓库加内容或改版式守则时使用：新增�
 
 ## 新增碎片场形状
 
-1. 在 `packages/spec/src/masks.ts` 的 `MASKS` 加一项，写明 irregular（是否受 irregularity 参数影响）。
+1. 在 `packages/spec/src/masks.ts` 的 `MASKS` 加一项，写明 label（中文名）。
 2. 在 `packages/field/src/mask.ts` 的 `SHAPES` 加同名的点判定函数（u、v 是 0–1 的归一化坐标，a 是宽高比）。漏写会编译失败。
 
 ## 预设

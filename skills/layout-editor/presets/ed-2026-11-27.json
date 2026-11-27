@@ -93,24 +93,12 @@
           "variant": "mixed",
           "content": [
             "words",
-            "glyphs",
-            "micro"
+            "glyphs"
           ],
-          "mask": "diamond",
-          "edge": "ragged",
-          "packing": "tight",
-          "angles": [
-            -6,
-            0,
-            6
-          ],
+          "mask": "circle",
           "scale": "sqrt",
-          "font": "mixed",
-          "weight": "contrast",
           "palette": "accent-top",
           "inkMode": "off",
-          "flow": -18,
-          "dust": true,
           "top": 8
         }
       },
@@ -127,7 +115,6 @@
           "layout": "flow",
           "direction": "h",
           "credit": "none",
-          "emphasis": "last",
           "font": "kai",
           "size": 26,
           "color": "ink"

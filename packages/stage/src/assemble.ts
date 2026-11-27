@@ -10,8 +10,8 @@ import type { InkData, StageInput, StageLayer } from "./types";
 export const MAX_INK_COPIES = 60;
 
 export interface Coverage {
-  /** Content kinds that exist today but no layer carries. */
-  missingKinds: ("words" | "glyphs" | "micro")[];
+  /** Content kinds that exist today but no layer carries (a field carries every kind). */
+  missingKinds: ("words" | "glyphs" | "sentences")[];
   /** Handwritten characters without any carrier (no glyph field and no ink layer for them). */
   lostChars: string[];
   contributors: number;
@@ -44,7 +44,7 @@ export function assemble(comp: CompositionInput, ds: Dataset, opts: AssembleOpti
   const theme = resolveTheme(c.theme);
   const placements: Assembled["placements"] = [];
   const covered = new Set<string>();
-  const carried = new Set<string>();
+  let hasField = false;
   const inkLayerChars = new Set<string>();
 
   const inks: Record<string, InkData> = {};
@@ -83,15 +83,7 @@ export function assemble(comp: CompositionInput, ds: Dataset, opts: AssembleOpti
         const f = byId.get(p.src);
         if (f) covered.add(f.contributor);
       }
-      const content = new Set(
-        l.props.content ??
-          (l.props.variant === "cloud"
-            ? ["words"]
-            : l.props.variant === "scatter"
-              ? ["glyphs"]
-              : ["words", "glyphs", "micro"]),
-      );
-      for (const k of content) carried.add(k);
+      hasField = true;
     }
     if (l.type === "ink") {
       const ch = (l.props as { char: string }).char;
@@ -115,11 +107,9 @@ export function assemble(comp: CompositionInput, ds: Dataset, opts: AssembleOpti
   const kinds = {
     words: ds.field.words.length > 0,
     glyphs: ds.field.glyphs.length > 0,
-    micro: ds.field.sentences.length > 0,
+    sentences: ds.field.sentences.length > 0,
   };
-  const missingKinds = (Object.keys(kinds) as (keyof typeof kinds)[]).filter(
-    (k) => kinds[k] && !carried.has(k),
-  );
+  const missingKinds = hasField ? [] : (Object.keys(kinds) as (keyof typeof kinds)[]).filter((k) => kinds[k]);
   // Overlay characters are carried by an ink layer or by a word field that draws overlays.
   const lostChars = ds.inks
     .map((i) => i.char)

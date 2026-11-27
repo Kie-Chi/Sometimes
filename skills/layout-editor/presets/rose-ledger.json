@@ -37,8 +37,7 @@
           "font": "kai",
           "size": 44,
           "layout": "flow",
-          "credit": "dots",
-          "emphasis": "first"
+          "credit": "count"
         }
       },
       {
@@ -52,9 +51,7 @@
         ],
         "props": {
           "variant": "mixed",
-          "mask": "ellipse",
-          "edge": "soft",
-          "dust": true,
+          "mask": "circle",
           "top": 8
         }
       },
