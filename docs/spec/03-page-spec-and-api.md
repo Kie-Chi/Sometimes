@@ -129,8 +129,9 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 ```
 
 - 遮罩已经在服务端栅格化并参与排布，`field.json` 只记录结果坐标，客户端不需要知道遮罩形状。
-- `word` 带有 `ink` 时，用叠写方式呈现；`rot` 是旋转角度，`font`/`weight` 是该词实际使用的字体和字重。碎片数量较多的词只记录计数 `n`；每条碎片在页面上的位置写入 `placements` 表，供回执查询使用。
+- `word` 带有 `ink` 时表示有人手写过它，渲染为强调色的印刷字；`rot` 是旋转角度，`font`/`weight` 是该词实际使用的字体和字重。碎片数量较多的词只记录计数 `n`；每条碎片在页面上的位置写入 `placements` 表，供回执查询使用。
 - `micro` 是沿路径排布的微缩文字，客户端用 SVG `<textPath>` 渲染。
+- `dust` 是碎片场开启 `dust` 时的淡墨点：`p` 为扁平坐标 `[x, y, …]`，`src[i]` 是第 i 个点承载的碎片 id（空格分隔；超过 1500 个点时一个点承载多片）。每个点都可点开来源、可被「找到它」定位。
 
 ### 1.2 笔画格式 `strokes@1`
 
@@ -189,20 +190,20 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 
 ### 2.3 组件
 
-| type       | 用途                         | style / 主要 props                                                                                                          | 必需         |
-| ---------- | ---------------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------ |
-| `mark`     | 刊名标记                     | `style: rule \| corner \| seal \| spine`（书脊）                                                                            | ✓            |
-| `date`     | 日期                         | `style: giant \| stack \| vertical \| ring`；`numerals: arabic \| cn`（廿七）；`script: serif \| ink`（集字，后续）         | ✓            |
-| `almanac`  | 农历、节气、日出日落         | `direction: h \| v`；`style: plain \| boxed`；`fields`                                                                      |              |
-| `headline` | 集句                         | `layout: stack \| flow \| scatter`；`direction: h \| v`；`credit: count \| dots \| none`；`emphasis: none \| first \| last` | 有句子时必需 |
-| `field`    | **碎片场（含词云）**，见 2.4 | `variant`、`mask`、`edge` 等                                                                                                | ✓（1–3 个）  |
-| `ink`      | 叠写                         | `char`；`layout: overlay \| fan \| grid`（grid 是每份原迹排成方阵）；`caption: true \| false`                               |              |
-| `text`     | 编辑部短句（16 字以内）      | `role: yi \| ji \| note \| label`；`badge: circle \| square \| none`；`direction`                                           |              |
-| `stat`     | 数字                         | `which: fragments \| contributors \| sites \| glyphs`；`style: number \| tally`（正字计数）；`label`                        |              |
-| `hours`    | 24 小时投稿热度              | `style: bars \| ring \| line`；日出到日落的时段用强调色                                                                     |              |
-| `shape`    | 线、圆、框、弧、点阵         | `kind: line \| circle \| rect \| arc \| dots`；`stroke`、`fill`（主题色）；`width`、`dash`、`gap`                           |              |
-| `custom`   | 编辑部绘制的装饰图形或背景   | 提交受限 SVG（不能含文字和脚本，不超过 16 KB）；Spec 中的 `src` 是栅格化后的 WebP                                           |              |
-| `question` | 明日一问                     | `style: bar \| card \| vertical \| stamp`；`stats: true \| false`                                                           | ✓            |
+| type       | 用途                                                      | style / 主要 props                                                                                                                                                   | 必需         |
+| ---------- | --------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `mark`     | 刊名标记                                                  | `style: rule \| corner \| seal \| spine`（书脊）                                                                                                                     | ✓            |
+| `date`     | 日期（全页最大的字，L9）                                  | `style: giant \| stack \| vertical \| ring`（ring 为居中的 stack）；`numerals: arabic \| cn`（廿七）；`align: start \| end`；`lunar`（附农历）；交节当天自动附节气名 | ✓            |
+| `almanac`  | 农历、干支、节气（可选）                                  | `direction: h \| v`；`fields: lunar \| ganzhi \| jieqi`，默认 `lunar, jieqi`；节气只在交节当天印出；`style`、`sun` 仍可写但不再画框、不印日出日落                    |              |
+| `headline` | 集句                                                      | `layout: stack \| flow \| scatter`；`direction: h \| v`；`credit: count \| dots \| none`；`emphasis: none \| first \| last`                                          | 有句子时必需 |
+| `field`    | **碎片场（含词云）**，见 2.4                              | `variant`、`mask`、`edge` 等                                                                                                                                         | ✓（1–3 个）  |
+| `ink`      | 叠写                                                      | `char`；`layout: overlay \| grid`（overlay 为一份清晰主笔加至多 6 份虚化底影；grid 是原迹排成方阵，最多 9 格；旧页的 fan 按 overlay 画）；`caption: true \| false`   |              |
+| `text`     | 编辑部短句（16 字以内）                                   | `role: yi \| ji \| note \| label`；`badge: circle \| square \| none`（只决定是否印出强调色的「宜」「忌」字，不画底块）；`direction`                                  |              |
+| `stat`     | 数字                                                      | `which: fragments \| contributors \| sites \| glyphs`；`style: number \| tally`（正字计数）；`label`                                                                 |              |
+| `hours`    | 24 小时投稿热度                                           | `style: bars \| ring \| line`；日出到日落的时段用强调色                                                                                                              |              |
+| `shape`    | 圆、框、弧、点阵（线条仅为兼容旧页保留，L6 禁止用作分隔） | `kind: line \| circle \| rect \| arc \| dots`；`stroke`、`fill`（主题色）；`width`、`dash`、`gap`                                                                    |              |
+| `custom`   | 编辑部绘制的装饰图形或背景                                | 提交受限 SVG（不能含文字和脚本，不超过 16 KB）；Spec 中的 `src` 是栅格化后的 WebP                                                                                    |              |
+| `question` | 明日一问                                                  | `style: bar \| card \| vertical \| stamp \| foot`（都不画边框；foot 是页脚一行小字、不带标签）；`stats: true \| false`                                               | ✓            |
 
 举报入口由组件外框提供，**不属于编排**，编辑部无法隐藏它。
 
@@ -213,7 +214,7 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 | variant   | 默认内容         | 默认参数                             | 适合               |
 | --------- | ---------------- | ------------------------------------ | ------------------ |
 | `cloud`   | 词               | 紧凑；字号按平方根映射；1/4 的词竖排 | 经典词云           |
-| `mixed`   | 词、手写、微缩句 | 宽松；叠写开启                       | 「每片都在」的主场 |
+| `mixed`   | 词、手写、微缩句 | 宽松；手写过的词标强调色             | 「每片都在」的主场 |
 | `scatter` | 手写             | 随机散落，每个字倾斜 ±12°            | 手写字像星星或落叶 |
 
 | 参数                                   | 取值                                                                                     | 说明                                                                                                                                             |
@@ -225,12 +226,14 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 | `packing`                              | `tight` / `loose`                                                                        | 碎片之间的间距                                                                                                                                   |
 | `angles`                               | 角度列表，例如 `[0]`、`[0, 90]`、`[-30, 0, 30]`                                          | 每个词从中随机选一个；90° 按中文竖排处理                                                                                                         |
 | `scale`                                | `linear` / `sqrt` / `log` / `pow`                                                        | 频次到字号的映射                                                                                                                                 |
-| `sizeRange`                            | `[min, max]` 逻辑像素                                                                    | 不填时按 box 面积推算                                                                                                                            |
+| `sizeRange`                            | `[min, max]` 逻辑像素                                                                    | 不填时按 box 面积推算；下限不低于 14。每个碎片场最多保留约 40 个词，其余词只在为某位作者占位时出现（L8）                                         |
 | `font`                                 | `serif` / `kai` / `sans` / `mixed`                                                       | `mixed` 按种子为每个词随机选一种                                                                                                                 |
 | `weight`                               | `regular` / `bold` / `contrast`                                                          | `contrast`：前 3 个词最粗，其余最细                                                                                                              |
 | `palette`                              | `mono` / `accent-top` / `muted`                                                          | `mono`：透明度随频次变化；`accent-top`：前 3 个词用强调色                                                                                        |
 | `inkMode`                              | `overlay` / `off`                                                                        | 有人手写过的词是否用叠写呈现                                                                                                                     |
 | `density`、`flow`、`tilt`、`glyphSize` | 数值                                                                                     | 低频词保留比例、微缩句流线方向、手写倾斜、手写相对大小                                                                                           |
+| `top`                                  | 3–60                                                                                     | 显示成字的高频词个数（另可多留一个冷词）                                                                                                         |
+| `dust`                                 | `true` / `false`                                                                         | 只显示 `top` 个词（默认 20）和至多 6 个手写字，其余每片碎片画成一个淡墨点，越靠外越稀；用于让碎片场小而透气，同时满足 L8                         |
 
 ## 3. 编排工具 API（供编辑部 Agent 调用）
 

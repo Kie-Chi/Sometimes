@@ -62,7 +62,7 @@ sometimes/
 | `composer`   | **编辑部 Agent**：用函数调用驱动编排回路（见第 5 节）                                                   | openai                                   |
 | `field`      | 按图层的 box、遮罩（几何形 / blob / 字形 / path，统一栅格化成位图）和参数排布碎片场，词云是其中一种预设 | @sometimes/field                         |
 | `renderer`   | Playwright 渲染预览和 PNG，并把真实包围盒回传给校验模块                                                 | playwright, sharp                        |
-| `lint`       | 执行 L1–L8 校验，计算版面指纹                                                                           | —                                        |
+| `lint`       | 执行 L1–L11 校验，计算版面指纹                                                                          | —                                        |
 | `sanitize`   | 按白名单净化 custom SVG，栅格化为 WebP，并做 OCR 和图像审核                                             | dompurify, jsdom, @resvg/resvg-js        |
 | `publisher`  | 上传不可变产物，更新 today 指针，刷新 CDN，写入碎片位置                                                 | @aws-sdk/client-s3                       |
 | `receipts`   | 查询回执状态和碎片位置                                                                                  | —                                        |
@@ -111,7 +111,7 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
  编辑部 Agent ──get_brief / list_components──▶ 了解素材与可用组件                     │
       │                                                                            │
       └──try_layout(composition)──▶ schema 校验 → 净化 custom → 排布碎片场            │
-                                     → 舞台渲染（Playwright）→ 测量 → Lint L1–L8      │
+                                     → 舞台渲染（Playwright）→ 测量 → Lint L1–L11      │
              ◀── { ok, issues[], previewsLeft, preview.jpg（≤3 次）, 指纹距离 } ──────┘
       （最多 4 轮）
       └──submit()──▶ 只有最近一次 try_layout 的结果为 ok 时才能提交
@@ -122,7 +122,7 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
 - **字号 fit**：`size: "fit"` 的图层由渲染器二分查找能放进 box 的最大字号，结果写进 metrics 返回给编辑部，并在组装 Spec 时固化为数字。
 - **提示词结构**：
   - 角色：编辑部美编；
-  - 版式守则：单向历的气质——大量留白、黑白加一个强调色、竖排、克制，有趣但不吵闹；
+  - 版式守则：留白占一半以上；每页只有最大的日期、一个第二主角和一行页脚小字的明日一问。第二主角由编辑部每天三选一：集句（句子好时）、词（词集中时，碎片场用 dust 只显示十几到二十几个词，其余碎片化为淡墨点）、叠写（很多人写了同一个字时）；另外两者缩小或不放（L11）。不居中对称，日期和主角偏向不同的一侧并留出整块空白（L10）；不画分隔线和边框；节气只在交节当天随日期出现，宜、农历、干支、统计、小时分布、忌、冷词都是可选，一页最多加一样；黑白加一个强调色；
   - 硬性约束：Lint 规则和必需组件；
   - 示例：3 个预设版式，各附一句设计理由；
   - 当天的 brief。
@@ -148,7 +148,7 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
 
 - 舞台的逻辑尺寸为 900×1500。图层按 `box` 绝对定位，整个舞台通过 CSS `transform: scale()` 等比缩放到容器宽度。
 - 组件注册表：`type → render(layer, spec)`。遇到未知类型就跳过；如果 `specVersion` 的主版本号高于客户端所支持的版本，就改用 PNG 显示。
-- 碎片场：渲染为一个 SVG。词用 `<text>`，手写和叠写用笔画轮廓 `<path>`，微缩文字用 `<textPath>`。每个元素都带 `data-src` 属性，供「找到你」和溯源使用。
+- 碎片场：渲染为一个 SVG。词用 `<text>`，手写用笔画轮廓 `<path>`，微缩文字用 `<textPath>`。每个元素都带 `data-src` 属性，供「找到你」和溯源使用。
 - custom 组件：客户端只拿到服务端净化并栅格化之后的 WebP，以 `<img>` 方式加载，看不到 SVG 源码。
 - `compact` 尺寸使用固定的摘录卡模板，内容取自 `excerpt` 字段。
 - 存储：设备 ID 和回执保存在宿主页面源的 localStorage 中（键名前缀 `sometimes:`），因此同一个人在不同站点有不同的设备 ID，这一点可以接受。
