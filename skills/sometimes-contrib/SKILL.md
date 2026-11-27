@@ -1,0 +1,56 @@
+---
+
+name: sometimes-contrib
+description: 给「有时」仓库加内容或改版式守则时使用：新增背景、主题、碎片场形状、预设，修改编辑部的 layout-editor skill。说明每类改动要改哪些文件、不能改什么、改完跑哪些检查。
+---
+
+# 给「有时」添加内容
+
+内容（主题、背景、形状、预设、守则）和控制代码（出版、编排循环、lint、服务端）是分开的。每种内容只在一处登记，控制代码只遍历注册表，不点名具体条目。加内容时不要去改控制代码；如果发现非改不可，先停下来说明原因。
+
+## 新增背景
+
+1. 在 `packages/spec/src/backgrounds/` 新建 `<名>.ts`，用 `defineBackground` 写 id（如 `dune@1`）、中文名 label、英文 purpose、参数 schema（zod，`.partial().strict()`）和 example。
+2. 加进 `packages/spec/src/backgrounds/index.ts` 的 `BACKGROUND_DEFS`。
+3. 在 `packages/backgrounds/src/generators/` 新建同名文件，用 `drawer(id, fn)` 写画法；随机数只能用传入的 random（`@sometimes/seed`），不要用 `Math.random`。
+4. 加进 `packages/backgrounds/src/generators/index.ts` 的 `DRAWERS`。漏了这一步会编译失败并报出缺少的 id。
+5. 在 `packages/backgrounds` 下运行 `UPDATE_GOLDEN=1 npx vitest run src/golden.test.ts`，记录新画法的哈希到 `packages/backgrounds/src/golden.json`。
+
+**已出版的画法不可改。** `xxx@1` 一旦出版，旧版面要能原样重绘；golden 测试会拦住任何改动。要改画法，就新增 `xxx@2`（新的定义和画法文件），旧的保留。不要为了让测试通过去更新已有条目的哈希。
+
+## 新增主题
+
+在 `packages/spec/src/themes.ts` 的 `THEMES` 加一项：label（中文名）和 paper、ink、accent、muted 四色。ink 与 paper 的对比度要达到 lint L5 的要求，`packages/backgrounds/src/backgrounds.test.ts` 会逐个主题检查。
+
+## 新增碎片场形状
+
+1. 在 `packages/spec/src/masks.ts` 的 `MASKS` 加一项，写明 irregular（是否受 irregularity 参数影响）。
+2. 在 `packages/field/src/mask.ts` 的 `SHAPES` 加同名的点判定函数（u、v 是 0–1 的归一化坐标，a 是宽高比）。漏写会编译失败。
+
+## 预设
+
+预设是 `skills/layout-editor/presets/<id>.json`，格式 `{ id, name, note, from?, doc }`。doc 是一份完整的 composition，当天的文字写成 `{{question}}`、`{{yi}}`、`{{ji}}`、`{{rareNote}}`。列表按 id 排序，id 不能重复。
+
+- 把某期收录为预设：`pnpm preset:promote <date> [--dir out/editions] [--skill skills/layout-editor]`，它会去掉当天文字后写进 skill 的 presets 目录。
+- 新预设要在 30、300、3000 片时都通过 lint：`pnpm test:e2e`（`apps/playground/e2e/presets.spec.ts` 逐个预设检查）；`packages/stage` 的测试检查每种碎片都有位置。
+
+## 修改编辑部守则
+
+守则只在 `skills/layout-editor/SKILL.md`。正文按节写：总原则、第二主角、常用组件与参数、lint 不通过时怎么改。
+
+- 凡是 lint 或 spec 里已有的数字，都写成占位符，例如 `{MAX_OCCUPANCY}`、`{HERO.headlineFs}`、`{SAFE_MARGIN}`。可用的名字列在 `packages/presets/src/skill.ts` 的 `GUIDE_VALUES`；需要新的就加在那里，从常量取值，不要手写数字。写错名字时加载直接报错。
+- 只是建议的范围（如「26–30 字号」）直接写文字。
+- 服务端通过 `LAYOUT_SKILL_DIR` 指向 skill 目录，binder CLI 用 `--skill`。改守则会改变编辑部的行为，改完至少跑一次假模型 7 天；真实模型验证要先征得用户同意。
+
+## 改完跑什么
+
+| 改了什么   | 检查                                                                                                          |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| 任何内容   | `pnpm -r --no-bail typecheck`                                                                                 |
+| 背景       | `packages/backgrounds` 下 `npx vitest run`（含 golden）                                                       |
+| 主题、形状 | `packages/backgrounds`、`packages/field` 的测试                                                               |
+| 预设       | `packages/presets`、`packages/stage` 的测试；`pnpm test:e2e`                                                  |
+| 守则       | `packages/presets`、`packages/brief` 的测试；`cd apps/binder && pnpm simulate --days 7 --fake --dir out/sim7` |
+| 提交前     | `pnpm -r --workspace-concurrency=1 test`；`npx biome check .`                                                 |
+
+文档在 `docs/spec/`（中文）。代码、注释、commit message 用英文。
