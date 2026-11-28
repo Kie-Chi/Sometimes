@@ -1,0 +1,78 @@
+{
+  "source": "agent",
+  "doc": {
+    "theme": {
+      "preset": "paper"
+    },
+    "background": {
+      "generator": "inkflow@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [72, 56, 400, 30],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [72, 110, 360, 300],
+        "props": {
+          "style": "numeral@1",
+          "params": {
+            "info": "below"
+          },
+          "font": "songti@1"
+        }
+      },
+      {
+        "id": "ink",
+        "type": "ink",
+        "box": [452, 450, 376, 420],
+        "props": {
+          "char": "困",
+          "layout": "overlay",
+          "caption": true
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [72, 560, 280, 200],
+        "props": {
+          "direction": "h",
+          "layout": "stack",
+          "credit": "none",
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [150, 1010, 600, 270],
+        "props": {
+          "arrangement": "arch@1",
+          "params": {
+            "top": 0
+          },
+          "accent": false,
+          "ink": 0
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [72, 1384, 756, 44],
+        "props": {
+          "text": "明天想听你说：最近反复听的歌？",
+          "style": "foot",
+          "size": 22
+        }
+      }
+    ]
+  }
+}

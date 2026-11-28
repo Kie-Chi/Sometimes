@@ -1,0 +1,77 @@
+{
+  "source": "agent",
+  "doc": {
+    "theme": {
+      "preset": "kraft"
+    },
+    "background": {
+      "generator": "plain@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [72, 72, 400, 36],
+        "props": {
+          "style": "corner",
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [548, 150, 280, 300],
+        "props": {
+          "style": "numeral@1",
+          "params": {
+            "weight": "light",
+            "info": "below"
+          },
+          "align": "end",
+          "font": "songti@1",
+          "size": 260
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [72, 550, 550, 440],
+        "props": {
+          "arrangement": "glyph@1",
+          "params": {
+            "char": "困",
+            "top": 6
+          },
+          "ink": 1,
+          "accent": true,
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [180, 1100, 648, 100],
+        "props": {
+          "layout": "flow",
+          "direction": "h",
+          "credit": "count",
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [72, 1380, 756, 48],
+        "props": {
+          "text": "明天想听你说：手机里最近的一张照片？",
+          "style": "foot",
+          "font": "songti@1",
+          "size": 24
+        }
+      }
+    ]
+  }
+}

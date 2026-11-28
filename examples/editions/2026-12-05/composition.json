@@ -1,0 +1,66 @@
+{
+  "source": "agent",
+  "doc": {
+    "theme": {
+      "preset": "night"
+    },
+    "background": {
+      "generator": "stars@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [428, 56, 400, 30],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [72, 110, 756, 220],
+        "props": {
+          "style": "masthead@1",
+          "params": {
+            "weight": "regular"
+          },
+          "font": "songti@1"
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [170, 520, 560, 520],
+        "props": {
+          "arrangement": "glyph@1",
+          "params": {
+            "top": 10
+          }
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [188, 1200, 640, 60],
+        "props": {
+          "direction": "h",
+          "layout": "flow",
+          "credit": "none",
+          "font": "kai@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [72, 1384, 756, 44],
+        "props": {
+          "text": "明天想听你说：手机里最近的一张照片？",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}
