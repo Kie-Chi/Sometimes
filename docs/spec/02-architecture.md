@@ -134,7 +134,7 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
 
 ### 5.2 预设版式库
 
-预设版式同时承担三个作用：失败时的兜底、给模型的示例、冷启动时的默认版式。现有 16 个预设，按主角 × 日期样式 × 排法 × 字体组合，id 写成「主角-日期样式-排法或字体」（甲 `jia-*` 集句、乙 `yi-*` 叠写、丙 `bing-*` 词、丁 `ding-*` 大日期，如 `jia-vertical-kai`、`yi-masthead-ink`、`bing-month-circle`、`ding-words-grid`），主题与背景各不相同，其中两个的碎片场只剩每人一点（`top: 0`）。每个都是一份带占位的 composition，在 30、300、3000 片时都通过 L1–L21（L7 除外），带集句的预设还要放得下最长的集句（`LIMITS.headlineChars` 字，e2e 用 fixtures 的 `longHeadline`）。
+预设版式同时承担三个作用：失败时的兜底、给模型的示例、冷启动时的默认版式。现有 19 个预设，按主角 × 日期样式 × 排法 × 字体组合，id 写成「主角-日期样式-排法或字体」（甲 `jia-*` 集句、乙 `yi-*` 叠写、丙 `bing-*` 词、丁 `ding-*` 大日期，如 `jia-vertical-kai`、`yi-masthead-ink`、`bing-month-circle`、`ding-words-grid`），主题与背景各不相同，其中两个的碎片场只剩每人一点（`top: 0`）。每个都是一份带占位的 composition，在 30、300、3000 片时都通过 L1–L21（L7 除外），带集句的预设还要放得下最长的集句（`LIMITS.headlineChars` 字，e2e 用 fixtures 的 `longHeadline`）。
 
 - **存放与加载**：所有预设都是 layout skill 的 `skills/layout-editor/presets/<id>.json` 模板（`{id, name, note, from?, doc}`，当天文字写作 `{{question}}`、`{{yi}}`、`{{ji}}`、`{{rareNote}}`，叠写的字写作 `{{ink}}`），代码里不写预设。带 `{{ink}}` 的预设只在当天有可叠写的字时提供（`presetsFor`），兜底、假编辑和测试都经过它。Node 端随 skill 一起由 `loadSkill(dir)`（`@sometimes/presets/node`）读取，浏览器端用 `@sometimes/presets/bundled`（Vite glob 打包同一目录）；两者都校验模板、拒绝重复 id，并按 id 排序。装订不设默认预设，加载方式见 5.4。
 

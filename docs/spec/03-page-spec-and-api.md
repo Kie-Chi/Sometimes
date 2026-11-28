@@ -228,18 +228,18 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 
 ### 2.3 组件
 
-| type       | 用途                         | style / 主要 props                                                                                       | 必需         |
-| ---------- | ---------------------------- | -------------------------------------------------------------------------------------------------------- | ------------ |
-| `mark`     | 刊名标记（刊头，不算元素）   | `style: rule \| corner`                                                                                  | ✓            |
-| `date`     | 日期（全页最醒目，L9）       | `style`：日期样式注册表 id，见 2.5；`params` 按样式填；`align: start \| end`；`lunar`；`font`            | ✓            |
-| `almanac`  | 农历、干支、节气（可选）     | `direction: h \| v`；`fields: lunar \| ganzhi \| jieqi`，默认 `lunar, jieqi`；节气只在交节当天印出       | —            |
-| `headline` | 集句                         | `layout: stack \| flow`；`direction: h \| v`；`credit: count \| hours \| none`（hours：今日投稿人数加 24 小时投稿细柱）                                    | 有句子时必需 |
-| `field`    | **碎片场（含词云）**，见 2.4 | `arrangement`、`params`、`font`、`ink`、`accent`                                                         | ✓            |
-| `ink`      | 叠写                         | `char`；`layout: overlay \| grid`（overlay 为一份清晰的手写；grid 是原迹排成方阵，最多 9 格）；`caption` | —            |
-| `text`     | 编辑部短句（16 字以内）      | `role: yi \| ji \| note \| label`；`direction`                                                           | —            |
-| `shape`    | 圆、框、弧、点阵             | `kind: circle \| rect \| arc \| dots`；`stroke`、`fill`（主题色）；`width`、`gap`                        | —            |
-| `custom`   | 编辑部绘制的装饰图形或背景   | 提交受限 SVG（不能含文字和脚本，不超过 16 KB）；Spec 中的 `src` 是栅格化后的 WebP                        | —            |
-| `question` | 明日一问                     | `style: foot \| vertical`（foot 是页脚一行小字、不带标签）                                               | ✓            |
+| type       | 用途                         | style / 主要 props                                                                                                      | 必需         |
+| ---------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------ |
+| `mark`     | 刊名标记（刊头，不算元素）   | `style: rule \| corner`                                                                                                 | ✓            |
+| `date`     | 日期（全页最醒目，L9）       | `style`：日期样式注册表 id，见 2.5；`params` 按样式填；`align: start \| end`；`lunar`；`font`                           | ✓            |
+| `almanac`  | 农历、干支、节气（可选）     | `direction: h \| v`；`fields: lunar \| ganzhi \| jieqi`，默认 `lunar, jieqi`；节气只在交节当天印出                      | —            |
+| `headline` | 集句                         | `layout: stack \| flow`；`direction: h \| v`；`credit: count \| hours \| none`（hours：今日投稿人数加 24 小时投稿细柱） | 有句子时必需 |
+| `field`    | **碎片场（含词云）**，见 2.4 | `arrangement`、`params`、`font`、`ink`、`accent`                                                                        | ✓            |
+| `ink`      | 叠写                         | `char`；`layout: overlay \| grid`（overlay 为一份清晰的手写；grid 是原迹排成方阵，最多 9 格）；`caption`                | —            |
+| `text`     | 编辑部短句（16 字以内）      | `role: yi \| ji \| note \| label`；`direction`                                                                          | —            |
+| `shape`    | 圆、框、弧、点阵             | `kind: circle \| rect \| arc \| dots`；`stroke`、`fill`（主题色）；`width`、`gap`                                       | —            |
+| `custom`   | 编辑部绘制的装饰图形或背景   | 提交受限 SVG（不能含文字和脚本，不超过 16 KB）；Spec 中的 `src` 是栅格化后的 WebP                                       | —            |
+| `question` | 明日一问                     | `style: foot \| vertical`（foot 是页脚一行小字、不带标签）                                                              | ✓            |
 
 举报入口由组件外框提供，**不属于编排**，编辑部无法隐藏它。
 
@@ -270,15 +270,17 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 
 `date.style` 从日期样式注册表（`packages/spec/src/date-styles.ts` 的 `DATE_STYLES`，画法在 `packages/stage/src/date-styles.ts`）选一种，默认 `numeral@1`。`hero` 是它靠什么成为最醒目的元素：figure 靠字号（L9：日数至少 160px，且是其他文字的 1.6 倍以上），area 靠面积（至少占画布 10%）。
 
-| style        | 样子                                   | hero   | params                                                            |
-| ------------ | -------------------------------------- | ------ | ----------------------------------------------------------------- |
-| `numeral@1`  | 大号阿拉伯日数，旁边或下面印月份、星期 | figure | `weight: light \| regular \| bold`；`info: side \| below \| none` |
-| `vertical@1` | 汉字竖排「廿七日」                     | figure | —                                                                 |
-| `words@1`    | 当天的词填满日数的字形                 | area   | `info`（布尔）                                                    |
-| `dots@1`     | 每位投稿人一个点，点出日数             | area   | `info`（布尔）                                                    |
-| `month@1`    | 整月月历，今天画强调色圆圈             | area   | `weekStart`                                                       |
-| `postmark@1` | 邮戳，圈内印日期                       | area   | —                                                                 |
-| `masthead@1` | 横贯顶部的报头行「11 · 27」            | figure | `weight`                                                          |
+| style         | 样子                                                                                 | hero   | params                                                                     |
+| ------------- | ------------------------------------------------------------------------------------ | ------ | -------------------------------------------------------------------------- |
+| `numeral@1`   | 大号阿拉伯日数，旁边或下面印月份、星期；flank 时居中，上下小签、左右竖排农历和干支年 | figure | `weight: light \| regular \| bold`；`info: side \| below \| none \| flank` |
+| `vertical@1`  | 汉字竖排「廿七日」                                                                   | figure | —                                                                          |
+| `words@1`     | 当天的词填满日数的字形                                                               | area   | `info`（布尔）                                                             |
+| `dots@1`      | 每位投稿人一个点，点出日数                                                           | area   | `info`（布尔）                                                             |
+| `month@1`     | 整月月历，今天画强调色圆圈                                                           | area   | `weekStart`                                                                |
+| `postmark@1`  | 邮戳，圈内印日期                                                                     | area   | —                                                                          |
+| `masthead@1`  | 横贯顶部的报头行「11 · 27」                                                          | figure | `weight`                                                                   |
+| `yicut@1`     | 居中大数被一行「宜 …」横切，切口镂空，宜字用强调色                                   | figure | `line`（必填，编辑写的宜，≤16 字）；`weight`                               |
+| `monthname@1` | 括号英文月名压在两位大数上，星期、农历在另一侧                                       | figure | `weight`                                                                   |
 
 日数的字形由 `font` 决定（字体注册表的 day 角色：宋体、黑体、楷体、小薇、Bodoni）。样式 id 带版本号，出版后冻结：`packages/stage/src/date-golden.json` 记录画法哈希。
 
@@ -298,21 +300,21 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 
 **brief 的字段**（`get_brief()` 的输出）：
 
-| 字段        | 内容                                                                                                                                                                                                                              |
-| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `edition`   | 日期、期号、种子                                                                                                                                                                                                                  |
-| `almanac`   | 农历、干支、节气及第几日、日出日落                                                                                                                                                                                                |
-| `counts`    | 碎片数、作者数、站点数、手写字数，以及词、句、手写各自的数量                                                                                                                                                                      |
-| `hotWords`  | 热词前 30：`{ text, count, ink }`，`ink` 为手写份数（≥ 8 份时可做叠写）                                                                                                                                                           |
-| `rareWords` | 冷词（只出现一次、且编辑部可以注释的词），最多 5 个                                                                                                                                                                               |
-| `inks`      | 可做叠写的字：`{ char, copies, people }`                                                                                                                                                                                          |
-| `sentences` | 句子样本（最多 12 条，按种子抽取）和句子总数                                                                                                                                                                                      |
-| `hours`     | 24 小时投稿分布，以及最集中的时段                                                                                                                                                                                                 |
-| `headline`  | 已选定的集句（2–4 段）或兜底整句                                                                                                                                                                                                  |
-| `editor`    | 明日一问和短句（宜、忌、冷词注等）                                                                                                                                                                                                |
-| `recent`    | 近 7 期：`{ date, preset?, hero?, dateStyle?, arrangement?, theme?, background?, fonts?, fingerprint, summary }`，`hero` 是日期以外的主角（`headline`/`ink`/`field`，都没有时为 `date`），`summary` 是一句版面描述                                                                                                                            |
+| 字段        | 内容                                                                                                                                                                                                                                                                                                  |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `edition`   | 日期、期号、种子                                                                                                                                                                                                                                                                                      |
+| `almanac`   | 农历、干支、节气及第几日、日出日落                                                                                                                                                                                                                                                                    |
+| `counts`    | 碎片数、作者数、站点数、手写字数，以及词、句、手写各自的数量                                                                                                                                                                                                                                          |
+| `hotWords`  | 热词前 30：`{ text, count, ink }`，`ink` 为手写份数（≥ 8 份时可做叠写）                                                                                                                                                                                                                               |
+| `rareWords` | 冷词（只出现一次、且编辑部可以注释的词），最多 5 个                                                                                                                                                                                                                                                   |
+| `inks`      | 可做叠写的字：`{ char, copies, people }`                                                                                                                                                                                                                                                              |
+| `sentences` | 句子样本（最多 12 条，按种子抽取）和句子总数                                                                                                                                                                                                                                                          |
+| `hours`     | 24 小时投稿分布，以及最集中的时段                                                                                                                                                                                                                                                                     |
+| `headline`  | 已选定的集句（2–4 段）或兜底整句                                                                                                                                                                                                                                                                      |
+| `editor`    | 明日一问和短句（宜、忌、冷词注等）                                                                                                                                                                                                                                                                    |
+| `recent`    | 近 7 期：`{ date, preset?, hero?, dateStyle?, arrangement?, theme?, background?, fonts?, fingerprint, summary }`，`hero` 是日期以外的主角（`headline`/`ink`/`field`，都没有时为 `date`），`summary` 是一句版面描述                                                                                    |
 | `signals`   | 当天的信号，守则据此选方向：`words`（不同词数）、`headShare`（头部词占比）、`peakShare`（最忙三小时的投稿占比）、`jieqi`（节气首日）、`firstOfMonth`、`newMoon`（农历初一）、`recentHeroes`、`recentDateStyles`、`recentArrangements`、`recentThemes`、`recentBackgrounds`、`recentFonts`（新的在前） |
-| `guide`     | 版式守则（layout skill 正文）、必需组件、Lint 规则摘要、轮数和看图预算                                                                                                                                                            |
+| `guide`     | 版式守则（layout skill 正文）、必需组件、Lint 规则摘要、轮数和看图预算                                                                                                                                                                                                                                |
 
 **集句步骤**（装订第 4 步，在编排回路之前）：
 
