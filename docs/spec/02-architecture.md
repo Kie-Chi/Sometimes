@@ -154,6 +154,7 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
   - 日期样式：`packages/spec/src/date-styles.ts` 的 `DATE_STYLES`（id、用途、hero 类型、参数 schema、示例），画法在 `packages/stage/src/date-styles.ts` 的 `DATE_DRAWERS`，画法哈希在 `date-golden.json`。
   - 排法：`packages/spec/src/arrangements.ts` 的 `ARRANGEMENTS`，布局函数在 `packages/field/src/arrangements.ts` 的 `ARRANGERS`；漏写时编译报错。
   - 每个日期样式、排法和字体在 `examples/styles/<id>/` 有一页示例（spec 与 composition，`pnpm render` 重画），测试检查目录与注册表一致。
+  - `examples/editions/<date>/` 是假编辑部连续装订的几期，`examples/editions-astra/<date>/` 是真模型（astra）装订的几期，格式相同，测试检查每期的 spec 与 composition 相配。
 - **画法冻结**：已出版的页面由读者浏览器用当前代码重画，所以一个生成器 id（如 `inkflow@1`）的画法出版后不能再变；要改画法就新增 `inkflow@2`。`packages/backgrounds/src/golden.json` 记录每个 id 示例图的像素哈希。还没出版的 id 可以改画法，用 `UPDATE_GOLDEN=1` 重新记录；出版后在定义里标 `frozen: true`，此后哈希锁定、不能删除也不能取消冻结（`packages/fixtures/src/golden.ts`）。
 - **主版本回退**：spec 带 `specVersion`（`packages/spec/src/version.ts`）。读者端只画主版本不高于自己的 spec，更高的主版本改为显示同目录的 `story.png`。
 - **守则中的数字**：版式守则（以占位符写，见 5.4）和编辑部提示词里的阈值（占用率、最大空白块、主角字号、对比期数、画布与网格尺寸、可变形的形状）从 lint 与 spec 的常量填入，不手抄。

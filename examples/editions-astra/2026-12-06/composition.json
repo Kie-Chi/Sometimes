@@ -1,0 +1,76 @@
+{
+  "source": "agent",
+  "doc": {
+    "theme": {
+      "preset": "paper"
+    },
+    "background": {
+      "generator": "inkflow@1",
+      "params": {
+        "density": 0.12,
+        "flow": 70
+      }
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [72, 72, 400, 32],
+        "props": {
+          "style": "corner",
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [72, 500, 270, 450],
+        "props": {
+          "style": "vertical@1",
+          "align": "start",
+          "font": "songti@1",
+          "size": 180
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [432, 180, 396, 400],
+        "props": {
+          "arrangement": "cloud@1",
+          "params": {
+            "top": 6
+          },
+          "ink": 1,
+          "accent": true,
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "headline",
+        "type": "headline",
+        "box": [72, 1110, 756, 100],
+        "props": {
+          "layout": "flow",
+          "direction": "h",
+          "credit": "count",
+          "size": 24,
+          "font": "songti@1"
+        }
+      },
+      {
+        "id": "question",
+        "type": "question",
+        "box": [72, 1380, 756, 48],
+        "props": {
+          "text": "明天想听你说：你在等什么？",
+          "style": "foot",
+          "size": 24,
+          "font": "songti@1"
+        }
+      }
+    ]
+  }
+}

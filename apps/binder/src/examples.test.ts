@@ -18,10 +18,11 @@ function checkPair(dir: string) {
   return { spec, doc };
 }
 
-describe("example editions", () => {
-  const days = readdirSync(resolve(ROOT, "editions"));
+/** examples/editions: the fake editor's pages; examples/editions-astra: a real model's (astra). */
+describe.each(["editions", "editions-astra"])("example %s", (set) => {
+  const days = readdirSync(resolve(ROOT, set));
   it("exist", () => expect(days.length).toBeGreaterThan(0));
-  it.each(days)("%s pairs a stage spec with its composition", (d) => void checkPair(`editions/${d}`));
+  it.each(days)("%s pairs a stage spec with its composition", (d) => void checkPair(`${set}/${d}`));
 });
 
 /** examples/styles/<id>: one page for every registered date style, arrangement and font. */

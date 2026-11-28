@@ -1,0 +1,76 @@
+{
+  "source": "agent",
+  "doc": {
+    "theme": {
+      "preset": "paper"
+    },
+    "background": {
+      "generator": "plain@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [72, 72, 400, 30],
+        "props": {
+          "style": "corner",
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [72, 160, 350, 350],
+        "props": {
+          "style": "numeral@1",
+          "params": {
+            "weight": "light",
+            "info": "below"
+          },
+          "align": "start",
+          "font": "songti@1",
+          "size": 280
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [72, 610, 756, 100],
+        "props": {
+          "direction": "h",
+          "layout": "flow",
+          "credit": "count",
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [328, 810, 500, 420],
+        "props": {
+          "arrangement": "circle@1",
+          "params": {
+            "top": 8
+          },
+          "accent": true,
+          "ink": 1,
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [72, 1380, 756, 48],
+        "props": {
+          "text": "明天想听你说：最想回到哪一天？",
+          "style": "foot",
+          "font": "songti@1",
+          "size": 24
+        }
+      }
+    ]
+  }
+}
