@@ -1,7 +1,7 @@
 import { addDays } from "@sometimes/almanac";
-import { encodedStrokes } from "@sometimes/spec";
+import { encodedStrokes, LIMITS } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
-import { DATE, makeDataset, SCALES } from "./index";
+import { DATE, longHeadline, makeDataset, SCALES } from "./index";
 
 describe("fixtures", () => {
   it.each(SCALES)("builds %i fragments deterministically", (n) => {
@@ -49,6 +49,19 @@ describe("fixtures", () => {
         true,
       );
       expect(d.no).toBe(days[0]!.no + days.indexOf(d));
+    }
+  });
+
+  it("builds the longest headline from whole sentences by different people", () => {
+    for (const n of SCALES) {
+      const ds = makeDataset(n);
+      const h = longHeadline(ds);
+      const by = new Map(ds.fragments.map((f) => [f.id, f]));
+      expect(h.length).toBeGreaterThanOrEqual(2);
+      expect([...h.map((p) => p.text).join("")].length).toBeLessThanOrEqual(LIMITS.headlineChars);
+      expect([...h.map((p) => p.text).join("")].length).toBeGreaterThan(LIMITS.headlineChars - 8);
+      expect(new Set(h.map((p) => by.get(p.src)!.contributor)).size).toBe(h.length);
+      for (const p of h) expect(by.get(p.src)!.text.startsWith(p.text)).toBe(true);
     }
   });
 });

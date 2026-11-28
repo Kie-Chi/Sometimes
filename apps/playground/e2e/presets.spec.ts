@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { makeDataset, SCALES } from "@sometimes/fixtures";
+import { makeDataset, SCALES, textOf } from "@sometimes/fixtures";
 import { loadSkill } from "@sometimes/presets/node";
 
 const PRESETS = loadSkill().presets;
@@ -16,8 +16,8 @@ interface Result {
   issues: { rule: string; layer: string; detail: string }[];
 }
 
-async function open(page: Page, preset: string, n: number): Promise<Result> {
-  await page.goto(`/render.html?preset=${preset}&n=${n}`);
+async function open(page: Page, preset: string, n: number, headline = ""): Promise<Result> {
+  await page.goto(`/render.html?preset=${preset}&n=${n}${headline && `&headline=${headline}`}`);
   await page.waitForSelector("body[data-ready]");
   return page.evaluate(() => (window as unknown as { __result: Result }).__result);
 }
@@ -31,6 +31,16 @@ for (const p of PRESETS)
       expect(res.issues.filter((i) => i.rule !== "L7")).toEqual([]);
       await page.locator(".sm-wrap").screenshot({ path: resolve(OUT, `${p.id}-${n}.png`) });
     });
+
+// The headline step may pick up to LIMITS.headlineChars characters; every preset must hold the longest.
+for (const p of PRESETS.filter((p) =>
+  p.build(textOf(makeDataset(300))).layers.some((l) => l.type === "headline"),
+))
+  test(`${p.id} holds the longest headline`, async ({ page }) => {
+    const res = await open(page, p.id, 300, "long");
+    await page.locator(".sm-wrap").screenshot({ path: resolve(OUT, `${p.id}-long.png`) });
+    expect(res.issues.filter((i) => i.rule !== "L7")).toEqual([]);
+  });
 
 test("renders identically for the same seed", async ({ page }) => {
   await open(page, preset("bing-numeral-cloud").id, 300);

@@ -1,7 +1,7 @@
 import { addDays, almanac, dateLabels, editionNo } from "@sometimes/almanac";
 import type { EditorText } from "@sometimes/presets";
 import { createRandom } from "@sometimes/seed";
-import { type Dataset, type Fragment, INK_THRESHOLD, type WordAgg } from "@sometimes/spec";
+import { type Dataset, type Fragment, INK_THRESHOLD, LIMITS, type WordAgg } from "@sometimes/spec";
 import { simulateGlyph } from "./handwriting";
 
 export type { Dataset, Fragment, WordAgg } from "@sometimes/spec";
@@ -14,6 +14,29 @@ export const SCALES = [30, 300, 3000] as const;
 /** A dataset's editor text with its most handwritten character, as the brief hands it to presets. */
 export function textOf(ds: Dataset): EditorText {
   return { ...ds.editor, ink: ds.inks[0]?.char };
+}
+
+/**
+ * The longest headline the headline step may pick from this dataset (LIMITS.headlineChars): whole
+ * sentences by different people, longest first, while they fit. Presets must hold it (e2e).
+ */
+export function longHeadline(ds: Dataset): Dataset["headline"] {
+  const seen = new Set<string>();
+  const sentences = ds.fragments
+    .filter((f) => f.type === "sentence")
+    .map((f) => ({ src: f.id, who: f.contributor, text: f.text!.replace(/[\p{P}\s]+$/u, "") }))
+    .filter((s) => !seen.has(s.text) && seen.add(s.text))
+    .sort((a, b) => [...b.text].length - [...a.text].length);
+  const out: { src: string; who: string; text: string }[] = [];
+  let len = 0;
+  for (const s of sentences) {
+    const n = [...s.text].length;
+    if (out.length < 4 && len + n <= LIMITS.headlineChars && !out.some((o) => o.who === s.who)) {
+      out.push(s);
+      len += n;
+    }
+  }
+  return out.map(({ src, text }) => ({ src, text }));
 }
 
 const VOCAB: [string, number][] = [

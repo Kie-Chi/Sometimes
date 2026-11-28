@@ -47,8 +47,8 @@
         "box": [
           72,
           150,
-          340,
-          260
+          358,
+          400
         ],
         "props": {
           "direction": "h",
@@ -63,9 +63,9 @@
         "type": "field",
         "box": [
           72,
-          660,
+          700,
           520,
-          540
+          520
         ],
         "props": {
           "arrangement": "circle@1",

@@ -51,16 +51,16 @@
         "type": "headline",
         "box": [
           72,
-          520,
-          600,
-          260
+          500,
+          756,
+          230
         ],
         "props": {
           "direction": "h",
           "layout": "stack",
           "credit": "count",
           "font": "kai@1",
-          "size": 48
+          "size": 40
         }
       },
       {

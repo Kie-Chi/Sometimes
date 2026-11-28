@@ -47,7 +47,7 @@ describe("stage runner", () => {
         {
           id: "deco",
           type: "custom",
-          box: [720, 560, 100, 100],
+          box: [748, 600, 80, 80],
           svg: "<svg viewBox='0 0 10 10'><circle cx='5' cy='5' r='4' fill='#b8381f'/></svg>",
         },
       ],
@@ -98,7 +98,7 @@ describe("stage runner", () => {
     const imgs = await stage.page.$$eval(".sm-layer img", (els) =>
       els.map((e) => [(e as HTMLImageElement).src.slice(0, 22), (e as HTMLImageElement).naturalWidth]),
     );
-    expect(imgs).toEqual([["data:image/png;base64,", 200]]);
+    expect(imgs).toEqual([["data:image/png;base64,", 160]]);
     const bg = (res.run!.stage as { background: { src: string } }).background.src;
     expect(bg.startsWith("data:image/png;base64,")).toBe(true);
   }, 90_000);

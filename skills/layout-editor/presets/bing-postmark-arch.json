@@ -48,9 +48,9 @@
         "type": "field",
         "box": [
           333,
-          640,
+          660,
           495,
-          620
+          580
         ],
         "props": {
           "arrangement": "arch@1",

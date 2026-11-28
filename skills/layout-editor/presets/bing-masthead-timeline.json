@@ -45,9 +45,9 @@
         "type": "headline",
         "box": [
           72,
-          480,
           460,
-          180
+          660,
+          220
         ],
         "props": {
           "direction": "h",

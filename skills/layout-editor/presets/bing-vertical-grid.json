@@ -47,7 +47,7 @@
           72,
           150,
           380,
-          240
+          290
         ],
         "props": {
           "direction": "h",
@@ -62,9 +62,9 @@
         "type": "field",
         "box": [
           72,
-          860,
+          920,
           400,
-          420
+          360
         ],
         "props": {
           "arrangement": "grid@1",
