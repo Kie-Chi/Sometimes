@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { text } from "./common";
+import { LIMITS } from "./tokens";
 
 export { DATE_WEIGHTS, DEFAULT_DATE_STYLE } from "./date-base";
 
@@ -21,7 +23,7 @@ export interface DateStyleDef<Id extends string = string, P extends z.ZodObject 
   /** What it looks like and when to use it, shown to the editor. */
   purpose: string;
   hero: DateHero;
-  /** Style-specific options (all optional), passed as the date layer's `params`. */
+  /** Style-specific options, passed as the date layer's `params`. */
   params: P;
   /** A typical use: drawn by the golden test and the examples. */
   example: { box: [number, number]; params: z.input<P> };
@@ -89,6 +91,15 @@ export const DATE_STYLE_DEFS = [
     hero: "figure",
     params: z.object({ weight: weight.optional() }),
     example: { box: [760, 330], params: {} },
+  }),
+  define({
+    id: "yicut@1",
+    label: "宜切数",
+    purpose:
+      "大日数居中，中段被一行「宜 …」横切，切口镂空透出底色，宜字用强调色；line 照抄编辑写的宜。日历感最强的一种，自带强调色",
+    hero: "figure",
+    params: z.object({ line: text(LIMITS.noteChars), weight: weight.optional() }),
+    example: { box: [620, 560], params: { line: "早一站下车走回家" } },
   }),
 ] as const;
 

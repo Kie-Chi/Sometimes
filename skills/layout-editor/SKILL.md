@@ -42,6 +42,7 @@ date.style 选一种（目录 dateStyles），params 按样式填，align 决定
 - **月历圈今日 month@1**：月初、月末。自带强调色。
 - **邮戳 postmark@1**：节气首日或特别的日子。自带强调色。
 - **报头行 masthead@1**：横贯顶部，配时间轴或字中字。
+- **宜切数 yicut@1**：丁或甲。params.line 照抄 brief.editor.yi（不带「宜」字），一行横切日数，切口透出底色。居中画，box 宽 500 以上；配 Bodoni 或宋体。自带强调色，碎片场设 accent: false；用了它就不要再放宜的小字。
 
 不要用上一期的日期样式（signals.recentDateStyles 第一个）。
 

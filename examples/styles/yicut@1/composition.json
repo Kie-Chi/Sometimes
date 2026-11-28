@@ -1,0 +1,94 @@
+{
+  "source": "preset",
+  "preset": "ding-yicut-arch",
+  "n": 100,
+  "doc": {
+    "theme": {
+      "preset": "paper"
+    },
+    "background": {
+      "generator": "grain@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [
+          72,
+          56,
+          400,
+          30
+        ],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [
+          170,
+          120,
+          560,
+          560
+        ],
+        "props": {
+          "style": "yicut@1",
+          "params": {
+            "line": "早一站下车走回家"
+          },
+          "font": "bodoni@1"
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [
+          170,
+          830,
+          560,
+          200
+        ],
+        "props": {
+          "direction": "h",
+          "layout": "stack",
+          "credit": "hours",
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          150,
+          1120,
+          600,
+          170
+        ],
+        "props": {
+          "arrangement": "arch@1",
+          "params": {
+            "top": 0
+          },
+          "accent": false
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [
+          72,
+          1384,
+          756,
+          44
+        ],
+        "props": {
+          "text": "明天想听你说：今年最想撤回的一句话？",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}

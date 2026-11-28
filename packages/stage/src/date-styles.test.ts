@@ -6,7 +6,14 @@ import { canvasRasterizer } from "@sometimes/field";
 import { makeDataset, SCALES } from "@sometimes/fixtures";
 import { goldenCheck } from "@sometimes/fixtures/golden";
 import { PRESETS } from "@sometimes/presets/bundled";
-import { DATE_STYLE_DEFS, type DateStyleId, DEFAULT_FONT, FONTS, type FontRole } from "@sometimes/spec";
+import {
+  DATE_STYLE_DEFS,
+  DATE_STYLES,
+  type DateStyleId,
+  DEFAULT_FONT,
+  FONTS,
+  type FontRole,
+} from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
 import { RENDERERS } from "./components";
 import { assemble } from "./index";
@@ -56,6 +63,14 @@ describe("date styles", () => {
       if (d.hero === "figure") expect(m).toMatch(/data-fig="\d+"/);
     },
   );
+
+  it("yicut@1 cuts a hole through the day with the line of 宜 it is given", () => {
+    expect(DATE_STYLES["yicut@1"].params.safeParse({}).success).toBe(false);
+    const m = markup("yicut@1");
+    expect(m).toMatch(/<mask id="g-date-cut"/);
+    expect(m).toContain('mask="url(#g-date-cut)"');
+    expect(m).toContain("早一站下车走回家");
+  });
 
   it.each(SCALES)("dots@1 gives every contributor a dot inside the day at %i", (n) => {
     const { ds, a } = withStyle("dots@1", n);

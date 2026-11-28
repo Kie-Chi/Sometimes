@@ -262,4 +262,29 @@ export const DATE_DRAWERS = {
       return `<div style="display:flex;flex-direction:column;height:100%"><div>${figure(text, fs, c.font(l.props.font, "day"), weightOf(p, "regular"), false)}</div>${foot}</div>`;
     },
   },
+  "yicut@1": {
+    draw(l, c, p) {
+      const [, , w, h] = l.box;
+      const { theme: C, data } = c;
+      const day = String(data.date.day);
+      const note = c.font(undefined, "note");
+      // Month and weekday on top, then the day; the line cuts through its middle.
+      const TOP = 64;
+      const f = Math.max(20, Math.floor(Math.min((h - TOP) / 0.74, w / em(day))));
+      const base = TOP + Math.ceil(f * 0.74);
+      const line = String(p.line ?? "");
+      const lf = Math.max(20, Math.min(40, Math.floor(w / (([...line].length + 3) * 1.15))));
+      const band = Math.round(lf * 1.7);
+      const mid = Math.round(TOP + f * 0.74 * 0.56);
+      // The drawing is only as wide as the numeral or the line, centred in the box (lint measures it).
+      const sw = Math.ceil(Math.min(w, Math.max(f * em(day), ([...line].length + 2) * lf * 1.15)));
+      const x0 = (w - sw) / 2;
+      const id = `${c.uid}-${l.id}-cut`;
+      // The cut is a hole in the numeral (a mask), so the background shows through it.
+      const mask = `<mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${sw}" height="${base}"><rect width="${sw}" height="${base}" fill="#fff"/><rect y="${mid - band / 2}" width="${sw}" height="${band}" fill="#000"/></mask>`;
+      const head = `<div style="position:absolute;left:0;right:0;top:0;width:fit-content;margin:auto;font:24px ${note};letter-spacing:.4em;color:${C.muted};white-space:nowrap">${data.date.monthCn}　${data.date.weekdayCn}</div>`;
+      const body = `<text x="${sw / 2}" y="${base}" text-anchor="middle" font-family="${c.font(l.props.font, "day")}" font-size="${f}" font-weight="${weightOf(p, "regular")}" fill="currentColor" mask="url(#${id})">${day}</text><text x="${sw / 2}" y="${mid}" text-anchor="middle" dominant-baseline="central" font-family="${note}" font-size="${lf}" letter-spacing="${(lf * 0.15).toFixed(1)}" fill="currentColor"><tspan fill="${C.accent}">宜</tspan>　${esc(line)}</text>`;
+      return `${head}<svg data-fig="${f}" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${sw} ${base}" width="${sw}" height="${base}" style="position:absolute;left:${x0}px;top:0;overflow:visible"><defs>${mask}</defs>${body}</svg>`;
+    },
+  },
 } satisfies Record<DateStyleId, DateDrawer>;
