@@ -21,7 +21,7 @@
       {
         "id": "date",
         "type": "date",
-        "box": [72, 110, 756, 260],
+        "box": [72, 110, 756, 220],
         "props": {
           "style": "masthead@1",
           "params": {

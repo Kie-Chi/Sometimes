@@ -15,7 +15,7 @@
     {
       "id": "date",
       "type": "date",
-      "box": [72, 110, 756, 260],
+      "box": [72, 110, 756, 220],
       "props": { "font": "songti@1", "style": "masthead@1", "params": { "weight": "regular" } }
     },
     {

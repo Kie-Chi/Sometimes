@@ -230,7 +230,9 @@ export const DATE_DRAWERS = {
       const R = Math.min(w, h) / 2 - 4;
       const [cx, cy] = [w / 2, h / 2];
       const col = c.theme.accent;
-      const { year, month, day, weekdayCn, no } = c.data.date;
+      // The rim carries the lunar date and weekday; the name and number are the mark's job.
+      const { year, month, day, weekdayCn } = c.data.date;
+      const lunar = `农历${c.data.almanac.lunar.month}${c.data.almanac.lunar.day}`;
       const font = c.font(l.props.font, "note");
       const band = R * 0.34;
       const arc = (r: number, top: boolean) =>
@@ -243,21 +245,21 @@ export const DATE_DRAWERS = {
       const defs = `<path id="${id}-t" d="${arc(ring, true)}"/><path id="${id}-b" d="${arc(ring + ts * 0.7, false)}"/>`;
       const two = (n: number) => String(n).padStart(2, "0");
       const big = Math.max(20, R * 0.3);
-      const body = `<g fill="none" stroke="${col}"><circle cx="${cx}" cy="${cy}" r="${R}" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="${R - 12}" stroke-width="1.5"/><line x1="${cx - Math.sqrt((R - 12) ** 2 - band ** 2)}" y1="${cy - band}" x2="${cx + Math.sqrt((R - 12) ** 2 - band ** 2)}" y2="${cy - band}" stroke-width="2"/><line x1="${cx - Math.sqrt((R - 12) ** 2 - band ** 2)}" y1="${cy + band}" x2="${cx + Math.sqrt((R - 12) ** 2 - band ** 2)}" y2="${cy + band}" stroke-width="2"/></g><g fill="${col}" font-family="${font}"><text font-size="${ts.toFixed(0)}" letter-spacing="${(ts * 0.6).toFixed(0)}" text-anchor="middle"><textPath href="#${id}-t" startOffset="50%">有时</textPath></text><text font-size="${(ts * 0.8).toFixed(0)}" letter-spacing="3" text-anchor="middle"><textPath href="#${id}-b" startOffset="50%">No.${no} ${weekdayCn}</textPath></text><text data-fig="${big.toFixed(0)}" x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${big.toFixed(0)}" font-weight="700" letter-spacing="2">${year}.${two(month)}.${two(day)}</text></g>`;
+      const body = `<g fill="none" stroke="${col}"><circle cx="${cx}" cy="${cy}" r="${R}" stroke-width="5"/><circle cx="${cx}" cy="${cy}" r="${R - 12}" stroke-width="1.5"/><line x1="${cx - Math.sqrt((R - 12) ** 2 - band ** 2)}" y1="${cy - band}" x2="${cx + Math.sqrt((R - 12) ** 2 - band ** 2)}" y2="${cy - band}" stroke-width="2"/><line x1="${cx - Math.sqrt((R - 12) ** 2 - band ** 2)}" y1="${cy + band}" x2="${cx + Math.sqrt((R - 12) ** 2 - band ** 2)}" y2="${cy + band}" stroke-width="2"/></g><g fill="${col}" font-family="${font}"><text font-size="${ts.toFixed(0)}" letter-spacing="${(ts * 0.6).toFixed(0)}" text-anchor="middle"><textPath href="#${id}-t" startOffset="50%">${weekdayCn}</textPath></text><text font-size="${(ts * 0.8).toFixed(0)}" letter-spacing="3" text-anchor="middle"><textPath href="#${id}-b" startOffset="50%">${lunar}</textPath></text><text data-fig="${big.toFixed(0)}" x="${cx}" y="${cy}" text-anchor="middle" dominant-baseline="central" font-size="${big.toFixed(0)}" font-weight="700" letter-spacing="2">${year}.${two(month)}.${two(day)}</text></g>`;
       return svg(w, h, body, defs);
     },
   },
   "masthead@1": {
     draw(l, c, p) {
       const [, , w, h] = l.box;
-      const { month, day, weekdayCn, no } = c.data.date;
+      // The masthead's name and issue number are the mark's job; this is the date line only.
+      const { month, day, weekdayCn } = c.data.date;
       const a = c.data.almanac;
       const note = c.font(undefined, "note");
       const text = `${month}·${String(day).padStart(2, "0")}`;
-      const fs = Math.min((h - 110) / 0.74, w / em(text));
-      const top = `<div style="display:flex;justify-content:space-between;font:24px ${note};letter-spacing:.3em;white-space:nowrap"><span>有时</span><span style="color:${c.theme.muted}">第 ${no} 期</span></div>`;
+      const fs = Math.min((h - 70) / 0.74, w / em(text));
       const foot = `<div style="font:24px ${note};letter-spacing:.2em;color:${c.theme.muted};white-space:nowrap;margin-top:18px">${weekdayCn}　农历${a.lunar.month}${a.lunar.day}</div>`;
-      return `<div style="display:flex;flex-direction:column;height:100%">${top}<div style="margin-top:20px">${figure(text, fs, c.font(l.props.font, "day"), weightOf(p, "regular"), false)}</div>${foot}</div>`;
+      return `<div style="display:flex;flex-direction:column;height:100%"><div>${figure(text, fs, c.font(l.props.font, "day"), weightOf(p, "regular"), false)}</div>${foot}</div>`;
     },
   },
 } satisfies Record<DateStyleId, DateDrawer>;
