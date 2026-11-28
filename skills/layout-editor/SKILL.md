@@ -43,6 +43,7 @@ date.style 选一种（目录 dateStyles），params 按样式填，align 决定
 - **邮戳 postmark@1**：节气首日或特别的日子。自带强调色。
 - **报头行 masthead@1**：横贯顶部，配时间轴或字中字。
 - **宜切数 yicut@1**：丁或甲。params.line 照抄 brief.editor.yi（不带「宜」字），一行横切日数，切口透出底色。居中画，box 宽 500 以上；配 Bodoni 或宋体。自带强调色，碎片场设 accent: false；用了它就不要再放宜的小字。
+- **西文月 monthname@1**：括号英文月名压在两位大数上，星期在另一侧（lunar 加农历）。甲或丁，西文杂志感；配 Bodoni，这时集句和小字都用宋体（字体最多两种）。align 决定大数在哪一侧。
 
 不要用上一期的日期样式（signals.recentDateStyles 第一个）。
 

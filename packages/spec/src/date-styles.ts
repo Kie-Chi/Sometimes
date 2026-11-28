@@ -101,6 +101,15 @@ export const DATE_STYLE_DEFS = [
     params: z.object({ line: text(LIMITS.noteChars), weight: weight.optional() }),
     example: { box: [620, 560], params: { line: "早一站下车走回家" } },
   }),
+  define({
+    id: "monthname@1",
+    label: "西文月",
+    purpose:
+      "括号里的英文月名「(DECEMBER)」压在两位大数「09」上，星期和农历小字排在另一侧；西文杂志感，配 Bodoni 最好",
+    hero: "figure",
+    params: z.object({ weight: weight.optional() }),
+    example: { box: [640, 400], params: {} },
+  }),
 ] as const;
 
 export type DateStyleId = (typeof DATE_STYLE_DEFS)[number]["id"];

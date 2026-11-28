@@ -73,6 +73,20 @@ function outline(c: Ctx, day: string, w: number, h: number, size: number, fill =
 const outlineSize = (day: string, w: number, h: number) => Math.min(h / 0.74, w / em(day));
 
 const CN_WEEK = ["一", "二", "三", "四", "五", "六", "日"];
+const MONTH_NAMES = [
+  "JANUARY",
+  "FEBRUARY",
+  "MARCH",
+  "APRIL",
+  "MAY",
+  "JUNE",
+  "JULY",
+  "AUGUST",
+  "SEPTEMBER",
+  "OCTOBER",
+  "NOVEMBER",
+  "DECEMBER",
+];
 
 export const DATE_DRAWERS = {
   "numeral@1": {
@@ -260,6 +274,32 @@ export const DATE_DRAWERS = {
       const fs = Math.min((h - 70) / 0.74, w / em(text));
       const foot = `<div style="font:24px ${note};letter-spacing:.2em;color:${c.theme.muted};white-space:nowrap;margin-top:18px">${weekdayCn}　农历${a.lunar.month}${a.lunar.day}</div>`;
       return `<div style="display:flex;flex-direction:column;height:100%"><div>${figure(text, fs, c.font(l.props.font, "day"), weightOf(p, "regular"), false)}</div>${foot}</div>`;
+    },
+  },
+  "monthname@1": {
+    draw(l, c, p) {
+      const [, , w, h] = l.box;
+      const { theme: C, data } = c;
+      const end = l.props.align === "end";
+      const a = data.almanac;
+      const day = String(data.date.day).padStart(2, "0");
+      const font = c.font(l.props.font, "day");
+      const wt = weightOf(p, "regular");
+      const SIDE = 190;
+      const name = `(${MONTH_NAMES[data.date.month - 1]})`;
+      const fs = Math.min((h - 80) / 0.76, (w - SIDE) / em(day));
+      const mf = Math.max(20, Math.min(44, Math.floor((fs * em(day)) / ([...name].length * 1.05))));
+      const term = a.jieqi.dayIndex === 1 ? a.jieqi.current : "";
+      const lines = [
+        `<span style="font-size:28px">${data.date.weekdayCn}</span>`,
+        l.props.lunar
+          ? `<span style="font-size:22px;color:${C.muted}">农历${a.lunar.month}${a.lunar.day}</span>`
+          : "",
+        term ? `<span style="font-size:22px;color:${C.muted};letter-spacing:.3em">${term}</span>` : "",
+      ].filter(Boolean);
+      const head = `<div style="font:${wt} ${mf}px ${font};letter-spacing:.28em;line-height:1;white-space:nowrap;padding-top:${Math.round(mf * 0.3)}px;margin-bottom:${Math.round(mf * 0.45)}px">${name}</div>`;
+      const side = `<div style="font:26px/1.7 ${c.font(undefined, "note")};letter-spacing:.12em;white-space:nowrap;text-align:${end ? "left" : "right"};padding-top:${Math.round(mf * 1.75 + fs * 0.12)}px">${lines.join("<br>")}</div>`;
+      return `<div style="display:flex;flex-direction:${end ? "row-reverse" : "row"};justify-content:space-between;align-items:flex-start;height:100%"><div style="display:flex;flex-direction:column;align-items:${end ? "flex-end" : "flex-start"}">${head}${figure(day, fs, font, wt, end)}</div>${side}</div>`;
     },
   },
   "yicut@1": {

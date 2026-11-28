@@ -72,6 +72,15 @@ describe("date styles", () => {
     expect(m).toContain("早一站下车走回家");
   });
 
+  it("monthname@1 prints the month in English over a two-digit day", () => {
+    const { a } = withStyle("monthname@1");
+    const l = a.input.layers.find((x) => x.type === "date")!;
+    const data = { ...a.input.data, date: { ...a.input.data.date, month: 12, day: 9 } };
+    const m = RENDERERS.date!(l, { theme: a.input.theme, data, uid: "g", font });
+    expect(m).toContain("(DECEMBER)");
+    expect(m).toMatch(/>09<\/text>/);
+  });
+
   it.each(SCALES)("dots@1 gives every contributor a dot inside the day at %i", (n) => {
     const { ds, a } = withStyle("dots@1", n);
     const prep = a.input.layers.find((x) => x.type === "date")!.date!;
