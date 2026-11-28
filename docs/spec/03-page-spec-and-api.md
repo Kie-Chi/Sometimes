@@ -310,8 +310,8 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 | `hours`     | 24 小时投稿分布，以及最集中的时段                                                                                                                                                                                                 |
 | `headline`  | 已选定的集句（2–4 段）或兜底整句                                                                                                                                                                                                  |
 | `editor`    | 明日一问和短句（宜、忌、冷词注等）                                                                                                                                                                                                |
-| `recent`    | 近 7 期：`{ date, preset?, dateStyle?, arrangement?, fingerprint, summary }`，`summary` 是一句版面描述                                                                                                                            |
-| `signals`   | 当天的信号，守则据此选方向：`words`（不同词数）、`headShare`（头部词占比）、`peakShare`（最忙三小时的投稿占比）、`jieqi`（节气首日）、`firstOfMonth`、`newMoon`（农历初一）、`recentDateStyles`、`recentArrangements`（新的在前） |
+| `recent`    | 近 7 期：`{ date, preset?, hero?, dateStyle?, arrangement?, theme?, background?, fonts?, fingerprint, summary }`，`hero` 是日期以外的主角（`headline`/`ink`/`field`，都没有时为 `date`），`summary` 是一句版面描述                                                                                                                            |
+| `signals`   | 当天的信号，守则据此选方向：`words`（不同词数）、`headShare`（头部词占比）、`peakShare`（最忙三小时的投稿占比）、`jieqi`（节气首日）、`firstOfMonth`、`newMoon`（农历初一）、`recentHeroes`、`recentDateStyles`、`recentArrangements`、`recentThemes`、`recentBackgrounds`、`recentFonts`（新的在前） |
 | `guide`     | 版式守则（layout skill 正文）、必需组件、Lint 规则摘要、轮数和看图预算                                                                                                                                                            |
 
 **集句步骤**（装订第 4 步，在编排回路之前）：
@@ -321,7 +321,7 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 - 程序校验：每段是 `src` 原句的连续子串（只允许去掉首尾标点）、来自不同作者、总长不超过 40 字；拼接后的整句过文本审核（S3）。
 - 失败时重试 1 次；仍失败时按种子选一整句（≤ 40 字）作为集句。结果写入 brief 的 `headline`。
 
-**模拟装订的产物**（M2 用 CLI 代替服务端，M3 改为对象存储）：`out/editions/<date>/` 下有 `brief.json`、`headline.json`、`rounds.jsonl`（每轮模型输入输出和 try_layout 结果）、`composition.json`（含来源 `agent` 或 `preset`）、`spec.json`、`story.png` 和 `fingerprint.json`；近 7 期的 `recent` 从这里读取。`simulate` 另在 `out/editions/report.json` 写出报告：编辑部通过数与比例、兜底次数、lint 通过数、L7 最高相似度与违规期次，以及每期的轮数、看图次数、每轮问题和成品图路径。
+**模拟装订的产物**（M2 用 CLI 代替服务端，M3 改为对象存储）：`out/editions/<date>/` 下有 `brief.json`、`headline.json`、`rounds.jsonl`（每轮模型输入输出和 try_layout 结果）、`composition.json`（含来源 `agent` 或 `preset`）、`spec.json`、`story.png` 和 `fingerprint.json`；近 7 期的 `recent` 从这里读取。`simulate` 另在 `out/editions/report.json` 写出报告：编辑部通过数与比例、兜底次数、lint 通过数、L7 最高相似度与违规期次，每期的轮数、看图次数、每轮问题、成品图路径和用到的主角、日期样式、排法、主题、背景、字体（`used`），以及这六项的分布（`variety`：各取值次数、与上一期相同的期数、最长连用期数）。
 
 **骨架规则 L12–L21**（阈值在 `packages/lint/src/index.ts` 的 `SKELETON`，守则用占位符引用）：
 

@@ -125,7 +125,7 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
 - **字号 fit**：`size: "fit"` 的图层由渲染器二分查找能放进 box 的最大字号，结果写进 metrics 返回给编辑部，并在组装 Spec 时固化为数字。
 - **提示词结构**：
   - 角色：编辑部美编；
-  - 版式守则（`skills/layout-editor/SKILL.md` 全文，见 5.4）：每页固定骨架（日期最醒目，一句集句、一个碎片场、一行明日一问，留白是内容）；按 brief 的当天信号在三个方向中选一个——甲「日期·一句·字场」（默认）、乙「日期·字场」（词集中时）、丙「大日期」（节气首日、1 日、初一或投稿少时）；再选日期样式、排法和字体；
+  - 版式守则（`skills/layout-editor/SKILL.md` 全文，见 5.4）：每页固定骨架（日期最醒目，一句集句、一个碎片场、一行明日一问，留白是内容）；按 brief 的当天信号在四种主角中选一个——甲「集句为主角」（句子好时）、乙「叠写为主角」（某字手写份数够多时，只画一个清楚的大字）、丙「词为主角」（词很集中时）、丁「大日期」（节气首日、1 日、初一或投稿少时），同一主角最多连用两期，四种轮着出现；再选日期样式、排法、主题、背景和字体，主题、背景、字体与上一期至少换一样；
   - 硬性约束：Lint 规则和必需组件；
   - 示例：3 个预设版式，各附一句设计理由；
   - 当天的 brief。
@@ -134,13 +134,13 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
 
 ### 5.2 预设版式库
 
-预设版式同时承担三个作用：失败时的兜底、给模型的示例、冷启动时的默认版式。现有 10 个预设，按方向 × 日期样式 × 排法 × 字体组合，id 写成「方向-日期样式-排法」（如 `jia-numeral-cloud`、`yi-month-circle`、`bing-dots-timeline`），每个都是一份带占位的 composition，在 30、300、3000 片时都通过 L1–L21（L7 除外）。
+预设版式同时承担三个作用：失败时的兜底、给模型的示例、冷启动时的默认版式。现有 16 个预设，按主角 × 日期样式 × 排法 × 字体组合，id 写成「主角-日期样式-排法或字体」（甲 `jia-*` 集句、乙 `yi-*` 叠写、丙 `bing-*` 词、丁 `ding-*` 大日期，如 `jia-vertical-kai`、`yi-masthead-ink`、`bing-month-circle`、`ding-words-grid`），主题与背景各不相同，其中两个的碎片场只剩每人一点（`top: 0`）。每个都是一份带占位的 composition，在 30、300、3000 片时都通过 L1–L21（L7 除外），带集句的预设还要放得下最长的集句（`LIMITS.headlineChars` 字，e2e 用 fixtures 的 `longHeadline`）。
 
-- **存放与加载**：所有预设都是 layout skill 的 `skills/layout-editor/presets/<id>.json` 模板（`{id, name, note, from?, doc}`，当天文字写作 `{{question}}`、`{{yi}}`、`{{ji}}`、`{{rareNote}}`），代码里不写预设。Node 端随 skill 一起由 `loadSkill(dir)`（`@sometimes/presets/node`）读取，浏览器端用 `@sometimes/presets/bundled`（Vite glob 打包同一目录）；两者都校验模板、拒绝重复 id，并按 id 排序。装订不设默认预设，加载方式见 5.4。
+- **存放与加载**：所有预设都是 layout skill 的 `skills/layout-editor/presets/<id>.json` 模板（`{id, name, note, from?, doc}`，当天文字写作 `{{question}}`、`{{yi}}`、`{{ji}}`、`{{rareNote}}`，叠写的字写作 `{{ink}}`），代码里不写预设。带 `{{ink}}` 的预设只在当天有可叠写的字时提供（`presetsFor`），兜底、假编辑和测试都经过它。Node 端随 skill 一起由 `loadSkill(dir)`（`@sometimes/presets/node`）读取，浏览器端用 `@sometimes/presets/bundled`（Vite glob 打包同一目录）；两者都校验模板、拒绝重复 id，并按 id 排序。装订不设默认预设，加载方式见 5.4。
 
 - **兜底选择**：从预设库中选一个与近 7 期指纹相似度都低于 L7 阈值、且排法与最近一期不同（L21）的版式，按种子在候选中挑选；全部雷同时选相似度最低的。
 - **收录**：`preset:promote <date>` 把某期的 composition 去掉当天文字（明日一问、宜、忌、冷词注改为 `{{question}}` 等占位；自由标签删除；stat 的 label 删除），存入 skill 的预设目录（`--skill`，默认 `skills/layout-editor`，写入其 `presets/`）的 `ed-<date>.json`；人工挑选后执行。收录的预设和其他预设一样进入兜底候选和给模型的示例。
-- **M2 模拟**：服务端到 M3 才有，M2 用 CLI 跑通装订第 2–8 步，产物见 03 第 3 节：`pnpm bind --date <date>` 装订一期，`pnpm simulate --days 14` 连续装订并写出报告。默认调用 `.env` 里配置的真实模型（`SOMETIMES_LLM_API` 选协议：`chat` 为 OpenAI Chat Completions，`responses` 为 OpenAI Responses，`anthropic` 为 Anthropic Messages，`pi` 经 pi 的模型运行时中转、复用 pi 已配置的供应商与密钥，此时 `SOMETIMES_LLM_MODEL` 写 `供应商/模型`（模型不在 pi 配置列表里时，沿用同一供应商的地址和协议，只换模型名），`SOMETIMES_LLM_REASONING` 可设推理档位；`SOMETIMES_LLM_TEMPERATURE` 留空表示不传温度）；加 `--fake` 用脚本化假编辑（按种子挑与近 7 期不雷同的预设或其镜像，逐轮试排，通过即提交），不消耗模型调用。
+- **M2 模拟**：服务端到 M3 才有，M2 用 CLI 跑通装订第 2–8 步，产物见 03 第 3 节：`pnpm bind --date <date>` 装订一期，`pnpm simulate --days 14` 连续装订并写出报告。默认调用 `.env` 里配置的真实模型（`SOMETIMES_LLM_API` 选协议：`chat` 为 OpenAI Chat Completions，`responses` 为 OpenAI Responses，`anthropic` 为 Anthropic Messages，`pi` 经 pi 的模型运行时中转、复用 pi 已配置的供应商与密钥，此时 `SOMETIMES_LLM_MODEL` 写 `供应商/模型`（模型不在 pi 配置列表里时，沿用同一供应商的地址和协议，只换模型名），`SOMETIMES_LLM_REASONING` 可设推理档位；`SOMETIMES_LLM_TEMPERATURE` 留空表示不传温度）；加 `--fake` 用脚本化假编辑（按种子挑与近 7 期不雷同的预设或其镜像，并避开上一期的排法、日期样式、主角和主题，逐轮试排，通过即提交），不消耗模型调用。
 
 ### 5.3 主题与背景
 
@@ -162,7 +162,7 @@ rate_limits                                  -- rate-limiter-flexible 的 Drizzl
 
 ### 5.4 编辑部 skill
 
-版式守则和示例版面合成一个内容包 `skills/layout-editor/`：`SKILL.md`（frontmatter 写 name、description；正文分节写骨架、按当天信号选方向、日期样式怎么选、排法怎么选、字体怎么选、手写、lint 不通过时怎么改）和 `presets/*.json`。
+版式守则和示例版面合成一个内容包 `skills/layout-editor/`：`SKILL.md`（frontmatter 写 name、description；正文分节写骨架、按当天信号选主角、日期样式怎么选、排法怎么选、主题背景字体怎么选、手写、lint 不通过时怎么改）和 `presets/*.json`。
 
 - **占位符**：凡是 lint 或 spec 已有的数字都写成 `{MAX_OCCUPANCY}`、`{HERO.headlineFs}`、`{SAFE_MARGIN}` 这样的占位符，加载时从常量填入（可用名字见 `packages/presets/src/skill.ts` 的 `GUIDE_VALUES`）；名字写错直接报错。建议性的范围（如 26–30 字号）直接写文字。
 - **加载**：`loadSkill(dir)` 读出填好的正文和预设。brief 不读文件：`buildBrief(ds, { guide })` 把正文原样放进 `guide.style`。服务端配置 `LAYOUT_SKILL_DIR`（默认仓库内的 `skills/layout-editor`，可挂载在镜像之外）加载一次，出版、重排和假编辑共用；binder CLI 用 `--skill <dir>`。
