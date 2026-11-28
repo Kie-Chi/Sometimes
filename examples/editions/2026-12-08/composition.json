@@ -2,7 +2,7 @@
   "source": "agent",
   "doc": {
     "theme": {
-      "preset": "paper"
+      "preset": "kraft"
     },
     "background": {
       "generator": "plain@1"
@@ -19,20 +19,31 @@
       {
         "id": "date",
         "type": "date",
-        "box": [228, 110, 600, 640],
+        "box": [228, 110, 600, 580],
         "props": {
-          "style": "numeral@1",
+          "style": "words@1",
           "params": {
-            "weight": "light",
-            "info": "below"
+            "info": true
           },
-          "font": "bodoni@1"
+          "font": "songti@1"
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [468, 960, 360, 300],
+        "props": {
+          "arrangement": "grid@1",
+          "params": {
+            "top": 6,
+            "cols": 2
+          }
         }
       },
       {
         "id": "head",
         "type": "headline",
-        "box": [428, 1000, 400, 120],
+        "box": [72, 980, 298, 200],
         "props": {
           "direction": "h",
           "layout": "stack",
@@ -42,22 +53,11 @@
         }
       },
       {
-        "id": "field",
-        "type": "field",
-        "box": [72, 1000, 238, 260],
-        "props": {
-          "arrangement": "cloud@1",
-          "params": {
-            "top": 8
-          }
-        }
-      },
-      {
         "id": "q",
         "type": "question",
         "box": [72, 1384, 756, 44],
         "props": {
-          "text": "明天想听你说：小时候的一个怕？",
+          "text": "明天想听你说：今年学会的一件事？",
           "style": "foot",
           "size": 24
         }

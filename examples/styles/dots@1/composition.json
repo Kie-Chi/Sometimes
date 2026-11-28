@@ -1,6 +1,6 @@
 {
   "source": "preset",
-  "preset": "bing-dots-timeline",
+  "preset": "ding-dots-timeline",
   "n": 100,
   "doc": {
     "theme": {

@@ -11,7 +11,7 @@
       {
         "id": "mark",
         "type": "mark",
-        "box": [72, 56, 400, 30],
+        "box": [428, 56, 400, 30],
         "props": {
           "style": "corner"
         }
@@ -19,37 +19,48 @@
       {
         "id": "date",
         "type": "date",
-        "box": [520, 110, 308, 340],
+        "box": [468, 110, 360, 300],
         "props": {
           "style": "numeral@1",
           "params": {
             "info": "below"
           },
-          "font": "xiaowei@1",
-          "align": "end"
+          "font": "songti@1"
+        }
+      },
+      {
+        "id": "ink",
+        "type": "ink",
+        "box": [72, 450, 376, 420],
+        "props": {
+          "char": "月",
+          "layout": "overlay",
+          "caption": true
         }
       },
       {
         "id": "head",
         "type": "headline",
-        "box": [72, 150, 340, 260],
+        "box": [548, 560, 280, 200],
         "props": {
           "direction": "h",
           "layout": "stack",
-          "credit": "count",
+          "credit": "none",
           "font": "songti@1",
-          "size": 36
+          "size": 24
         }
       },
       {
         "id": "field",
         "type": "field",
-        "box": [72, 660, 520, 540],
+        "box": [150, 1010, 600, 270],
         "props": {
-          "arrangement": "circle@1",
+          "arrangement": "arch@1",
           "params": {
-            "top": 9
-          }
+            "top": 0
+          },
+          "accent": false,
+          "ink": 0
         }
       },
       {
@@ -57,7 +68,7 @@
         "type": "question",
         "box": [72, 1384, 756, 44],
         "props": {
-          "text": "明天想听你说：手机里最近的一张照片？",
+          "text": "明天想听你说：你的冬天是什么味道？",
           "style": "foot",
           "size": 22
         }

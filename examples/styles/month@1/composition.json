@@ -1,13 +1,13 @@
 {
   "source": "preset",
-  "preset": "yi-month-circle",
+  "preset": "bing-month-circle",
   "n": 100,
   "doc": {
     "theme": {
-      "preset": "celadon"
+      "preset": "paper"
     },
     "background": {
-      "generator": "plain@1"
+      "generator": "inkflow@1"
     },
     "layers": [
       {

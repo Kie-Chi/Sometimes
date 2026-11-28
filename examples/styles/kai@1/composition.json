@@ -1,13 +1,13 @@
 {
   "source": "preset",
-  "preset": "jia-numeral-cloud",
+  "preset": "bing-glyph-day",
   "n": 100,
   "doc": {
     "theme": {
-      "preset": "paper"
+      "preset": "night"
     },
     "background": {
-      "generator": "plain@1"
+      "generator": "stars@1"
     },
     "layers": [
       {
@@ -21,37 +21,36 @@
       {
         "id": "date",
         "type": "date",
-        "box": [72, 110, 440, 330],
+        "box": [72, 110, 756, 220],
         "props": {
-          "style": "numeral@1",
+          "style": "masthead@1",
           "params": {
-            "weight": "regular",
-            "info": "below"
+            "weight": "regular"
           },
           "font": "songti@1"
         }
       },
       {
-        "id": "head",
-        "type": "headline",
-        "box": [72, 560, 460, 180],
+        "id": "field",
+        "type": "field",
+        "box": [170, 520, 560, 520],
         "props": {
-          "direction": "h",
-          "layout": "stack",
-          "credit": "count",
-          "font": "kai@1",
-          "size": 36
+          "arrangement": "glyph@1",
+          "params": {
+            "top": 10
+          }
         }
       },
       {
-        "id": "field",
-        "type": "field",
-        "box": [400, 880, 428, 400],
+        "id": "head",
+        "type": "headline",
+        "box": [72, 1200, 640, 60],
         "props": {
-          "arrangement": "cloud@1",
-          "params": {
-            "top": 24
-          }
+          "direction": "h",
+          "layout": "flow",
+          "credit": "none",
+          "font": "kai@1",
+          "size": 24
         }
       },
       {
@@ -61,7 +60,7 @@
         "props": {
           "text": "明天想听你说：今年最想撤回的一句话？",
           "style": "foot",
-          "size": 22
+          "size": 24
         }
       }
     ]

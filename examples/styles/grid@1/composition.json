@@ -1,13 +1,16 @@
 {
   "source": "preset",
-  "preset": "bing-words-grid",
+  "preset": "bing-vertical-grid",
   "n": 100,
   "doc": {
     "theme": {
-      "preset": "celadon"
+      "preset": "kraft"
     },
     "background": {
-      "generator": "plain@1"
+      "generator": "grain@1",
+      "params": {
+        "grid": 60
+      }
     },
     "layers": [
       {
@@ -21,37 +24,34 @@
       {
         "id": "date",
         "type": "date",
-        "box": [72, 110, 600, 580],
+        "box": [560, 110, 268, 900],
         "props": {
-          "style": "words@1",
-          "params": {
-            "info": true
-          },
+          "style": "vertical@1",
           "font": "songti@1"
-        }
-      },
-      {
-        "id": "field",
-        "type": "field",
-        "box": [72, 960, 360, 300],
-        "props": {
-          "arrangement": "grid@1",
-          "params": {
-            "top": 6,
-            "cols": 2
-          }
         }
       },
       {
         "id": "head",
         "type": "headline",
-        "box": [530, 980, 298, 200],
+        "box": [72, 150, 380, 240],
         "props": {
           "direction": "h",
           "layout": "stack",
-          "credit": "none",
+          "credit": "count",
           "font": "songti@1",
-          "size": 24
+          "size": 36
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [72, 860, 400, 420],
+        "props": {
+          "arrangement": "grid@1",
+          "params": {
+            "top": 12,
+            "cols": 3
+          }
         }
       },
       {
@@ -61,7 +61,7 @@
         "props": {
           "text": "明天想听你说：今年最想撤回的一句话？",
           "style": "foot",
-          "size": 24
+          "size": 22
         }
       }
     ]

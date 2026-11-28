@@ -1,13 +1,13 @@
 {
   "source": "preset",
-  "preset": "jia-masthead-timeline",
+  "preset": "bing-masthead-timeline",
   "n": 100,
   "doc": {
     "theme": {
-      "preset": "paper"
+      "preset": "celadon"
     },
     "background": {
-      "generator": "plain@1"
+      "generator": "ripple@1"
     },
     "layers": [
       {

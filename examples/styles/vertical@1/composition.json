@@ -1,6 +1,6 @@
 {
   "source": "preset",
-  "preset": "jia-vertical-grid",
+  "preset": "bing-vertical-grid",
   "n": 100,
   "doc": {
     "theme": {

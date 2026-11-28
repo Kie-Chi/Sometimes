@@ -1,13 +1,13 @@
 {
   "source": "preset",
-  "preset": "bing-bodoni-cloud",
+  "preset": "bing-numeral-cloud",
   "n": 100,
   "doc": {
     "theme": {
       "preset": "paper"
     },
     "background": {
-      "generator": "plain@1"
+      "generator": "grain@1"
     },
     "layers": [
       {
@@ -21,36 +21,36 @@
       {
         "id": "date",
         "type": "date",
-        "box": [72, 110, 600, 640],
+        "box": [72, 110, 440, 330],
         "props": {
           "style": "numeral@1",
           "params": {
-            "weight": "light",
+            "weight": "regular",
             "info": "below"
           },
-          "font": "bodoni@1"
+          "font": "songti@1"
         }
       },
       {
         "id": "head",
         "type": "headline",
-        "box": [72, 1000, 400, 120],
+        "box": [72, 560, 460, 180],
         "props": {
           "direction": "h",
           "layout": "stack",
-          "credit": "none",
-          "font": "songti@1",
-          "size": 24
+          "credit": "count",
+          "font": "kai@1",
+          "size": 36
         }
       },
       {
         "id": "field",
         "type": "field",
-        "box": [590, 1000, 238, 260],
+        "box": [400, 880, 428, 400],
         "props": {
           "arrangement": "cloud@1",
           "params": {
-            "top": 8
+            "top": 24
           }
         }
       },
@@ -61,7 +61,7 @@
         "props": {
           "text": "明天想听你说：今年最想撤回的一句话？",
           "style": "foot",
-          "size": 24
+          "size": 22
         }
       }
     ]

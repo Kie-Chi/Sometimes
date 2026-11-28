@@ -1,10 +1,10 @@
 {
   "source": "preset",
-  "preset": "bing-words-grid",
+  "preset": "ding-words-grid",
   "n": 100,
   "doc": {
     "theme": {
-      "preset": "celadon"
+      "preset": "kraft"
     },
     "background": {
       "generator": "plain@1"

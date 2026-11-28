@@ -1,13 +1,13 @@
 {
   "source": "preset",
-  "preset": "jia-xiaowei-circle",
+  "preset": "bing-xiaowei-circle",
   "n": 100,
   "doc": {
     "theme": {
-      "preset": "paper"
+      "preset": "celadon"
     },
     "background": {
-      "generator": "inkflow@1"
+      "generator": "plain@1"
     },
     "layers": [
       {

@@ -3,13 +3,13 @@
   "fonts": { "songti@1": "fonts/songti-1.woff2", "hei@1": "fonts/hei-1.woff2" },
   "canvas": { "w": 900, "h": 1500 },
   "theme": {
-    "preset": "paper",
-    "paper": "#f3efe6",
-    "ink": "#1b1b1b",
-    "accent": "#b8381f",
-    "muted": "#625c53"
+    "preset": "celadon",
+    "paper": "#e2eae4",
+    "ink": "#1d2b26",
+    "accent": "#2a6457",
+    "muted": "#4d5c55"
   },
-  "background": { "generator": "plain@1", "params": {} },
+  "background": { "generator": "ripple@1", "params": {} },
   "layers": [
     { "id": "mark", "type": "mark", "box": [72, 56, 400, 30], "props": { "style": "corner" } },
     {

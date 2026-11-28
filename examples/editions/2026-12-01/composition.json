@@ -2,13 +2,10 @@
   "source": "agent",
   "doc": {
     "theme": {
-      "preset": "kraft"
+      "preset": "paper"
     },
     "background": {
-      "generator": "grain@1",
-      "params": {
-        "grid": 60
-      }
+      "generator": "plain@1"
     },
     "layers": [
       {
@@ -22,33 +19,37 @@
       {
         "id": "date",
         "type": "date",
-        "box": [72, 110, 268, 900],
+        "box": [72, 110, 280, 300],
         "props": {
-          "style": "vertical@1",
-          "font": "songti@1"
+          "style": "numeral@1",
+          "params": {
+            "weight": "light",
+            "info": "below"
+          },
+          "font": "songti@1",
+          "align": "end"
         }
       },
       {
         "id": "head",
         "type": "headline",
-        "box": [448, 150, 380, 240],
+        "box": [188, 530, 640, 260],
         "props": {
           "direction": "h",
           "layout": "stack",
           "credit": "count",
-          "font": "songti@1",
-          "size": 36
+          "font": "kai@1",
+          "size": 52
         }
       },
       {
         "id": "field",
         "type": "field",
-        "box": [428, 860, 400, 420],
+        "box": [150, 1010, 600, 270],
         "props": {
-          "arrangement": "grid@1",
+          "arrangement": "arch@1",
           "params": {
-            "top": 12,
-            "cols": 3
+            "top": 0
           }
         }
       },
@@ -57,7 +58,7 @@
         "type": "question",
         "box": [72, 1384, 756, 44],
         "props": {
-          "text": "明天想听你说：你在等什么？",
+          "text": "明天想听你说：一样舍不得扔的旧东西？",
           "style": "foot",
           "size": 22
         }

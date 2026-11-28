@@ -1,6 +1,6 @@
 {
   "source": "preset",
-  "preset": "yi-postmark-arch",
+  "preset": "bing-postmark-arch",
   "n": 100,
   "doc": {
     "theme": {
