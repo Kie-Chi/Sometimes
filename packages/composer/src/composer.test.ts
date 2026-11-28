@@ -1,5 +1,5 @@
 import { buildBrief, recentEntry } from "@sometimes/brief";
-import { DATE, makeDataset } from "@sometimes/fixtures";
+import { DATE, makeDataset, textOf } from "@sometimes/fixtures";
 import { SIMILARITY_THRESHOLD } from "@sometimes/lint";
 import { PRESETS, SKILL } from "@sometimes/presets/bundled";
 import type { CompositionInput } from "@sometimes/spec";
@@ -20,12 +20,12 @@ import {
 const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 
 const ds = makeDataset(300);
-const good = preset("jia-numeral-cloud").build(ds.editor);
+const good = preset("bing-numeral-cloud").build(ds.editor);
 const bad: CompositionInput = {
   ...good,
   layers: [...good.layers, { ...good.layers.find((l) => l.id === "q")!, id: "bad" }],
 };
-const recent = ["yi-month-circle", "yi-postmark-arch", "yi-glyph-day"]
+const recent = ["bing-month-circle", "bing-postmark-arch", "bing-glyph-day"]
   .map(preset)
   .map((p, i) => recentEntry(`2026-11-2${6 - i}`, p.build(ds.editor), p.id));
 const brief = buildBrief(ds, { guide: SKILL.guide, recent });
@@ -225,11 +225,16 @@ describe("fallback", () => {
   it("is deterministic and picks the least similar preset when all are similar", () => {
     const a = pickFallback(PRESETS, recent, "s1", ds.editor);
     expect(pickFallback(PRESETS, recent, "s1", ds.editor).preset.id).toBe(a.preset.id);
-    const all = PRESETS.map((p, i) => recentEntry(`d${i}`, p.build(ds.editor), p.id));
-    const forced = pickFallback(["jia-numeral-cloud", "yi-month-circle"].map(preset), all, "s1", ds.editor);
+    const all = PRESETS.map((p, i) => recentEntry(`d${i}`, p.build(textOf(ds)), p.id));
+    const forced = pickFallback(
+      ["bing-numeral-cloud", "bing-month-circle"].map(preset),
+      all,
+      "s1",
+      ds.editor,
+    );
     expect(forced.similarity).toBe(1);
     // Never the last edition's arrangement while another is fresh (L21).
-    const last = recentEntry("2026-11-26", preset("jia-numeral-cloud").build(ds.editor));
+    const last = recentEntry("2026-11-26", preset("bing-numeral-cloud").build(ds.editor));
     for (const seed of ["a", "b", "c", "d", "e"])
       expect(arrangementOf(pickFallback(PRESETS, [last], seed, ds.editor).doc)).not.toBe("cloud@1");
     expect(DATE).toBe(ds.date);

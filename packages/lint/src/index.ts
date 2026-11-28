@@ -385,10 +385,15 @@ export function lint(input: LintInput): LintResult {
   }
 
   // L11: besides the date, at most one hero (a large headline, a large ink, or a loud field).
+  // A field showing few words is a ground of dots under another hero, however large.
   const heroes = L.filter((l) => {
     if (l.type === "headline") return (fsOf(l) ?? 0) >= HERO.headlineFs;
     if (l.type === "ink") return Math.min(l.box[2], l.box[3]) >= HERO.inkSide;
-    if (l.type === "field") return area(contentBox(l)) >= HERO.fieldShare * canvas.w * canvas.h;
+    if (l.type === "field")
+      return (
+        area(contentBox(l)) >= HERO.fieldShare * canvas.w * canvas.h &&
+        (measured[l.id]?.words ?? Number.POSITIVE_INFINITY) > HERO.fieldTop
+      );
     return false;
   });
   if (heroes.length > 1)

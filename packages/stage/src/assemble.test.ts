@@ -1,6 +1,6 @@
 import { createCanvas } from "@napi-rs/canvas";
 import { canvasRasterizer } from "@sometimes/field";
-import { FAILING_ROUND, makeDataset, SCALES } from "@sometimes/fixtures";
+import { FAILING_ROUND, makeDataset, SCALES, textOf } from "@sometimes/fixtures";
 import { PRESETS } from "@sometimes/presets/bundled";
 import { describe, expect, it } from "vitest";
 import { assemble, MAX_INK_COPIES } from "./index";
@@ -12,21 +12,22 @@ const raster = canvasRasterizer(createCanvas, "PingFang SC, Songti SC, sans-seri
 const ds = makeDataset(300);
 
 describe("assemble", () => {
-  it.each(PRESETS.flatMap((p) => SCALES.map((n) => [p.id, n, p] as const)))(
-    "%s at %i covers every fragment kind and contributor",
-    (_, n, p) => {
-      const ds = makeDataset(n);
-      const a = assemble(p.build(ds.editor), ds, { raster });
-      expect(a.coverage.missingKinds).toEqual([]);
-      expect(a.coverage.lostChars).toEqual([]);
-      expect(a.coverage.uncoveredContributors).toEqual([]);
-      expect(assemble(p.build(ds.editor), ds, { raster })).toEqual(a);
-    },
+  // Ink presets need a handwritten character, which the 30-fragment day does not have.
+  const cases = PRESETS.flatMap((p) => SCALES.map((n) => [p.id, n, p] as const)).filter(
+    ([, n, p]) => !p.ink || makeDataset(n).inks.length,
   );
+  it.each(cases)("%s at %i covers every fragment kind and contributor", (_, n, p) => {
+    const ds = makeDataset(n);
+    const a = assemble(p.build(textOf(ds)), ds, { raster });
+    expect(a.coverage.missingKinds).toEqual([]);
+    expect(a.coverage.lostChars).toEqual([]);
+    expect(a.coverage.uncoveredContributors).toEqual([]);
+    expect(assemble(p.build(textOf(ds)), ds, { raster })).toEqual(a);
+  });
 
   it("samples dense overlays and keeps every source", () => {
     const big = makeDataset(3000);
-    const doc = preset("jia-numeral-cloud").build(big.editor);
+    const doc = preset("bing-numeral-cloud").build(big.editor);
     doc.layers.push({ id: "ink", type: "ink", box: [500, 120, 300, 300], props: { char: "困" } });
     const a = assemble(doc, big, { raster });
     const kun = a.input.data.inks.困!;

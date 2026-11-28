@@ -1,13 +1,13 @@
 {
-  "id": "bing-dots-timeline",
-  "name": "丙 · 点成日 · 时间轴",
-  "note": "大日期：每人一点聚成日数；下方一条时间轴记下今天什么时候有人来过。",
+  "id": "bing-month-circle",
+  "name": "丙 · 月历圈今日 · 圆",
+  "note": "词为主角：月历圈出今天在左上，词和每人一点画成一个大圆落在右下，集句一行在右上。",
   "doc": {
     "theme": {
-      "preset": "night"
+      "preset": "paper"
     },
     "background": {
-      "generator": "plain@1"
+      "generator": "inkflow@1"
     },
     "layers": [
       {
@@ -29,13 +29,13 @@
         "box": [
           72,
           110,
-          580,
-          560
+          400,
+          350
         ],
         "props": {
-          "style": "dots@1",
+          "style": "month@1",
           "params": {
-            "info": true
+            "weekStart": "mon"
           },
           "font": "songti@1"
         }
@@ -44,16 +44,16 @@
         "id": "head",
         "type": "headline",
         "box": [
-          72,
-          860,
-          600,
-          60
+          580,
+          130,
+          248,
+          200
         ],
         "props": {
           "direction": "h",
-          "layout": "flow",
-          "credit": "none",
-          "font": "songti@1",
+          "layout": "stack",
+          "credit": "count",
+          "font": "kai@1",
           "size": 24
         }
       },
@@ -61,16 +61,17 @@
         "id": "field",
         "type": "field",
         "box": [
-          72,
-          1120,
-          660,
-          160
+          288,
+          640,
+          540,
+          600
         ],
         "props": {
-          "arrangement": "timeline@1",
+          "arrangement": "circle@1",
           "params": {
-            "top": 6
-          }
+            "top": 9
+          },
+          "accent": false
         }
       },
       {

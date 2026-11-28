@@ -1,4 +1,4 @@
-import { FAILING_ROUND, makeDataset } from "@sometimes/fixtures";
+import { FAILING_ROUND, makeDataset, textOf } from "@sometimes/fixtures";
 import { PRESETS } from "@sometimes/presets/bundled";
 import { createSession } from "@sometimes/stage";
 
@@ -13,6 +13,6 @@ await document.fonts.ready;
 const res = createSession(ds, {
   container: document.querySelector<HTMLElement>("#stage")!,
   width: 900,
-}).tryLayout(preset.build(ds.editor));
+}).tryLayout(preset.build(textOf(ds)));
 (window as unknown as { __result: unknown }).__result = { ok: res.ok, issues: res.issues };
 document.body.dataset.ready = "1";

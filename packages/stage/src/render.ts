@@ -276,7 +276,8 @@ export function render(
         const digits = (el.textContent ?? "").match(/\d+/g)?.length ?? 0;
         if (digits) m.digits = digits;
         const words = el.querySelectorAll("text[data-src]").length;
-        if (words) m.words = words;
+        // Fields always report it: a field of dots only shows 0 words (L11 reads it).
+        if (words || input.layers.find((l) => l.id === el.dataset.id)?.type === "field") m.words = words;
         const core = el.querySelector<HTMLElement>("[data-core]")?.dataset.core?.split(",").map(Number);
         const lb = input.layers.find((l) => l.id === el.dataset.id)?.box;
         if (core?.length === 4 && lb)

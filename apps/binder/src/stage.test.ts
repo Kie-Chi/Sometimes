@@ -1,6 +1,7 @@
 import { buildBrief, recentEntry } from "@sometimes/brief";
 import { call, compose, scriptedModel } from "@sometimes/composer";
-import { FAILING_ROUND, makeDataset } from "@sometimes/fixtures";
+import { FAILING_ROUND, makeDataset, textOf } from "@sometimes/fixtures";
+import { presetsFor } from "@sometimes/presets";
 import { loadSkill } from "@sometimes/presets/node";
 import type { CompositionInput } from "@sometimes/spec";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
@@ -13,7 +14,7 @@ const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 
 const ds = makeDataset(300);
 const cfg: EditionConfig = { date: ds.date, n: 300, dataset: ds, headline: ds.headline, recent: [] };
-const good = preset("jia-numeral-cloud").build(ds.editor);
+const good = preset("bing-numeral-cloud").build(ds.editor);
 let stage: Stage;
 
 beforeAll(async () => {
@@ -116,7 +117,7 @@ describe("stage runner", () => {
     );
     const same = await runner.run(good, { preview: false, customSrc: {} });
     expect(same.issues.map((i) => i.rule)).toEqual(["L7"]);
-    const other = await runner.run(preset("yi-glyph-day").build(ds.editor), {
+    const other = await runner.run(preset("bing-glyph-day").build(ds.editor), {
       preview: false,
       customSrc: {},
     });
@@ -147,8 +148,8 @@ describe("stage runner", () => {
       const d = makeDataset(300, { date });
       const runner = stageRunner(stage, { date, n: 300, dataset: d, headline: d.headline, recent: [] });
       const failed: string[] = [];
-      for (const p of PRESETS) {
-        const res = await runner.run(p.build(d.editor), { preview: false, customSrc: {} });
+      for (const p of presetsFor(PRESETS, textOf(d))) {
+        const res = await runner.run(p.build(textOf(d)), { preview: false, customSrc: {} });
         for (const i of res.issues) failed.push(`${p.id} ${i.rule} ${i.detail}`);
       }
       expect(failed).toEqual([]);
@@ -161,13 +162,13 @@ describe("stage runner", () => {
     const fresh = await openStage();
     const d = makeDataset(30);
     const runner = stageRunner(fresh, { date: d.date, n: 30, dataset: d, headline: d.headline, recent: [] });
-    const doc = preset("jia-vertical-grid").build(d.editor);
+    const doc = preset("bing-vertical-grid").build(d.editor);
     await runner.run(doc, { preview: false, customSrc: {} });
     const first = await runner.screenshot();
     // Draw the presets before it in a second fresh page, then it.
     const other = await openStage();
     const second = stageRunner(other, { date: d.date, n: 30, dataset: d, headline: d.headline, recent: [] });
-    for (const p of PRESETS.slice(0, PRESETS.indexOf(preset("jia-vertical-grid"))))
+    for (const p of PRESETS.slice(0, PRESETS.indexOf(preset("bing-vertical-grid"))))
       await second.run(p.build(d.editor), { preview: false, customSrc: {} });
     await second.run(doc, { preview: false, customSrc: {} });
     const again = await second.screenshot();

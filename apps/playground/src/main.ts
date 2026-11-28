@@ -1,5 +1,5 @@
 import "@sometimes/elements";
-import { FAILING_ROUND, makeDataset, SCALES } from "@sometimes/fixtures";
+import { FAILING_ROUND, makeDataset, SCALES, textOf } from "@sometimes/fixtures";
 import { PRESETS } from "@sometimes/presets/bundled";
 import { type CompositionInput, DEFAULT_BACKGROUND, THEME_PRESETS } from "@sometimes/spec";
 import { assemble, createSession, domEnv, fontSet, render, type TryLayoutResult } from "@sometimes/stage";
@@ -28,7 +28,7 @@ let session = createSession(ds, { container: $("#stage") });
 const docArea = $<HTMLTextAreaElement>("#doc");
 const loadDoc = () => {
   const p = ALL.find((x) => x.id === presetSel.value)!;
-  docArea.value = JSON.stringify(p.build(ds.editor), null, 2);
+  docArea.value = JSON.stringify(p.build(textOf(ds)), null, 2);
 };
 const budget = () => {
   $("#budget").textContent = `剩余 ${session.roundsLeft} 轮 · 看图 ${session.previewsLeft}/3`;

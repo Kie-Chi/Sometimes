@@ -1,13 +1,13 @@
 {
-  "id": "yi-glyph-day",
-  "name": "乙 · 报头行 · 字中字（日数）",
-  "note": "日期·字场：今天的日数被词和点画出来占满中部，报头行在顶，集句一行在底部之上。",
+  "id": "bing-numeral-cloud",
+  "name": "丙 · 宋体大数 · 字场",
+  "note": "词为主角：宋体大数在左上，集句两行在左中，词团在右下，右上一整块留白。",
   "doc": {
     "theme": {
-      "preset": "night"
+      "preset": "paper"
     },
     "background": {
-      "generator": "stars@1"
+      "generator": "grain@1"
     },
     "layers": [
       {
@@ -29,31 +29,16 @@
         "box": [
           72,
           110,
-          756,
-          220
+          440,
+          330
         ],
         "props": {
-          "style": "masthead@1",
+          "style": "numeral@1",
           "params": {
-            "weight": "regular"
+            "weight": "regular",
+            "info": "below"
           },
           "font": "songti@1"
-        }
-      },
-      {
-        "id": "field",
-        "type": "field",
-        "box": [
-          170,
-          520,
-          560,
-          520
-        ],
-        "props": {
-          "arrangement": "glyph@1",
-          "params": {
-            "top": 10
-          }
         }
       },
       {
@@ -61,16 +46,32 @@
         "type": "headline",
         "box": [
           72,
-          1200,
-          640,
-          60
+          560,
+          460,
+          180
         ],
         "props": {
           "direction": "h",
-          "layout": "flow",
-          "credit": "none",
+          "layout": "stack",
+          "credit": "count",
           "font": "kai@1",
-          "size": 24
+          "size": 36
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          400,
+          880,
+          428,
+          400
+        ],
+        "props": {
+          "arrangement": "cloud@1",
+          "params": {
+            "top": 24
+          }
         }
       },
       {
@@ -85,7 +86,7 @@
         "props": {
           "text": "{{question}}",
           "style": "foot",
-          "size": 24
+          "size": 22
         }
       }
     ]

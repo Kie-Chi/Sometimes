@@ -88,6 +88,7 @@ const placeholder: EditorText = {
   question: "（明日一问）",
   yi: "（宜）",
   ji: "（忌）",
+  ink: "字",
   rareNote: "（冷词注）",
 };
 
@@ -252,7 +253,10 @@ export async function composeOrFallback(opts: ComposeOptions): Promise<BindResul
     const { customSrc } = await prepareCustoms(res.doc, opts.moderateImage);
     return { ...res, source: "agent", final: { doc: res.doc, run: res.run }, customSrc };
   }
-  const fb = pickFallback(opts.presets, opts.brief.recent, opts.brief.edition.seed, opts.brief.editor);
+  const fb = pickFallback(opts.presets, opts.brief.recent, opts.brief.edition.seed, {
+    ...opts.brief.editor,
+    ink: opts.brief.inks[0]?.char,
+  });
   const { customSrc } = await prepareCustoms(fb.doc, opts.moderateImage);
   const run = await opts.runner.run(fb.doc, { preview: false, customSrc });
   return { ...res, source: "preset", presetId: fb.preset.id, final: { doc: fb.doc, run }, customSrc };

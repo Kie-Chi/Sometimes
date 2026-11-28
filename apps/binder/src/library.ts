@@ -15,7 +15,7 @@ export function promote(date: string, opts: { editions: string; skill: string })
     note: describeComposition(doc),
     from: date,
   });
-  composition.parse(fromTemplate(t).build({ question: "问", yi: "宜", ji: "忌", rareNote: "注" }));
+  composition.parse(fromTemplate(t).build({ question: "问", yi: "宜", ji: "忌", rareNote: "注", ink: "字" }));
   const dir = resolve(opts.skill, "presets");
   mkdirSync(dir, { recursive: true });
   writeFileSync(resolve(dir, `${t.id}.json`), `${JSON.stringify(t, null, 2)}\n`);

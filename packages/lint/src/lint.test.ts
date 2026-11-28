@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fingerprint, type LintInput, type LintLayer, lint, similarity } from "./index";
+import { fingerprint, HERO, type LintInput, type LintLayer, lint, similarity } from "./index";
 
 const layers: LintLayer[] = [
   { id: "mark", type: "mark", box: [72, 48, 400, 32], props: {} },
@@ -220,6 +220,12 @@ describe("lint", () => {
       measured: { ...base.measured, field: { box: [72, 440, 790, 360] as LintLayer["box"] } },
     };
     expect(rules(loud).filter((r) => r === "L10" || r === "L11")).toEqual(["L10", "L11"]);
+    // The same large field reduced to dots (few words) is a ground under the headline, not a hero.
+    const ground = {
+      ...loud,
+      measured: { ...loud.measured, field: { ...loud.measured.field, words: HERO.fieldTop } },
+    };
+    expect(rules(ground).filter((r) => r === "L10" || r === "L11")).toEqual(["L10"]);
     const crowded = {
       ...base,
       layers: [

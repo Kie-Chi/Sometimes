@@ -1,16 +1,13 @@
 {
-  "id": "jia-vertical-grid",
-  "name": "甲 · 汉字竖排 · 网格",
-  "note": "日期·一句·字场：汉字竖排日期贴右，集句在左上，词排成网格落在左下。",
+  "id": "bing-masthead-timeline",
+  "name": "丙 · 报头行 · 时间轴",
+  "note": "词为主角：报头行压在顶部，集句居中偏左，一天的词沿时间轴排开；水纹一圈一小时。",
   "doc": {
     "theme": {
-      "preset": "kraft"
+      "preset": "celadon"
     },
     "background": {
-      "generator": "grain@1",
-      "params": {
-        "grid": 60
-      }
+      "generator": "ripple@1"
     },
     "layers": [
       {
@@ -30,14 +27,17 @@
         "id": "date",
         "type": "date",
         "box": [
-          560,
+          72,
           110,
-          268,
-          900
+          756,
+          220
         ],
         "props": {
-          "style": "vertical@1",
-          "font": "songti@1"
+          "style": "masthead@1",
+          "params": {
+            "weight": "bold"
+          },
+          "font": "hei@1"
         }
       },
       {
@@ -45,9 +45,9 @@
         "type": "headline",
         "box": [
           72,
-          150,
-          380,
-          240
+          480,
+          460,
+          180
         ],
         "props": {
           "direction": "h",
@@ -62,15 +62,14 @@
         "type": "field",
         "box": [
           72,
-          860,
-          400,
-          420
+          990,
+          660,
+          240
         ],
         "props": {
-          "arrangement": "grid@1",
+          "arrangement": "timeline@1",
           "params": {
-            "top": 12,
-            "cols": 3
+            "top": 16
           }
         }
       },

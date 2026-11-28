@@ -1,13 +1,7 @@
-import {
-  type AssistantMessage,
-  arrangementOf,
-  type ChatModel,
-  call,
-  maxSimilarity,
-  say,
-} from "@sometimes/composer";
+import { recentEntry } from "@sometimes/brief";
+import { type AssistantMessage, type ChatModel, call, maxSimilarity, say } from "@sometimes/composer";
 import { SIMILARITY_THRESHOLD } from "@sometimes/lint";
-import type { Preset } from "@sometimes/presets";
+import { type Preset, presetsFor } from "@sometimes/presets";
 import { createRandom } from "@sometimes/seed";
 import type { Brief, CompositionInput } from "@sometimes/spec";
 
@@ -22,28 +16,26 @@ export function mirror(doc: CompositionInput): CompositionInput {
   return { ...doc, layers: doc.layers.map((l) => ({ ...l, box: flip(l.box as Box) })) } as CompositionInput;
 }
 
-/** Point every handwriting overlay at today's most-written character. */
-function adapt(doc: CompositionInput, brief: Brief): CompositionInput {
-  const char = brief.inks[0]?.char;
-  if (!char) return doc;
-  return {
-    ...doc,
-    layers: doc.layers.map((l) => (l.type === "ink" ? { ...l, props: { ...l.props, char } } : l)),
-  } as CompositionInput;
-}
-
 /** Preset layouts and their mirror images, unlike recent editions first, in seeded order. */
 export function candidates(presets: Preset[], brief: Brief): CompositionInput[] {
-  const docs = presets.flatMap((p) => {
-    const d = adapt(p.build(brief.editor), brief);
+  const text = { ...brief.editor, ink: brief.inks[0]?.char };
+  const docs = presetsFor(presets, text).flatMap((p) => {
+    const d = p.build(text);
     return [d, mirror(d)];
   });
-  // The last edition's arrangement counts as stale too (L21).
-  const last = brief.signals.recentArrangements[0];
-  const scored = docs.map((doc) => ({
-    doc,
-    sim: arrangementOf(doc) === last ? 1 : maxSimilarity(doc, brief.recent).value,
-  }));
+  // Stale too, as the layout skill asks: the last edition's arrangement (L21), a hero used on both
+  // of the last two editions, and the last edition's theme with its background.
+  const s = brief.signals;
+  const last = brief.recent[0];
+  const isStale = (doc: CompositionInput) => {
+    const u = recentEntry("", doc);
+    return (
+      u.arrangement === s.recentArrangements[0] ||
+      (u.hero === s.recentHeroes[0] && u.hero === s.recentHeroes[1]) ||
+      (!!last && u.theme === last.theme && u.background === last.background)
+    );
+  };
+  const scored = docs.map((doc) => ({ doc, sim: isStale(doc) ? 1 : maxSimilarity(doc, brief.recent).value }));
   const fresh = scored.filter((s) => s.sim <= SIMILARITY_THRESHOLD).map((s) => s.doc);
   const stale = scored
     .filter((s) => s.sim > SIMILARITY_THRESHOLD)

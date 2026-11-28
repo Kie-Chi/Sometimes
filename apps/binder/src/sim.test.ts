@@ -3,7 +3,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { buildBrief, recentEntry } from "@sometimes/brief";
 import { compose, type LayoutRunner, pickFallback, pickHeadline } from "@sometimes/composer";
-import { makeDataset } from "@sometimes/fixtures";
+import { makeDataset, textOf } from "@sometimes/fixtures";
 import { loadPresets, loadSkill } from "@sometimes/presets/node";
 import { describe, expect, it } from "vitest";
 import { candidates, fakeEditor, mirror } from "./fake";
@@ -46,7 +46,7 @@ describe("fake editor", () => {
   });
 
   it("avoids layouts like recent editions", () => {
-    const recent = PRESETS.map((p, i) => recentEntry(`2026-11-2${i}`, p.build(ds.editor), p.id)).reverse();
+    const recent = PRESETS.map((p, i) => recentEntry(`2026-11-2${i}`, p.build(textOf(ds)), p.id)).reverse();
     const brief = buildBrief(ds, { guide, headline: null, recent });
     const first = recentEntry("x", candidates(PRESETS, brief)[0]!);
     expect(brief.recent.some((r) => r.fingerprint === first.fingerprint)).toBe(false);
@@ -67,7 +67,7 @@ describe("preset:promote", () => {
     const root = mkdtempSync(join(tmpdir(), "promote-"));
     const editions = join(root, "editions");
     const skill = join(root, "skill");
-    const doc = mirror(preset("jia-numeral-cloud").build(ds.editor));
+    const doc = mirror(preset("bing-numeral-cloud").build(ds.editor));
     mkdirSync(join(editions, "2026-12-31"), { recursive: true });
     writeFileSync(join(editions, "2026-12-31", "composition.json"), JSON.stringify({ source: "agent", doc }));
     const t = promote("2026-12-31", { editions, skill });
@@ -75,7 +75,7 @@ describe("preset:promote", () => {
     const lib = loadPresets(join(skill, "presets"));
     expect(lib.map((p) => p.id)).toEqual(["ed-2026-12-31"]);
     // Every built-in preset was used recently, so the fallback must take the promoted one.
-    const recent = PRESETS.map((p, i) => recentEntry(`2026-11-2${i}`, p.build(ds.editor), p.id));
+    const recent = PRESETS.map((p, i) => recentEntry(`2026-11-2${i}`, p.build(textOf(ds)), p.id));
     const fb = pickFallback([...PRESETS, ...lib], recent, ds.seed, ds.editor);
     expect(fb.preset.id).toBe("ed-2026-12-31");
     expect(JSON.stringify(fb.doc)).toContain(ds.editor.question);

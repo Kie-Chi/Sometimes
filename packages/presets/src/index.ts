@@ -7,6 +7,8 @@ export interface EditorText {
   yi: string;
   ji: string;
   rareNote: string;
+  /** Today's most handwritten character (brief.inks[0]), if any: presets drawing an ink need it. */
+  ink?: string;
 }
 
 export interface Preset {
@@ -14,12 +16,19 @@ export interface Preset {
   name: string;
   /** One-line design rationale, also shown to the composer as an example. */
   note: string;
+  /** Draws today's handwritten character ({{ink}}): usable only on days that have one. */
+  ink: boolean;
   build(t: EditorText): CompositionInput;
+}
+
+/** The presets usable with this text (ink presets need today's handwritten character). */
+export function presetsFor(presets: Preset[], text: EditorText): Preset[] {
+  return presets.filter((p) => !p.ink || !!text.ink);
 }
 
 /**
  * A preset as stored on disk (skills/<skill>/presets/<id>.json): a layout whose day-specific text is
- * written as {{question}}, {{yi}}, {{ji}} and {{rareNote}}.
+ * written as {{question}}, {{yi}}, {{ji}}, {{rareNote}} and {{ink}} (an ink layer's character).
  */
 export interface PresetTemplate {
   id: string;
@@ -31,13 +40,14 @@ export interface PresetTemplate {
 }
 
 const SLOT: Record<string, keyof EditorText> = { yi: "yi", ji: "ji", note: "rareNote" };
-const SAMPLE: EditorText = { question: "问", yi: "宜", ji: "忌", rareNote: "注" };
+const SAMPLE: EditorText = { question: "问", yi: "宜", ji: "忌", rareNote: "注", ink: "字" };
 
 /** Strip the day's text from an edition's layout so it can be reused as a preset (02 §5.2). */
 export function templateFrom(doc: CompositionInput, meta: Omit<PresetTemplate, "doc">): PresetTemplate {
   const layers = doc.layers.flatMap((l) => {
     const props = { ...(("props" in l ? l.props : {}) as Record<string, unknown>) };
     if (l.type === "question") props.text = "{{question}}";
+    else if (l.type === "ink") props.char = "{{ink}}";
     else if (l.type === "text") {
       const slot = SLOT[props.role as string];
       if (!slot) return []; // free labels are the day's words; drop them
@@ -51,16 +61,20 @@ export function templateFrom(doc: CompositionInput, meta: Omit<PresetTemplate, "
 /** A preset that fills a template with the day's editor text. */
 export function fromTemplate(t: PresetTemplate): Preset {
   const body = JSON.stringify(t.doc);
+  const ink = body.includes("{{ink}}");
   return {
     id: t.id,
     name: t.name,
     note: t.note,
-    build: (text) =>
-      JSON.parse(
-        body.replace(/\{\{(question|yi|ji|rareNote)\}\}/g, (_, k: keyof EditorText) =>
+    ink,
+    build: (text) => {
+      if (ink && !text.ink) throw new Error(`preset ${t.id} needs today's handwritten character`);
+      return JSON.parse(
+        body.replace(/\{\{(question|yi|ji|rareNote|ink)\}\}/g, (_, k: keyof EditorText) =>
           JSON.stringify(text[k]).slice(1, -1),
         ),
-      ) as CompositionInput,
+      ) as CompositionInput;
+    },
   };
 }
 

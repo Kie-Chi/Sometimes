@@ -1,4 +1,5 @@
 import { addDays, almanac, dateLabels, editionNo } from "@sometimes/almanac";
+import type { EditorText } from "@sometimes/presets";
 import { createRandom } from "@sometimes/seed";
 import { type Dataset, type Fragment, INK_THRESHOLD, type WordAgg } from "@sometimes/spec";
 import { simulateGlyph } from "./handwriting";
@@ -9,6 +10,11 @@ export { HANDWRITTEN_CHARS, simulateGlyph } from "./handwriting";
 
 export const DATE = "2026-11-27";
 export const SCALES = [30, 300, 3000] as const;
+
+/** A dataset's editor text with its most handwritten character, as the brief hands it to presets. */
+export function textOf(ds: Dataset): EditorText {
+  return { ...ds.editor, ink: ds.inks[0]?.char };
+}
 
 const VOCAB: [string, number][] = [
   ["困", 38],

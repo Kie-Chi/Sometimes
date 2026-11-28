@@ -1,0 +1,110 @@
+{
+  "id": "yi-masthead-ink",
+  "name": "乙 · 报头行 · 叠写",
+  "note": "叠写为主角：报头行在顶，手写大字落在左中，集句一行在右，碎片场只剩一团点落在右下。",
+  "doc": {
+    "theme": {
+      "preset": "night"
+    },
+    "background": {
+      "generator": "stars@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [
+          72,
+          56,
+          400,
+          30
+        ],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [
+          72,
+          110,
+          756,
+          220
+        ],
+        "props": {
+          "style": "masthead@1",
+          "params": {
+            "weight": "regular"
+          },
+          "font": "hei@1"
+        }
+      },
+      {
+        "id": "ink",
+        "type": "ink",
+        "box": [
+          72,
+          440,
+          400,
+          440
+        ],
+        "props": {
+          "char": "{{ink}}",
+          "layout": "overlay",
+          "caption": true
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [
+          540,
+          470,
+          288,
+          240
+        ],
+        "props": {
+          "direction": "h",
+          "layout": "stack",
+          "credit": "none",
+          "font": "hei@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          520,
+          1040,
+          308,
+          240
+        ],
+        "props": {
+          "arrangement": "cloud@1",
+          "params": {
+            "top": 0
+          },
+          "accent": false,
+          "ink": 0
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [
+          72,
+          1384,
+          756,
+          44
+        ],
+        "props": {
+          "text": "{{question}}",
+          "style": "foot",
+          "size": 22
+        }
+      }
+    ]
+  }
+}

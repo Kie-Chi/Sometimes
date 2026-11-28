@@ -125,15 +125,15 @@ describe("brief", () => {
   });
 
   it("describes recent layouts with fingerprints", () => {
-    const recent = ["jia-numeral-cloud", "yi-month-circle", "yi-postmark-arch"]
+    const recent = ["bing-numeral-cloud", "bing-month-circle", "bing-postmark-arch"]
       .map(preset)
       .map((p, i) => recentEntry(addDays(DATE, -1 - i), p.build(ds.editor), p.id));
     const b = buildBrief(ds, { guide, recent, headline: null });
     expect(b.recent).toHaveLength(3);
     expect(b.recent[0]!.fingerprint).toHaveLength(60);
-    expect(b.recent[0]!.summary).toMatch(/宣纸主题，素底，日期大数.*碎片场字场/);
+    expect(b.recent[0]!.summary).toMatch(/宣纸主题，.*日期大数.*碎片场字场/);
     expect(b.headline).toBeNull();
-    expect(describeComposition(preset("yi-glyph-day").build(ds.editor))).toMatch(/^夜主题，星空/);
+    expect(describeComposition(preset("bing-glyph-day").build(ds.editor))).toMatch(/^夜主题，星空/);
   });
 
   it("exports tool definitions as JSON Schema", () => {

@@ -49,7 +49,7 @@ description: 给「有时」仓库加内容或改版式守则时使用：新增�
 
 ## 预设
 
-预设是 `skills/layout-editor/presets/<id>.json`，格式 `{ id, name, note, from?, doc }`。doc 是一份完整的 composition，当天的文字写成 `{{question}}`、`{{yi}}`、`{{ji}}`、`{{rareNote}}`。列表按 id 排序，id 不能重复。id 写成「方向-日期样式-排法」（如 `jia-numeral-cloud`、`yi-month-circle`、`bing-dots-timeline`；甲乙丙见守则）。预设要守骨架（L12–L21），一页不超过两种字体。
+预设是 `skills/layout-editor/presets/<id>.json`，格式 `{ id, name, note, from?, doc }`。doc 是一份完整的 composition，当天的文字写成 `{{question}}`、`{{yi}}`、`{{ji}}`、`{{rareNote}}`。列表按 id 排序，id 不能重复。id 写成「主角-日期样式-排法」：主角用 `jia`（集句）、`yi`（叠写）、`bing`（词）、`ding`（大日期），见守则（如 `jia-numeral-kai`、`yi-numeral-ink`、`bing-month-circle`、`ding-dots-timeline`）。叠写预设的字写成 `{{ink}}`，只在当天有可叠写的字时可用。预设要守骨架（L12–L21），一页不超过两种字体。
 
 - 把某期收录为预设：`pnpm preset:promote <date> [--dir out/editions] [--skill skills/layout-editor]`，它会去掉当天文字后写进 skill 的 presets 目录。
 - 新预设要在 30、300、3000 片时都通过 lint：`pnpm test:e2e`（`apps/playground/e2e/presets.spec.ts` 逐个预设检查）；`packages/stage` 的测试检查每种碎片都有位置。

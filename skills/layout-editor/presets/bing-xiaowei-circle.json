@@ -1,13 +1,13 @@
 {
-  "id": "jia-xiaowei-circle",
-  "name": "甲 · 小薇大数 · 圆",
-  "note": "日期·一句·字场：小薇体日数偏右上，集句两行在左上，词和每人一点围成一个大圆落在左下。",
+  "id": "bing-xiaowei-circle",
+  "name": "丙 · 小薇大数 · 圆",
+  "note": "词为主角：小薇体日数偏右上，集句两行在左上，词和每人一点围成一个大圆落在左下。",
   "doc": {
     "theme": {
-      "preset": "paper"
+      "preset": "celadon"
     },
     "background": {
-      "generator": "inkflow@1"
+      "generator": "plain@1"
     },
     "layers": [
       {

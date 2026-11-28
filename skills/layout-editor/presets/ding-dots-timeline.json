@@ -1,10 +1,10 @@
 {
-  "id": "jia-numeral-cloud",
-  "name": "甲 · 宋体大数 · 字场",
-  "note": "日期·一句·字场：宋体大数在左上，集句两行在左中，词团在右下，右上一整块留白。",
+  "id": "ding-dots-timeline",
+  "name": "丁 · 点成日 · 时间轴",
+  "note": "大日期：每人一点聚成日数；下方一条时间轴记下今天什么时候有人来过。",
   "doc": {
     "theme": {
-      "preset": "paper"
+      "preset": "night"
     },
     "background": {
       "generator": "plain@1"
@@ -29,14 +29,13 @@
         "box": [
           72,
           110,
-          440,
-          330
+          580,
+          560
         ],
         "props": {
-          "style": "numeral@1",
+          "style": "dots@1",
           "params": {
-            "weight": "regular",
-            "info": "below"
+            "info": true
           },
           "font": "songti@1"
         }
@@ -46,31 +45,31 @@
         "type": "headline",
         "box": [
           72,
-          560,
-          460,
-          180
+          860,
+          600,
+          60
         ],
         "props": {
           "direction": "h",
-          "layout": "stack",
-          "credit": "count",
-          "font": "kai@1",
-          "size": 36
+          "layout": "flow",
+          "credit": "none",
+          "font": "songti@1",
+          "size": 24
         }
       },
       {
         "id": "field",
         "type": "field",
         "box": [
-          400,
-          880,
-          428,
-          400
+          72,
+          1120,
+          660,
+          160
         ],
         "props": {
-          "arrangement": "cloud@1",
+          "arrangement": "timeline@1",
           "params": {
-            "top": 24
+            "top": 6
           }
         }
       },
@@ -86,7 +85,7 @@
         "props": {
           "text": "{{question}}",
           "style": "foot",
-          "size": 22
+          "size": 24
         }
       }
     ]

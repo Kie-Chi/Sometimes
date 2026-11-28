@@ -1,7 +1,7 @@
 import { mkdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { expect, type Page, test } from "@playwright/test";
-import { SCALES } from "@sometimes/fixtures";
+import { makeDataset, SCALES } from "@sometimes/fixtures";
 import { loadSkill } from "@sometimes/presets/node";
 
 const PRESETS = loadSkill().presets;
@@ -22,8 +22,9 @@ async function open(page: Page, preset: string, n: number): Promise<Result> {
   return page.evaluate(() => (window as unknown as { __result: Result }).__result);
 }
 
+// Ink presets need a handwritten character; days without one never offer them (presetsFor).
 for (const p of PRESETS)
-  for (const n of SCALES)
+  for (const n of SCALES.filter((n) => !p.ink || makeDataset(n).inks.length))
     test(`${p.id} @ ${n} passes lint and renders a PNG`, async ({ page }) => {
       const res = await open(page, p.id, n);
       // L7 compares with recent editions, which the fixtures do not have.
@@ -32,9 +33,9 @@ for (const p of PRESETS)
     });
 
 test("renders identically for the same seed", async ({ page }) => {
-  await open(page, preset("jia-numeral-cloud").id, 300);
+  await open(page, preset("bing-numeral-cloud").id, 300);
   const a = await page.locator(".sm-wrap").screenshot();
-  await open(page, preset("jia-numeral-cloud").id, 300);
+  await open(page, preset("bing-numeral-cloud").id, 300);
   const b = await page.locator(".sm-wrap").screenshot();
   expect(b.equals(a)).toBe(true);
 });

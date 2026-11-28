@@ -1,6 +1,6 @@
 import { lintLayers } from "@sometimes/brief";
 import { fingerprint, fingerprintSimilarity, SIMILARITY_THRESHOLD } from "@sometimes/lint";
-import type { EditorText, Preset } from "@sometimes/presets";
+import { type EditorText, type Preset, presetsFor } from "@sometimes/presets";
 import { createRandom } from "@sometimes/seed";
 import { type CompositionInput, DEFAULT_ARRANGEMENT, type RecentEdition } from "@sometimes/spec";
 
@@ -25,7 +25,8 @@ export function arrangementOf(doc: CompositionInput): string | undefined {
   return field ? ((field.props as { arrangement?: string }).arrangement ?? DEFAULT_ARRANGEMENT) : undefined;
 }
 
-export function pickFallback(presets: Preset[], recent: RecentEdition[], seed: string, text: EditorText) {
+export function pickFallback(all: Preset[], recent: RecentEdition[], seed: string, text: EditorText) {
+  const presets = presetsFor(all, text);
   const last = [...recent].sort((a, b) => b.date.localeCompare(a.date))[0]?.arrangement;
   const scored = presets.map((preset) => {
     const doc = preset.build(text);

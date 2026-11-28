@@ -1,0 +1,95 @@
+{
+  "id": "ding-month-dots",
+  "name": "丁 · 月历 · 点",
+  "note": "大日期：整月月历占去上半页圈出今天，集句竖排在右，碎片场只剩每人一点围成左下的一个圆。",
+  "doc": {
+    "theme": {
+      "preset": "kraft"
+    },
+    "background": {
+      "generator": "plain@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [
+          72,
+          56,
+          400,
+          30
+        ],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [
+          72,
+          110,
+          500,
+          440
+        ],
+        "props": {
+          "style": "month@1",
+          "params": {
+            "weekStart": "mon"
+          },
+          "font": "songti@1"
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          72,
+          820,
+          500,
+          400
+        ],
+        "props": {
+          "arrangement": "circle@1",
+          "params": {
+            "top": 0
+          },
+          "accent": false,
+          "ink": 0
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [
+          700,
+          760,
+          128,
+          360
+        ],
+        "props": {
+          "direction": "v",
+          "layout": "flow",
+          "credit": "none",
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [
+          72,
+          1384,
+          756,
+          44
+        ],
+        "props": {
+          "text": "{{question}}",
+          "style": "foot",
+          "size": 22
+        }
+      }
+    ]
+  }
+}

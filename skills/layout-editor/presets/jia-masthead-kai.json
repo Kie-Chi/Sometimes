@@ -1,0 +1,100 @@
+{
+  "id": "jia-masthead-kai",
+  "name": "甲 · 报头行 · 楷体集句",
+  "note": "集句为主角：报头行在顶，楷体集句大字落在左中，碎片场只剩每人一点，沿时间轴落在底部；水纹一圈一小时。",
+  "doc": {
+    "theme": {
+      "preset": "celadon"
+    },
+    "background": {
+      "generator": "ripple@1",
+      "params": {
+        "center": [
+          0.85,
+          0.85
+        ]
+      }
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [
+          72,
+          56,
+          400,
+          30
+        ],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [
+          72,
+          110,
+          756,
+          220
+        ],
+        "props": {
+          "style": "masthead@1",
+          "params": {
+            "weight": "regular"
+          },
+          "font": "kai@1"
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [
+          72,
+          520,
+          600,
+          260
+        ],
+        "props": {
+          "direction": "h",
+          "layout": "stack",
+          "credit": "count",
+          "font": "kai@1",
+          "size": 48
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          72,
+          1080,
+          756,
+          200
+        ],
+        "props": {
+          "arrangement": "timeline@1",
+          "params": {
+            "top": 0
+          },
+          "ink": 0
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [
+          72,
+          1384,
+          756,
+          44
+        ],
+        "props": {
+          "text": "{{question}}",
+          "style": "foot",
+          "size": 22
+        }
+      }
+    ]
+  }
+}

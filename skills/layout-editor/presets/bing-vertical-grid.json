@@ -1,13 +1,16 @@
 {
-  "id": "yi-month-circle",
-  "name": "乙 · 月历圈今日 · 圆",
-  "note": "日期·字场：月历圈出今天在左上，词和每人一点画成一个大圆落在右下，集句一行在右上。",
+  "id": "bing-vertical-grid",
+  "name": "丙 · 汉字竖排 · 网格",
+  "note": "词为主角：汉字竖排日期贴右，集句在左上，词排成网格落在左下。",
   "doc": {
     "theme": {
-      "preset": "celadon"
+      "preset": "kraft"
     },
     "background": {
-      "generator": "plain@1"
+      "generator": "grain@1",
+      "params": {
+        "grid": 60
+      }
     },
     "layers": [
       {
@@ -27,16 +30,13 @@
         "id": "date",
         "type": "date",
         "box": [
-          72,
+          560,
           110,
-          400,
-          350
+          268,
+          900
         ],
         "props": {
-          "style": "month@1",
-          "params": {
-            "weekStart": "mon"
-          },
+          "style": "vertical@1",
           "font": "songti@1"
         }
       },
@@ -44,34 +44,34 @@
         "id": "head",
         "type": "headline",
         "box": [
-          580,
-          130,
-          248,
-          200
+          72,
+          150,
+          380,
+          240
         ],
         "props": {
           "direction": "h",
           "layout": "stack",
           "credit": "count",
-          "font": "kai@1",
-          "size": 24
+          "font": "songti@1",
+          "size": 36
         }
       },
       {
         "id": "field",
         "type": "field",
         "box": [
-          288,
-          640,
-          540,
-          600
+          72,
+          860,
+          400,
+          420
         ],
         "props": {
-          "arrangement": "circle@1",
+          "arrangement": "grid@1",
           "params": {
-            "top": 9
-          },
-          "accent": false
+            "top": 12,
+            "cols": 3
+          }
         }
       },
       {
@@ -86,7 +86,7 @@
         "props": {
           "text": "{{question}}",
           "style": "foot",
-          "size": 24
+          "size": 22
         }
       }
     ]
