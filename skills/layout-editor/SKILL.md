@@ -36,7 +36,7 @@ brief.signals 给出当天的信号：words（不同的词数）、headShare（�
 
 date.style 选一种（目录 dateStyles），params 按样式填，align 决定偏向哪一侧。
 
-- **大数 numeral@1**：最常用。默认宋体；丁用 bodoni@1 细体（weight light）；小薇体 xiaowei@1 只在日数大于 40px 时用。info 放月份和星期（side / below / none）。
+- **大数 numeral@1**：最常用。默认宋体；丁用 bodoni@1 细体（weight light）；小薇体 xiaowei@1 只在日数大于 40px 时用。info 放月份和星期（side / below / none）；flank 让数字居中，上下两枚小签写月份和星期，左右竖排农历和干支年，box 宽 520 以上、放在页面中轴上。
 - **汉字竖排 vertical@1**：安静的日子，靠一侧竖排，box 要窄而高。
 - **字成日 words@1**、**点成日 dots@1**：丁。词多时用字成日，人多时用点成日；靠面积领先，box 至少占画布 {DATE_MIN_AREA}。
 - **月历圈今日 month@1**：月初、月末。自带强调色。

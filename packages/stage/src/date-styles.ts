@@ -101,6 +101,20 @@ export const DATE_DRAWERS = {
       const side = (extra: string) =>
         `<div style="font:26px/1.6 ${c.font(undefined, "note")};letter-spacing:.12em;white-space:nowrap;text-align:${end ? "right" : "left"};${extra}">${lines.join("<br>")}</div>`;
       if (info === "none") return figure(day, Math.min(h / 0.76, w / em(day)), font, wt, end);
+      if (info === "flank") {
+        // Centred: month and weekday on small tags above and below, lunar date and year in columns.
+        const { theme: C, data } = c;
+        const a = data.almanac;
+        const note = c.font(undefined, "note");
+        const [TAG, COL, GAP] = [64, 34, 44];
+        const fs = Math.min((h - 2 * TAG) / 0.76, (w - 2 * (COL + GAP)) / em(day));
+        const term = a.jieqi.dayIndex === 1 ? `　${a.jieqi.current}` : "";
+        const tag = (t: string) =>
+          `<span style="display:inline-block;border:1.5px solid ${C.muted};border-radius:99px;padding:2px 22px;font:22px ${note};letter-spacing:.3em;color:${C.muted};white-space:nowrap">${t}</span>`;
+        const col = (t: string) =>
+          `<div style="writing-mode:vertical-rl;width:${COL}px;padding-top:${Math.round(fs * 0.1)}px;font:24px ${note};letter-spacing:.35em;color:${C.muted};white-space:nowrap">${t}</div>`;
+        return `<div style="display:flex;flex-direction:column;align-items:center;gap:24px">${tag(data.date.monthCn)}<div style="display:flex;align-items:flex-start;gap:${GAP}px">${col(`农历　${a.lunar.month}${a.lunar.day}`)}${figure(day, fs, font, wt, false)}${col(`${a.lunar.yearGanzhi}${a.lunar.zodiac}年${term}`)}</div>${tag(data.date.weekdayCn)}</div>`;
+      }
       if (info === "side") {
         const fs = Math.min(h / 0.76, (w - 170) / em(day));
         return `<div style="display:flex;flex-direction:${end ? "row-reverse" : "row"};align-items:flex-start;gap:22px;height:100%">${figure(day, fs, font, wt, end)}${side("")}</div>`;

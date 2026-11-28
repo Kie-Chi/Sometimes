@@ -25,7 +25,8 @@ const font = (_: unknown, role: FontRole) => FONTS[DEFAULT_FONT[role]].fallback;
 function withStyle(id: DateStyleId, n = 300) {
   const d = DATE_STYLE_DEFS.find((x) => x.id === id)!;
   const ds = makeDataset(n);
-  const doc = PRESETS[0]!.build(ds.editor);
+  // A fixed page around the date (theme and fonts are part of the drawing).
+  const doc = PRESETS.find((p) => p.id === "bing-glyph-day")!.build(ds.editor);
   const [w, h] = d.example.box;
   const layers = doc.layers.map((l) =>
     l.type === "date"
@@ -79,6 +80,28 @@ describe("date styles", () => {
     const m = RENDERERS.date!(l, { theme: a.input.theme, data, uid: "g", font });
     expect(m).toContain("(DECEMBER)");
     expect(m).toMatch(/>09<\/text>/);
+  });
+
+  it("numeral@1 info flank tags the month and weekday and flanks the day with the lunar date", () => {
+    const { a } = withStyle("numeral@1");
+    const l = a.input.layers.find((x) => x.type === "date")!;
+    const m = RENDERERS.date!(
+      { ...l, props: { ...l.props, params: { info: "flank" } } },
+      {
+        theme: a.input.theme,
+        data: a.input.data,
+        uid: "g",
+        font,
+      },
+    );
+    const { date, almanac } = a.input.data;
+    expect(m).toMatch(/data-fig="\d+"/);
+    expect(m.match(/border-radius:99px/g)).toHaveLength(2);
+    expect(m).toContain(`>${date.monthCn}<`);
+    expect(m).toContain(`>${date.weekdayCn}<`);
+    expect(m).toContain(`农历　${almanac.lunar.month}${almanac.lunar.day}`);
+    expect(m).toContain(`${almanac.lunar.yearGanzhi}${almanac.lunar.zodiac}年`);
+    expect(m.match(/writing-mode:vertical-rl/g)).toHaveLength(2);
   });
 
   it.each(SCALES)("dots@1 gives every contributor a dot inside the day at %i", (n) => {

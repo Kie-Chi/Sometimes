@@ -39,9 +39,13 @@ export const DATE_STYLE_DEFS = [
   define({
     id: "numeral@1",
     label: "大数",
-    purpose: "一个很大的阿拉伯数字，月份和星期小字排在旁边或下面；最稳的默认样式",
+    purpose:
+      "一个很大的阿拉伯数字，月份和星期小字排在旁边或下面；最稳的默认样式。info flank：数字居中，上下两枚小签写月份和星期，左右竖排农历和干支年",
     hero: "figure",
-    params: z.object({ weight: weight.optional(), info: z.enum(["side", "below", "none"]).optional() }),
+    params: z.object({
+      weight: weight.optional(),
+      info: z.enum(["side", "below", "none", "flank"]).optional(),
+    }),
     example: { box: [620, 330], params: {} },
   }),
   define({

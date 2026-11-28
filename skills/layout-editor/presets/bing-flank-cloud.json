@@ -1,0 +1,94 @@
+{
+  "id": "bing-flank-cloud",
+  "name": "丙 · 大数侧注 · 字场",
+  "note": "词为主角：宋体大数居中，上下小签写月份星期，左右竖排农历和干支年；集句一行带投稿人数与时刻，词团铺在下半页。",
+  "doc": {
+    "theme": {
+      "preset": "celadon"
+    },
+    "background": {
+      "generator": "plain@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [
+          72,
+          56,
+          400,
+          30
+        ],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [
+          170,
+          110,
+          560,
+          440
+        ],
+        "props": {
+          "style": "numeral@1",
+          "params": {
+            "info": "flank",
+            "weight": "light"
+          },
+          "font": "songti@1"
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [
+          72,
+          640,
+          756,
+          150
+        ],
+        "props": {
+          "direction": "h",
+          "layout": "flow",
+          "credit": "hours",
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [
+          210,
+          900,
+          480,
+          280
+        ],
+        "props": {
+          "arrangement": "cloud@1",
+          "params": {
+            "top": 12
+          }
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [
+          72,
+          1384,
+          756,
+          44
+        ],
+        "props": {
+          "text": "{{question}}",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}
