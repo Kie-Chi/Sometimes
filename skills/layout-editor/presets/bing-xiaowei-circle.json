@@ -53,7 +53,7 @@
         "props": {
           "direction": "h",
           "layout": "stack",
-          "credit": "count",
+          "credit": "hours",
           "font": "songti@1",
           "size": 36
         }

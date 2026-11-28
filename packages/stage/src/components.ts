@@ -81,6 +81,22 @@ const svg = (w: number, h: number, body: string, defs = "") =>
 
 type Renderer = (l: StageLayer, c: Ctx) => string;
 
+/** Today's submissions per hour (0–23) as thin bars, no axis or labels; columns run down when vertical. */
+function hourBars(hours: number[], color: string, vertical: boolean) {
+  const max = Math.max(1, ...hours);
+  const [STEP, BAR, LEN] = [8, 3, 26];
+  const bars = hours
+    .map((n, i) => {
+      const len = Math.max(BAR / 2, (n / max) * LEN).toFixed(1);
+      return vertical
+        ? `<rect x="${LEN - Number(len)}" y="${i * STEP}" width="${len}" height="${BAR}" rx="${BAR / 2}"/>`
+        : `<rect x="${i * STEP}" y="${LEN - Number(len)}" width="${BAR}" height="${len}" rx="${BAR / 2}"/>`;
+    })
+    .join("");
+  const [w, h] = vertical ? [LEN, hours.length * STEP] : [hours.length * STEP, LEN];
+  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" style="display:block;margin-block-start:14px" fill="${color}" fill-opacity=".75">${bars}</svg>`;
+}
+
 export const RENDERERS: Record<string, Renderer> = {
   mark(l, { theme: C, data, font }) {
     const SERIF = font(l.props.font, "note");
@@ -120,10 +136,14 @@ export const RENDERERS: Record<string, Renderer> = {
     const v = p.direction === "v";
     const f = font(p.font, "text");
     const lay = str(p, "layout", "stack");
+    const credit = str(p, "credit", "count");
+    const capStyle = `display:block;font:20px ${font(undefined, "note")};color:${C.muted};letter-spacing:.15em;white-space:nowrap;${v ? "margin-top:1.2em" : "margin-top:.6em"}`;
     const cap =
-      str(p, "credit", "count") === "count"
-        ? `<span style="display:block;font:20px ${font(undefined, "note")};color:${C.muted};letter-spacing:.15em;white-space:nowrap;${v ? "margin-top:1.2em" : "margin-top:.6em"}">集自 ${n} 位读者</span>`
-        : "";
+      credit === "count"
+        ? `<span style="${capStyle}">集自 ${n} 位读者</span>`
+        : credit === "hours"
+          ? `<span style="${capStyle}">集自 ${data.stats.contributors} 位读者${hourBars(data.hours, C.muted, v)}</span>`
+          : "";
     // The last two characters and the punctuation never break apart (no orphans).
     const piece = (x: { text: string; src: string }, i: number, extra: string) => {
       const cs = [...x.text];

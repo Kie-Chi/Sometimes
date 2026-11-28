@@ -40,7 +40,8 @@ export const componentProps = {
   headline: z.object({
     layout: z.enum(["stack", "flow"]).optional(),
     direction: dir.optional(),
-    credit: z.enum(["count", "none"]).optional(),
+    /** count: "集自 N 位读者" (N pieces); hours: today's contributors and a strip of 24 hourly bars. */
+    credit: z.enum(["count", "hours", "none"]).optional(),
   }),
   field: fieldProps,
   ink: z.object({

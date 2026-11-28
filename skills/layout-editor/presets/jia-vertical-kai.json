@@ -52,9 +52,9 @@
         "props": {
           "direction": "v",
           "layout": "stack",
-          "credit": "count",
+          "credit": "hours",
           "font": "kai@1",
-          "size": 44
+          "size": 42
         }
       },
       {

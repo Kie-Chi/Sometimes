@@ -53,12 +53,12 @@
           72,
           500,
           756,
-          230
+          270
         ],
         "props": {
           "direction": "h",
           "layout": "stack",
-          "credit": "count",
+          "credit": "hours",
           "font": "kai@1",
           "size": 40
         }

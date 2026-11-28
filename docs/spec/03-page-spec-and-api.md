@@ -233,7 +233,7 @@ Page Spec 是一份不可变、自包含的版面描述。客户端只依赖它�
 | `mark`     | 刊名标记（刊头，不算元素）   | `style: rule \| corner`                                                                                  | ✓            |
 | `date`     | 日期（全页最醒目，L9）       | `style`：日期样式注册表 id，见 2.5；`params` 按样式填；`align: start \| end`；`lunar`；`font`            | ✓            |
 | `almanac`  | 农历、干支、节气（可选）     | `direction: h \| v`；`fields: lunar \| ganzhi \| jieqi`，默认 `lunar, jieqi`；节气只在交节当天印出       | —            |
-| `headline` | 集句                         | `layout: stack \| flow`；`direction: h \| v`；`credit: count \| none`                                    | 有句子时必需 |
+| `headline` | 集句                         | `layout: stack \| flow`；`direction: h \| v`；`credit: count \| hours \| none`（hours：今日投稿人数加 24 小时投稿细柱）                                    | 有句子时必需 |
 | `field`    | **碎片场（含词云）**，见 2.4 | `arrangement`、`params`、`font`、`ink`、`accent`                                                         | ✓            |
 | `ink`      | 叠写                         | `char`；`layout: overlay \| grid`（overlay 为一份清晰的手写；grid 是原迹排成方阵，最多 9 格）；`caption` | —            |
 | `text`     | 编辑部短句（16 字以内）      | `role: yi \| ji \| note \| label`；`direction`                                                           | —            |

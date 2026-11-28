@@ -47,12 +47,12 @@
           72,
           150,
           380,
-          290
+          330
         ],
         "props": {
           "direction": "h",
           "layout": "stack",
-          "credit": "count",
+          "credit": "hours",
           "font": "songti@1",
           "size": 36
         }
@@ -62,14 +62,14 @@
         "type": "field",
         "box": [
           72,
-          920,
+          980,
           400,
-          360
+          280
         ],
         "props": {
           "arrangement": "grid@1",
           "params": {
-            "top": 12,
+            "top": 10,
             "cols": 3
           }
         }
