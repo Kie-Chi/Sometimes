@@ -61,7 +61,7 @@ describe("fixtures", () => {
       expect([...h.map((p) => p.text).join("")].length).toBeLessThanOrEqual(LIMITS.headlineChars);
       expect([...h.map((p) => p.text).join("")].length).toBeGreaterThan(LIMITS.headlineChars - 8);
       expect(new Set(h.map((p) => by.get(p.src)!.contributor)).size).toBe(h.length);
-      for (const p of h) expect(by.get(p.src)!.text.startsWith(p.text)).toBe(true);
+      for (const p of h) expect(by.get(p.src)!.text!.startsWith(p.text)).toBe(true);
     }
   });
 });
