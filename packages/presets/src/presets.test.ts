@@ -7,7 +7,13 @@ import { PRESETS, SKILL } from "./bundled";
 import { fillGuide, fromTemplate, GUIDE_VALUES, parseSkill, templateFrom } from "./index";
 import { loadPresets, loadSkill } from "./node";
 
-const day = { question: "今天最想撤回的一句话？", yi: "早睡", ji: "熬夜", rareNote: "冷词「蘸水笔」", ink: "困" };
+const day = {
+  question: "今天最想撤回的一句话？",
+  yi: "早睡",
+  ji: "熬夜",
+  rareNote: "冷词「蘸水笔」",
+  ink: "困",
+};
 const next = { question: "明天想吃什么？", yi: "散步", ji: "加班", rareNote: '冷词"引号"' };
 const skill = loadSkill();
 const presets = skill.presets;
