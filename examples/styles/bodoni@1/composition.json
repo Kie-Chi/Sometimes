@@ -34,7 +34,7 @@
       {
         "id": "head",
         "type": "headline",
-        "box": [72, 1000, 400, 120],
+        "box": [72, 1000, 436, 120],
         "props": {
           "direction": "h",
           "layout": "stack",
@@ -46,7 +46,7 @@
       {
         "id": "field",
         "type": "field",
-        "box": [590, 1000, 238, 260],
+        "box": [600, 1000, 228, 260],
         "props": {
           "arrangement": "cloud@1",
           "params": {

@@ -1,0 +1,67 @@
+{
+  "source": "agent",
+  "doc": {
+    "theme": {
+      "preset": "paper"
+    },
+    "background": {
+      "generator": "plain@1"
+    },
+    "layers": [
+      {
+        "id": "mark",
+        "type": "mark",
+        "box": [72, 56, 400, 30],
+        "props": {
+          "style": "corner"
+        }
+      },
+      {
+        "id": "date",
+        "type": "date",
+        "box": [72, 110, 600, 640],
+        "props": {
+          "style": "numeral@1",
+          "params": {
+            "weight": "light",
+            "info": "below"
+          },
+          "font": "bodoni@1"
+        }
+      },
+      {
+        "id": "head",
+        "type": "headline",
+        "box": [72, 1000, 436, 120],
+        "props": {
+          "direction": "h",
+          "layout": "stack",
+          "credit": "none",
+          "font": "songti@1",
+          "size": 24
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [600, 1000, 228, 260],
+        "props": {
+          "arrangement": "cloud@1",
+          "params": {
+            "top": 8
+          }
+        }
+      },
+      {
+        "id": "q",
+        "type": "question",
+        "box": [72, 1384, 756, 44],
+        "props": {
+          "text": "明天想听你说：最近一次被陌生人温暖？",
+          "style": "foot",
+          "size": 24
+        }
+      }
+    ]
+  }
+}

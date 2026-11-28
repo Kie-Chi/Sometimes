@@ -2,7 +2,7 @@
   "source": "agent",
   "doc": {
     "theme": {
-      "preset": "kraft"
+      "preset": "celadon"
     },
     "background": {
       "generator": "plain@1"
@@ -11,7 +11,7 @@
       {
         "id": "mark",
         "type": "mark",
-        "box": [428, 56, 400, 30],
+        "box": [72, 56, 400, 30],
         "props": {
           "style": "corner"
         }
@@ -19,37 +19,37 @@
       {
         "id": "date",
         "type": "date",
-        "box": [228, 110, 600, 580],
+        "box": [520, 110, 308, 340],
         "props": {
-          "style": "words@1",
+          "style": "numeral@1",
           "params": {
-            "info": true
+            "info": "below"
           },
-          "font": "songti@1"
-        }
-      },
-      {
-        "id": "field",
-        "type": "field",
-        "box": [468, 960, 360, 300],
-        "props": {
-          "arrangement": "grid@1",
-          "params": {
-            "top": 6,
-            "cols": 2
-          }
+          "font": "xiaowei@1",
+          "align": "end"
         }
       },
       {
         "id": "head",
         "type": "headline",
-        "box": [72, 980, 298, 200],
+        "box": [72, 150, 358, 400],
         "props": {
           "direction": "h",
           "layout": "stack",
-          "credit": "none",
+          "credit": "count",
           "font": "songti@1",
-          "size": 24
+          "size": 36
+        }
+      },
+      {
+        "id": "field",
+        "type": "field",
+        "box": [72, 700, 520, 520],
+        "props": {
+          "arrangement": "circle@1",
+          "params": {
+            "top": 9
+          }
         }
       },
       {
@@ -57,9 +57,9 @@
         "type": "question",
         "box": [72, 1384, 756, 44],
         "props": {
-          "text": "明天想听你说：今年学会的一件事？",
+          "text": "明天想听你说：今天谁让你笑了？",
           "style": "foot",
-          "size": 24
+          "size": 22
         }
       }
     ]

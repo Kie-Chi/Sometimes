@@ -2,10 +2,13 @@
   "source": "agent",
   "doc": {
     "theme": {
-      "preset": "paper"
+      "preset": "kraft"
     },
     "background": {
-      "generator": "inkflow@1"
+      "generator": "grain@1",
+      "params": {
+        "grid": 60
+      }
     },
     "layers": [
       {
@@ -19,48 +22,33 @@
       {
         "id": "date",
         "type": "date",
-        "box": [468, 110, 360, 300],
+        "box": [578, 110, 250, 820],
         "props": {
-          "style": "numeral@1",
-          "params": {
-            "info": "below"
-          },
-          "font": "songti@1"
-        }
-      },
-      {
-        "id": "ink",
-        "type": "ink",
-        "box": [72, 450, 376, 420],
-        "props": {
-          "char": "月",
-          "layout": "overlay",
-          "caption": true
+          "style": "vertical@1",
+          "font": "kai@1"
         }
       },
       {
         "id": "head",
         "type": "headline",
-        "box": [548, 560, 280, 200],
+        "box": [72, 130, 388, 760],
         "props": {
-          "direction": "h",
+          "direction": "v",
           "layout": "stack",
-          "credit": "none",
-          "font": "songti@1",
-          "size": 24
+          "credit": "count",
+          "font": "kai@1",
+          "size": 44
         }
       },
       {
         "id": "field",
         "type": "field",
-        "box": [150, 1010, 600, 270],
+        "box": [72, 1060, 756, 200],
         "props": {
-          "arrangement": "arch@1",
+          "arrangement": "timeline@1",
           "params": {
             "top": 0
-          },
-          "accent": false,
-          "ink": 0
+          }
         }
       },
       {

@@ -34,7 +34,7 @@
       {
         "id": "head",
         "type": "headline",
-        "box": [72, 560, 460, 180],
+        "box": [72, 540, 660, 210],
         "props": {
           "direction": "h",
           "layout": "stack",

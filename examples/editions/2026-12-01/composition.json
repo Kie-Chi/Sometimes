@@ -2,16 +2,16 @@
   "source": "agent",
   "doc": {
     "theme": {
-      "preset": "paper"
+      "preset": "night"
     },
     "background": {
-      "generator": "plain@1"
+      "generator": "stars@1"
     },
     "layers": [
       {
         "id": "mark",
         "type": "mark",
-        "box": [428, 56, 400, 30],
+        "box": [72, 56, 400, 30],
         "props": {
           "style": "corner"
         }
@@ -19,38 +19,48 @@
       {
         "id": "date",
         "type": "date",
-        "box": [72, 110, 280, 300],
+        "box": [72, 110, 756, 220],
         "props": {
-          "style": "numeral@1",
+          "style": "masthead@1",
           "params": {
-            "weight": "light",
-            "info": "below"
+            "weight": "regular"
           },
-          "font": "songti@1",
-          "align": "end"
+          "font": "hei@1"
+        }
+      },
+      {
+        "id": "ink",
+        "type": "ink",
+        "box": [72, 440, 400, 440],
+        "props": {
+          "char": "困",
+          "layout": "overlay",
+          "caption": true
         }
       },
       {
         "id": "head",
         "type": "headline",
-        "box": [188, 530, 640, 260],
+        "box": [540, 470, 288, 240],
         "props": {
           "direction": "h",
           "layout": "stack",
-          "credit": "count",
-          "font": "kai@1",
-          "size": 52
+          "credit": "none",
+          "font": "hei@1",
+          "size": 24
         }
       },
       {
         "id": "field",
         "type": "field",
-        "box": [150, 1010, 600, 270],
+        "box": [520, 1040, 308, 240],
         "props": {
-          "arrangement": "arch@1",
+          "arrangement": "cloud@1",
           "params": {
             "top": 0
-          }
+          },
+          "accent": false,
+          "ink": 0
         }
       },
       {

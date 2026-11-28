@@ -21,7 +21,7 @@
     {
       "id": "head",
       "type": "headline",
-      "box": [72, 480, 460, 180],
+      "box": [72, 460, 660, 220],
       "props": { "font": "songti@1", "size": 36, "layout": "stack", "direction": "h", "credit": "count" }
     },
     {

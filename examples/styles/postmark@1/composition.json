@@ -33,7 +33,7 @@
       {
         "id": "field",
         "type": "field",
-        "box": [333, 640, 495, 620],
+        "box": [333, 660, 495, 580],
         "props": {
           "arrangement": "arch@1",
           "params": {
