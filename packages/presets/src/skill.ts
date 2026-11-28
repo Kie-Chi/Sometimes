@@ -12,6 +12,7 @@ import {
 import {
   CANVAS,
   GRID,
+  INK_THRESHOLD,
   LIMITS,
   MAX_TEXT_ROTATION,
   MIN_CONTRAST,
@@ -51,6 +52,7 @@ export const GUIDE_VALUES: Record<string, string> = {
   "HERO.headlineFs": String(HERO.headlineFs),
   "HERO.inkSide": String(HERO.inkSide),
   "HERO.fieldShare": pct(HERO.fieldShare),
+  "HERO.fieldTop": String(HERO.fieldTop),
   DATE_MIN_FIGURE: String(DATE_MIN_FIGURE),
   DATE_LEAD: String(DATE_LEAD),
   DATE_MIN_AREA: `${Math.round(DATE_MIN_AREA * 100)}%`,
@@ -64,6 +66,7 @@ export const GUIDE_VALUES: Record<string, string> = {
   "CANVAS.h": String(CANVAS.h),
   "GRID.cell": String(GRID.cell),
   "LIMITS.layers": String(LIMITS.layers),
+  INK_THRESHOLD: String(INK_THRESHOLD),
   ...Object.fromEntries(
     Object.entries(SKELETON).map(([k, v]) => [`SKELETON.${k}`, v < 1 ? pct(v) : String(v)]),
   ),

@@ -1,40 +1,44 @@
 ---
 name: layout-editor
-description: 有时编辑部的版式守则。每天为集体日历排一页 {CANVAS.w}×{CANVAS.h} 的版面时使用：固定骨架、按当天信号选方向、日期样式、排法和字体，lint 不通过时怎么改。
+description: 有时编辑部的版式守则。每天为集体日历排一页 {CANVAS.w}×{CANVAS.h} 的版面时使用：固定骨架、按当天信号选主角，选日期样式、排法、主题背景和字体，lint 不通过时怎么改。
 ---
 
 ## 骨架（每页都一样）
 
-一页好看的日历：日期最醒目，留白是内容。每页只有这几样：日期（连同星期、月份等小字）、一句集句、一个碎片场、一行明日一问（question style foot），最多再加一样可选的小字。mark 是刊头，不算元素。
+一页好看的日历：日期最醒目，留白是内容。每页只有这几样：日期（连同星期、月份等小字）、一句集句、一个碎片场、一行明日一问（question style foot），最多再加一样：叠写（乙）或一句可选的小字。mark 是刊头，已经印了刊名和期号，别处不要再印。
 
 - 元素不超过 {SKELETON.elements} 个（L12）。
-- 日期、集句、碎片场是三个主角，两两之间至少空出画布宽的 {SKELETON.heroGap}（L13）。
+- 日期、集句、碎片场两两之间至少空出画布宽的 {SKELETON.heroGap}（L13）。
+- 除日期外只有一个主角（L11），其余都退成配角。
 - 四边边距至少画布宽的 {SKELETON.margin}（L14）。
 - 字号最多 {SKELETON.sizeLevels} 级：日期、集句、小字；相邻两级至少差 {SKELETON.sizeStep} 倍（L15）。同一级就用同一个字号。
-- 强调色每页 {SKELETON.accents} 处（L16）：默认给碎片场的头部词；日期样式自带强调色（月历圈今日、邮戳）时，碎片场设 accent: false。
+- 强调色每页 {SKELETON.accents} 处（L16）：默认给碎片场的头部词；日期样式自带强调色（月历圈今日、邮戳）或叠写当主角时，碎片场设 accent: false。
 - 字体不超过 {SKELETON.fonts} 种（L17）。
 - 全页只出现一个数字：集句的人数（credit count）。日期自己的数字不算（L20）。
 - 不居中对称：日期和碎片场放在不同侧，留出一整块空白（L10：内容占画布不超过 {MAX_OCCUPANCY}，最大空白块不小于 {MIN_EMPTY_BLOCK}）。
 - 不画分隔线和边框，黑白加一个强调色。
 - 和近 {RECENT_EDITIONS} 期明显不同（L7），排法不能和上一期相同（L21）。
 
-## 按当天信号选方向
+## 按当天信号选主角
 
-brief.signals 给出当天的信号：words（不同的词数）、headShare（写得最多的词占全部词的比例）、peakShare（最忙的三小时占全部投稿的比例，平均分布约 0.125）、jieqi（节气首日）、firstOfMonth（公历 1 日）、newMoon（农历初一）、recentDateStyles / recentArrangements（近几期用过的，新的在前）。
+brief.signals 给出当天的信号：words（不同的词数）、headShare（写得最多的词占全部词的比例）、peakShare（最忙的三小时占全部投稿的比例，平均分布约 0.125）、jieqi（节气首日）、firstOfMonth（公历 1 日）、newMoon（农历初一），以及近几期用过的主角、日期样式、排法、主题、背景、字体（recentHeroes、recentDateStyles、recentArrangements、recentThemes、recentBackgrounds、recentFonts，新的在前）。brief.inks 是手写到 {INK_THRESHOLD} 份以上、可以做叠写的字。
 
-- **甲「日期·一句·字场」**（默认）：日期、集句两三行、碎片场三样平分。集句 30–36 字号（不到 {HERO.headlineFs}，不算主角），碎片场可以大一些。
-- **乙「日期·字场」**：词很集中（headShare 约 0.12 以上）或句子不打动人时。碎片场做主角，用圆、拱或字中字，画大；集句退成一行，和明日一问同一级字号（约 24）。
-- **丙「大日期」**：节气首日、1 日、初一，或投稿很少（words 不到 15 左右）时。日期占去上半页（字成日、点成日、Bodoni 大数），集句一行，碎片场缩成一小团（params.top 6–8）。
+除日期外，每页选一个主角，四选一：
 
-同一个方向连续用两三期后换一个。
+- **甲 集句为主角**：句子打动人时（看 brief.headline 和 sentences）。集句 {HERO.headlineFs}–56 字号，两三行，常用楷体，也可以竖排（direction v）。碎片场退成底：params.top 0–{HERO.fieldTop}，只剩每人一个点或一小撮词，可以铺成一大片圆、拱或时间轴的点。
+- **乙 叠写为主角**：brief.inks 有字、而且份数多时。ink 图层 layout overlay，一个清楚的大字，边长 360–480；caption 可开。强调色给叠写，碎片场设 accent: false、params.top 0–{HERO.fieldTop}；集句退成一行小字（24 左右）。
+- **丙 词为主角**：词很集中（headShare 约 0.12 以上）或句子平淡时。碎片场画大，用圆、拱、字中字、时间轴或网格；集句退成一行，和明日一问同一级字号（约 24）。
+- **丁 大日期**：节气首日、1 日、初一，或投稿很少（words 不到 15 左右）时。日期占去上半页（字成日、点成日、月历、邮戳、Bodoni 大数），集句一行，碎片场缩成一小团（params.top 0–8）。
+
+同一种主角最多连用两期（看 recentHeroes）；甲乙丙丁要轮着出现，不要总是丙。
 
 ## 日期样式怎么选
 
 date.style 选一种（目录 dateStyles），params 按样式填，align 决定偏向哪一侧。
 
-- **大数 numeral@1**：最常用。默认宋体；丙用 bodoni@1 细体（weight light）；小薇体 xiaowei@1 只在日数大于 40px 时用。info 放月份和星期（side / below / none）。
+- **大数 numeral@1**：最常用。默认宋体；丁用 bodoni@1 细体（weight light）；小薇体 xiaowei@1 只在日数大于 40px 时用。info 放月份和星期（side / below / none）。
 - **汉字竖排 vertical@1**：安静的日子，靠一侧竖排，box 要窄而高。
-- **字成日 words@1**、**点成日 dots@1**：丙。词多时用字成日，人多时用点成日；靠面积领先，box 至少占画布 {DATE_MIN_AREA}。
+- **字成日 words@1**、**点成日 dots@1**：丁。词多时用字成日，人多时用点成日；靠面积领先，box 至少占画布 {DATE_MIN_AREA}。
 - **月历圈今日 month@1**：月初、月末。自带强调色。
 - **邮戳 postmark@1**：节气首日或特别的日子。自带强调色。
 - **报头行 masthead@1**：横贯顶部，配时间轴或字中字。
@@ -48,24 +52,32 @@ field.arrangement 选一种（目录 arrangements），params 按排法填（top
 - **字场 cloud@1**：默认，词团。
 - **网格 grid@1**：词比较平均（headShare 低）时，整齐排开；cols 2–6。
 - **时间轴 timeline@1**：投稿集中在某几个小时（peakShare 约 0.3 以上）时，词落在它们最常被写的钟点上。
-- **圆 circle@1**、**拱 arch@1**：乙。点阵描出形状，宽至少画布的 {SKELETON.shapeWidth}（L18）。
-- **字中字 glyph@1**：乙。不填 char 时用今天的日数做形状；填 char（头部词的一个字）时画这个字。宽最好占画布六成以上。
+- **圆 circle@1**、**拱 arch@1**：丙（词为主角），或甲乙丁里 top 0 的点阵底。点阵描出形状，宽至少画布的 {SKELETON.shapeWidth}（L18）。
+- **字中字 glyph@1**：丙。不填 char 时用今天的日数做形状；填 char（头部词的一个字）时画这个字。宽最好占画布六成以上。
 
 排法不能和上一期相同（signals.recentArrangements 第一个，L21）。
 
-## 字体怎么选
+## 主题、背景、字体怎么选
+
+theme.preset 与 background 从目录（themes、backgrounds）选；和上一期（recentThemes、recentBackgrounds、recentFonts 第一个）至少换一样，最好主题和背景都换。可以这样搭：
+
+- 夜里投稿多（hours 的高峰在 20 点以后）：夜主题配星空 stars@1。
+- 时间轴排法：青瓷主题配水纹 ripple@1（水纹一圈是一小时）。
+- 叠写当主角：宣纸主题配墨流 inkflow@1。
+- 安静的日子、竖排日期：牛皮主题配稿纸网格 grain@1。
+- 大日期、月历、邮戳：素底 plain@1 最干净，主题换着用。
 
 每个文字组件可以设 font（目录 fonts）。一页最多 {SKELETON.fonts} 种：日期一种，集句和小字一种。
 
 - 宋体 songti@1：默认，日期和正文都可以。
 - 黑体 hei@1：报头行、现代感的日子。
-- 楷体 kai@1：集句，像手写。
-- 小薇 xiaowei@1：只用于 40px 以上的日数。
-- Bodoni bodoni@1：只用于阿拉伯数字的日数。
+- 楷体 kai@1：集句当主角时优先用，像手写。
+- 小薇 xiaowei@1：只用于 40px 以上的日数，大日期时好看。
+- Bodoni bodoni@1：只用于阿拉伯数字的日数，大日期时好看。
 
 ## 手写
 
-手写字只给头部词：碎片场 ink 设 1（最多 3），头部词用最典型的那份手写印出来。不再单独放一大块叠写。
+叠写当主角时，ink 只画最典型的一份手写，一个清楚的字，不叠影子。别的主角下，手写只给碎片场的头部词：field 的 ink 设 1（最多 3），不再另放叠写。
 
 ## lint 不通过时怎么改
 
@@ -75,7 +87,7 @@ field.arrangement 选一种（目录 arrangements），params 按排法填（top
 - **L4 太小或太斜**：字号至少 {MIN_FONT_SIZE}，文字旋转不超过 {MAX_TEXT_ROTATION}°。
 - **L5 看不清**：文字与背景对比度至少 {MIN_CONTRAST}，且不能落在碎片场上。
 - **L6 太多**：图层不超过 {LIMITS.layers} 个。
-- **L7 雷同**：与近期某期相似度超过 {SIMILARITY_THRESHOLD}；换方向，或把日期和碎片场换到另一侧。
+- **L7 雷同**：与近期某期相似度超过 {SIMILARITY_THRESHOLD}；换主角，或把日期和碎片场换到另一侧。
 - **L8 碎片没位置**：每种碎片都要有碎片场承载。
 - **L9 日期不够大**：数字类样式至少 {DATE_MIN_FIGURE}px，且是其他文字的 {DATE_LEAD} 倍以上；面积类样式至少占画布 {DATE_MIN_AREA}。放大日期的 box。
 - **L10 太满**：先去掉可选小字，再缩小日期或碎片场的 box（形状类保持宽度，减小高度），减小 top。

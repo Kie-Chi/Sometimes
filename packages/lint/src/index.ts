@@ -77,8 +77,11 @@ export interface Issue {
 /** L10: share of the canvas content may cover, and the smallest whole empty block required. */
 export const MAX_OCCUPANCY = 0.45;
 export const MIN_EMPTY_BLOCK = 0.12;
-/** L11: what makes a layer a hero besides the date. */
-export const HERO = { headlineFs: 40, inkSide: 240, fieldShare: 0.1 } as const;
+/**
+ * L11: what makes a layer a hero besides the date. fieldTop: a field showing at most this many
+ * words is a quiet ground of dots (the skill's headline and ink directions), not the words' page.
+ */
+export const HERO = { headlineFs: 40, inkSide: 240, fieldShare: 0.1, fieldTop: 6 } as const;
 const CELL = 30;
 
 /** The date figure must be at least this large and this many times any other text (L9). */

@@ -1,4 +1,4 @@
-import { fingerprint, type LintLayer, RECENT_EDITIONS, RULES } from "@sometimes/lint";
+import { fingerprint, HERO, type LintLayer, RECENT_EDITIONS, RULES } from "@sometimes/lint";
 import { createRandom } from "@sometimes/seed";
 import {
   ARRANGEMENTS,
@@ -6,6 +6,7 @@ import {
   type Brief,
   backgroundLabel,
   brief as briefSchema,
+  CANVAS,
   type CompositionInput,
   composition,
   DATE_STYLES,
@@ -13,10 +14,14 @@ import {
   type DateStyleId,
   DEFAULT_ARRANGEMENT,
   DEFAULT_DATE_STYLE,
+  DEFAULT_FONT,
+  type Hero,
   LIMITS,
   REQUIRED_TYPES,
   type RecentEdition,
   resolveBox,
+  SIZE_TOKENS,
+  type SizeToken,
   THEMES,
 } from "@sometimes/spec";
 
@@ -69,15 +74,51 @@ export function recentEntry(date: string, comp: CompositionInput, preset?: strin
   };
 }
 
-/** The date style and arrangement a composition uses (defaults filled in). */
+/** What a composition uses: hero, date style, arrangement, theme, background, fonts (defaults filled in). */
 function used(comp: CompositionInput) {
   const date = comp.layers.find((l) => l.type === "date");
   const field = comp.layers.find((l) => l.type === "field");
   const p = (l: { props?: unknown } | undefined) => (l?.props ?? {}) as Record<string, unknown>;
+  const fonts = new Set<string>();
+  for (const l of comp.layers) {
+    const f = p(l).font as string | undefined;
+    if (f) fonts.add(f);
+    else if (l.type === "date") fonts.add(DEFAULT_FONT.day);
+    else if (l.type === "headline" || l.type === "field") fonts.add(DEFAULT_FONT.text);
+  }
+  const theme = "preset" in comp.theme ? comp.theme.preset : "custom";
   return {
+    hero: heroOf(comp),
     ...(date ? { dateStyle: (p(date).style as string | undefined) ?? DEFAULT_DATE_STYLE } : {}),
     ...(field ? { arrangement: (p(field).arrangement as string | undefined) ?? DEFAULT_ARRANGEMENT } : {}),
+    theme,
+    background: comp.background.generator,
+    fonts: [...fonts].sort(),
   };
+}
+
+/**
+ * The page's hero besides the date, read from the composition alone (L11's thresholds): a large
+ * ink, then a large headline, then a field with words over a large box; otherwise the date leads.
+ */
+export function heroOf(comp: CompositionInput): Hero {
+  const canvas = CANVAS.w * CANVAS.h;
+  const box = (l: CompositionInput["layers"][number]) => resolveBox(l.box);
+  const size = (v: unknown) => (typeof v === "number" ? v : SIZE_TOKENS[v as SizeToken]);
+  for (const l of comp.layers) {
+    if (l.type === "ink" && Math.min(box(l)[2], box(l)[3]) >= HERO.inkSide) return "ink";
+  }
+  for (const l of comp.layers) {
+    if (l.type === "headline" && (size((l.props as { size?: unknown }).size) ?? 0) >= HERO.headlineFs)
+      return "headline";
+  }
+  for (const l of comp.layers) {
+    if (l.type !== "field") continue;
+    const [, , w, h] = box(l);
+    const top = (l.props as { params?: { top?: number } }).params?.top;
+    if (w * h >= HERO.fieldShare * canvas && (top === undefined || top > HERO.fieldTop)) return "field";
+  }
+  return "date";
 }
 
 export interface BriefOptions {
@@ -146,8 +187,12 @@ export function buildBrief(ds: Dataset, opts: BriefOptions): Brief {
       jieqi: a.jieqi.dayIndex === 1,
       firstOfMonth: ds.date.endsWith("-01"),
       newMoon: a.lunar.day === "初一",
+      recentHeroes: recent.flatMap((e) => (e.hero ? [e.hero] : [])),
       recentDateStyles: recent.flatMap((e) => (e.dateStyle ? [e.dateStyle] : [])),
       recentArrangements: recent.flatMap((e) => (e.arrangement ? [e.arrangement] : [])),
+      recentThemes: recent.flatMap((e) => (e.theme ? [e.theme] : [])),
+      recentBackgrounds: recent.flatMap((e) => (e.background ? [e.background] : [])),
+      recentFonts: recent.flatMap((e) => (e.fonts?.length ? [e.fonts.join("+")] : [])),
     },
     editor: ds.editor,
     recent,

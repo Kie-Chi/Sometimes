@@ -1,16 +1,37 @@
 import { addDays } from "@sometimes/almanac";
 import { DATE, makeDataset } from "@sometimes/fixtures";
-import { RULES } from "@sometimes/lint";
+import { HERO, RULES } from "@sometimes/lint";
 import { PRESETS, SKILL } from "@sometimes/presets/bundled";
-import { brief, toolDefinitions } from "@sometimes/spec";
+import { brief, type CompositionInput, toolDefinitions } from "@sometimes/spec";
 import { describe, expect, it } from "vitest";
-import { buildBrief, describeComposition, recentEntry } from "./index";
+import { buildBrief, describeComposition, heroOf, recentEntry } from "./index";
 
 /** A preset by id (the list is sorted by id, so tests name the one they mean). */
 const preset = (id: string) => PRESETS.find((p) => p.id === id)!;
 
 const ds = makeDataset(300);
 const guide = SKILL.guide;
+
+type Layer = CompositionInput["layers"][number];
+/**
+ * A fixed page independent of the shipped presets: paper, plain, a numeral date, a kai headline
+ * and a songti word field, with `over` merged in and `map` applied to each layer.
+ */
+function page(over: Partial<CompositionInput> = {}, map: (l: Layer) => Layer = (l) => l): CompositionInput {
+  const doc = {
+    theme: { preset: "paper" },
+    background: { generator: "plain@1", params: {} },
+    layers: [
+      { id: "mark", type: "mark", box: [72, 56, 400, 30], props: { style: "corner" } },
+      { id: "date", type: "date", box: [72, 110, 400, 300], props: { style: "numeral@1" } },
+      { id: "head", type: "headline", box: [480, 110, 348, 200], props: { size: 30, font: "kai@1" } },
+      { id: "field", type: "field", box: [72, 700, 600, 500], props: { arrangement: "cloud@1" } },
+      { id: "q", type: "question", box: [72, 1384, 756, 44], props: { text: "{{question}}" } },
+    ],
+    ...over,
+  } as CompositionInput;
+  return { ...doc, layers: doc.layers.map(map) };
+}
 
 describe("brief", () => {
   it("summarizes an edition", () => {
@@ -43,7 +64,14 @@ describe("brief", () => {
     expect(s.peakShare).toBeLessThanOrEqual(1);
     // 2026-11-27 is day 6 of 小雪, not a 1st, lunar 十月初八.
     expect(s).toMatchObject({ jieqi: false, firstOfMonth: false, newMoon: false });
-    expect(s).toMatchObject({ recentDateStyles: [], recentArrangements: [] });
+    expect(s).toMatchObject({
+      recentHeroes: [],
+      recentDateStyles: [],
+      recentArrangements: [],
+      recentThemes: [],
+      recentBackgrounds: [],
+      recentFonts: [],
+    });
     const day = (date: string) => buildBrief(makeDataset(30, { date }), { guide }).signals;
     // 大雪 starts on 2026-12-07; 2026-12-01 is a 1st; 2026-12-09 is 十一月初一.
     expect(day("2026-12-07").jieqi).toBe(true);
@@ -51,13 +79,41 @@ describe("brief", () => {
     expect(day("2026-12-09").newMoon).toBe(true);
   });
 
-  it("lists the date styles and arrangements of recent editions, newest first", () => {
-    const recent = ["jia-numeral-cloud", "yi-glyph-day"]
-      .map(preset)
-      .map((p, i) => recentEntry(addDays(DATE, -1 - i), p.build(ds.editor), p.id));
+  it("lists what recent editions used, newest first", () => {
+    const a = page({ theme: { preset: "night" }, background: { generator: "stars@1", params: {} } });
+    const b = page({}, (l) => (l.type === "date" ? { ...l, props: { ...l.props, style: "month@1" } } : l));
+    const recent = [recentEntry(addDays(DATE, -1), a), recentEntry(addDays(DATE, -2), b)];
     const s = buildBrief(ds, { guide, recent }).signals;
-    expect(s.recentDateStyles).toEqual(["numeral@1", "masthead@1"]);
-    expect(s.recentArrangements).toEqual(["cloud@1", "glyph@1"]);
+    expect(s.recentDateStyles).toEqual(["numeral@1", "month@1"]);
+    expect(s.recentArrangements).toEqual(["cloud@1", "cloud@1"]);
+    expect(s.recentThemes).toEqual(["night", "paper"]);
+    expect(s.recentBackgrounds).toEqual(["stars@1", "plain@1"]);
+    expect(s.recentFonts).toEqual(["kai@1+songti@1", "kai@1+songti@1"]);
+    expect(s.recentHeroes).toEqual(["field", "field"]);
+  });
+
+  it("tells the hero from the composition", () => {
+    const with_ = (type: string, props: Record<string, unknown>) =>
+      page({}, (l) => (l.type === type ? ({ ...l, props: { ...l.props, ...props } } as Layer) : l));
+    expect(heroOf(page())).toBe("field");
+    // A field reduced to dots leaves the date to lead.
+    const quiet = with_("field", { params: { top: HERO.fieldTop } });
+    expect(heroOf(quiet)).toBe("date");
+    const big = (doc: CompositionInput) => ({
+      ...doc,
+      layers: doc.layers.map((l) =>
+        l.type === "headline" ? { ...l, props: { ...l.props, size: HERO.headlineFs } } : l,
+      ),
+    });
+    expect(heroOf(big(quiet) as CompositionInput)).toBe("headline");
+    const ink = {
+      ...quiet,
+      layers: [
+        ...quiet.layers,
+        { id: "ink", type: "ink", box: [72, 500, HERO.inkSide, HERO.inkSide], props: { char: "月" } },
+      ],
+    } as CompositionInput;
+    expect(heroOf(ink)).toBe("ink");
   });
 
   it("is deterministic per date and differs across dates", () => {

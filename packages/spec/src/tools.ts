@@ -1,6 +1,13 @@
 import { z } from "zod";
 import { composition } from "./composition";
 
+/**
+ * What leads a page besides the date (layout-editor skill directions): the headline, one large
+ * handwritten character, the words of the field, or the date itself when everything else is small.
+ */
+export const HEROES = ["headline", "ink", "field", "date"] as const;
+export type Hero = (typeof HEROES)[number];
+
 /** Material summary handed to the composer (03 §3, get_brief). */
 export const brief = z.object({
   edition: z.object({ date: z.string(), no: z.number().int(), seed: z.string() }),
@@ -42,9 +49,14 @@ export const brief = z.object({
     /** Today is the 1st of the month, or the 1st of a lunar month (初一). */
     firstOfMonth: z.boolean(),
     newMoon: z.boolean(),
-    /** Date styles and arrangements of the recent editions, newest first. */
+    /** What the recent editions used, newest first (one entry per edition that had it). */
+    recentHeroes: z.array(z.enum(HEROES)),
     recentDateStyles: z.array(z.string()),
     recentArrangements: z.array(z.string()),
+    recentThemes: z.array(z.string()),
+    recentBackgrounds: z.array(z.string()),
+    /** Fonts of each recent edition, joined with "+". */
+    recentFonts: z.array(z.string()),
   }),
   editor: z.object({ question: z.string(), yi: z.string(), ji: z.string(), rareNote: z.string() }),
   recent: z.array(
@@ -53,9 +65,13 @@ export const brief = z.object({
       preset: z.string().optional(),
       fingerprint: z.string(),
       summary: z.string(),
-      /** Date style and field arrangement it used (absent: none). */
+      /** What it used (absent: none). */
+      hero: z.enum(HEROES).optional(),
       dateStyle: z.string().optional(),
       arrangement: z.string().optional(),
+      theme: z.string().optional(),
+      background: z.string().optional(),
+      fonts: z.array(z.string()).optional(),
     }),
   ),
   guide: z.object({
