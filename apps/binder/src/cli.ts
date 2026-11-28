@@ -11,6 +11,7 @@ import { FONT_DIR, fetchFonts } from "./fonts";
 import { promote } from "./library";
 import { piModel } from "./pi-model";
 import { openStage, renderSpec } from "./stage";
+import { usedOf, variety } from "./variety";
 
 /**
  * Simulated binder (M2). The real model is configured by SOMETIMES_LLM_* (read from .env);
@@ -116,6 +117,9 @@ try {
 if (cmd === "simulate") {
   const agent = results.filter((r) => r.source === "agent").length;
   const l7 = results.filter((r) => r.maxSimilarity > SIMILARITY_THRESHOLD).map((r) => r.date);
+  const used = results.map((r) =>
+    usedOf(JSON.parse(readFileSync(resolve(dir, r.date, "composition.json"), "utf8")).doc),
+  );
   const report = {
     model: fake ? "fake" : (process.env.SOMETIMES_LLM_MODEL ?? ""),
     api: fake ? "fake" : process.env.SOMETIMES_LLM_API || "chat",
@@ -130,10 +134,15 @@ if (cmd === "simulate") {
       max: Math.max(...results.map((r) => r.maxSimilarity)),
       violations: l7,
     },
-    editions: results.map((r) => ({ ...r, png: `${r.date}/story.png` })),
+    variety: variety(used),
+    editions: results.map((r, i) => ({ ...r, used: used[i], png: `${r.date}/story.png` })),
   };
   writeFileSync(resolve(dir, "report.json"), `${JSON.stringify(report, null, 2)}\n`);
   console.log(
-    `\n${report.model}: agent ${agent}/${results.length} (${(report.agentRate * 100).toFixed(0)}%), fallback ${report.fallback}, lint ok ${report.published}/${results.length}, L7 max ${report.l7.max.toFixed(2)}, L7 violations ${l7.length}\nreport: ${resolve(dir, "report.json")}`,
+    `\n${report.model}: agent ${agent}/${results.length} (${(report.agentRate * 100).toFixed(0)}%), fallback ${report.fallback}, lint ok ${report.published}/${results.length}, L7 max ${report.l7.max.toFixed(2)}, L7 violations ${l7.length}\nrepeats ${Object.entries(
+      report.variety,
+    )
+      .map(([k, v]) => `${k} ${v.repeats} (run ${v.longestRun})`)
+      .join(", ")}\nreport: ${resolve(dir, "report.json")}`,
   );
 }

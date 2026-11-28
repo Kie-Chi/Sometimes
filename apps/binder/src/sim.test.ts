@@ -8,6 +8,7 @@ import { loadPresets, loadSkill } from "@sometimes/presets/node";
 import { describe, expect, it } from "vitest";
 import { candidates, fakeEditor, mirror } from "./fake";
 import { promote } from "./library";
+import { usedOf, variety } from "./variety";
 
 const SKILL = loadSkill();
 const PRESETS = SKILL.presets;
@@ -59,6 +60,19 @@ describe("fake editor", () => {
     const res = await compose({ model: fakeEditor(PRESETS), brief, runner: runner(99), presets: PRESETS });
     expect(res.submitted).toBe(false);
     expect(res.rounds).toBe(4);
+  });
+});
+
+describe("variety", () => {
+  it("counts each value, repeats of the one before and the longest run", () => {
+    const rows = ["bing-numeral-cloud", "bing-numeral-cloud", "ding-words-grid", "bing-numeral-cloud"].map(
+      (id) => usedOf(preset(id).build(textOf(ds))),
+    );
+    const v = variety(rows);
+    expect(v.arrangement.counts).toEqual({ "cloud@1": 3, "grid@1": 1 });
+    expect(v.arrangement.repeats).toBe(1);
+    expect(v.arrangement.longestRun).toBe(2);
+    expect(v.hero.counts.date).toBe(1);
   });
 });
 

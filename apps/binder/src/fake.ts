@@ -23,16 +23,16 @@ export function candidates(presets: Preset[], brief: Brief): CompositionInput[] 
     const d = p.build(text);
     return [d, mirror(d)];
   });
-  // Stale too, as the layout skill asks: the last edition's arrangement (L21), a hero used on both
-  // of the last two editions, and the last edition's theme with its background.
+  // Stale too, as the layout skill asks: the last edition's arrangement (L21), date style, hero (the
+  // heroes take turns) and theme (change it, the skill prefers).
   const s = brief.signals;
-  const last = brief.recent[0];
   const isStale = (doc: CompositionInput) => {
     const u = recentEntry("", doc);
     return (
       u.arrangement === s.recentArrangements[0] ||
-      (u.hero === s.recentHeroes[0] && u.hero === s.recentHeroes[1]) ||
-      (!!last && u.theme === last.theme && u.background === last.background)
+      u.dateStyle === s.recentDateStyles[0] ||
+      u.hero === s.recentHeroes[0] ||
+      u.theme === s.recentThemes[0]
     );
   };
   const scored = docs.map((doc) => ({ doc, sim: isStale(doc) ? 1 : maxSimilarity(doc, brief.recent).value }));
